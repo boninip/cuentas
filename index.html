@@ -224,13 +224,14 @@ svg.line{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
 </head>
 <body>
 <main>
-<header><button id="burger" class="burger" aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i id="actDot" hidden></i></button><h1><a href="./" id="logo" aria-label="Cuentas, ir al inicio">Cuentas<span>.</span></a></h1><button id="bell" aria-label="Avisos y pendientes"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg><b id="bellN" hidden></b></button><button id="avatar" class="avatar" aria-label="Mi cuenta" hidden>P</button><div id="who" class="muted"></div></header>
+<header><button id="burger" class="burger" aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i id="actDot" hidden></i></button><h1><a href="./" id="logo" aria-label="Cuentas, ir al inicio">Cuentas<span>.</span></a></h1><button id="bell" aria-label="Avisos y pendientes"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg><b id="bellN" hidden></b></button><button id="avatar" class="avatar" aria-label="Mi perfil" hidden>P</button><div id="who" class="muted"></div></header>
 <p id="msg" class="muted" role="status" aria-live="polite"></p>
 <div id="celeb" role="status" aria-live="polite" hidden><b>¡Saldaron todo!</b><span>Nadie le debe nada a nadie.</span></div>
 
 <section id="vLogin" hidden>
- <div class="hero-img"><div class="kicker">● PINTÓ ID</div><div class="ht">Cuentas claras, <em>amistades largas.</em></div></div>
- <div class="card">
+ <div class="hero-img"><div class="kicker">● CUENTAS CLARAS</div><div class="ht">Cuentas claras, <em>amistades largas.</em></div></div>
+ <button id="btnEntrar">Entrar con Pintó ID</button>
+ <div class="card" id="loginCard" hidden>
  <h2>Ingresá con Pintó ID</h2>
  <label for="email">Tu email</label>
  <input id="email" type="email" autocomplete="email" placeholder="nombre@correo.com">
@@ -267,7 +268,7 @@ svg.line{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
  <div class="card" id="cPending"><p id="noPending" class="muted" hidden>No tenés nada pendiente.</p><div id="notices"></div><div id="pending"></div></div>
 </div>
 <div data-hp="cuenta" hidden>
- <h2>Cuenta</h2><p id="who2" class="muted"></p>
+ <h2>Mi perfil</h2><p id="who2" class="muted"></p>
  <details class="card" id="cPrefs"><summary>Avisos</summary><p class="muted">Elegí qué avisos querés recibir. Los esenciales no se pueden apagar.</p><div id="prefList"></div></details>
  <details class="card" id="cTheme" open><summary>Apariencia</summary><p class="muted">Elegí cómo se ve Cuentas. «Automático» sigue la configuración de tu celular.</p><div class="chips" role="radiogroup" aria-label="Apariencia"><button type="button" class="chip" role="radio" data-theme-opt="auto">Automático</button><button type="button" class="chip" role="radio" data-theme-opt="light">Claro</button><button type="button" class="chip" role="radio" data-theme-opt="dark">Oscuro</button></div><p class="muted" style="margin-top:14px">Tamaño del texto</p><div class="chips" role="radiogroup" aria-label="Tamaño del texto"><button type="button" class="chip" role="radio" data-ts-opt="m">Normal</button><button type="button" class="chip" role="radio" data-ts-opt="l">Grande</button><button type="button" class="chip" role="radio" data-ts-opt="xl">Muy grande</button></div></details>
  <details class="card" id="cProfile"><summary id="profSum">Mi nombre</summary><p class="muted">Así te ven las otras personas en los grupos.</p><label for="pName">Tu nombre</label><input id="pName" maxlength="40" placeholder="Ej. Pau" autocomplete="given-name"><button id="btnProfile">Guardar nombre</button></details>
@@ -296,7 +297,7 @@ svg.line{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
  <button class="di" data-d="balance"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2" fill="currentColor"/><circle cx="15" cy="16" r="2" fill="currentColor"/></svg>Análisis</button>
  <hr>
  <button class="di" data-d="actividad"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>Actividad</button>
- <button class="di" data-d="cuenta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>Cuenta</button>
+ <button class="di" data-d="cuenta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg> Mi perfil</button>
  <hr>
  <p class="dl" id="dMoreT">Más de Pintó</p>
  <a class="di" href="https://boninip.github.io/juntada/" aria-describedby="dMoreT"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.6.2 4.5 2.4 4.5 5.8"/></svg>Juntada</a>
@@ -1379,6 +1380,7 @@ $('btnPairReq').onclick=busy($('btnPairReq'),async()=>{
 });
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
+$('btnEntrar').onclick=()=>{$('btnEntrar').hidden=true;$('loginCard').hidden=false;const e=$('email');if(e)e.focus()};
 $('btnLogin').onclick=busy($('btnLogin'),async()=>{
  const email=$('email').value.trim();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw Error('Ingresá un email válido');

@@ -328,7 +328,9 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  // Paleta común de Pinto: textos en pantalla, theme-color y apariencia
  t=await mk(b,{});await t.page.goto(URL);await t.page.waitForTimeout(300);
  await t.page.evaluate(()=>{document.querySelectorAll('section[id^=v]').forEach(x=>x.hidden=x.id!=='vLogin');document.getElementById('burger').hidden=true});await t.page.waitForTimeout(200);
- ok(/Ingresá con Pintó ID/.test(await t.page.textContent('#vLogin'))&&/PINTÓ ID/.test(await t.page.textContent('#vLogin')),'paleta: el login dice «Pintó ID» con acento');
+ ok(/Entrar con Pintó ID/.test(await t.page.textContent('#vLogin'))&&/Ingresá con Pintó ID/.test(await t.page.textContent('#vLogin'))&&/CUENTAS CLARAS/.test(await t.page.textContent('#vLogin')),'paleta: el login dice «Pintó ID» con acento y la frase CUENTAS CLARAS');
+ ok(await t.page.isVisible('#btnEntrar')&&!(await t.page.isVisible('#loginCard')),'sin sesión: botón «Entrar con Pintó ID» y formulario oculto');
+ await t.page.click('#btnEntrar');ok(await t.page.isVisible('#loginCard')&&!(await t.page.isVisible('#btnEntrar')),'sin sesión: al tocar el botón aparece el formulario de email');
  ok(!/Pinto ID|PINTO ID|Planazo/.test(await t.page.evaluate(()=>document.body.innerText)),'paleta: no queda «Pinto ID» sin acento en pantalla');
  await t.page.evaluate(()=>{document.querySelector('[data-theme-opt="dark"]').click()});
  ok(await t.page.evaluate(()=>document.querySelector('meta[name="theme-color"]').content)==='#12201F','paleta: theme-color oscuro #12201F');
