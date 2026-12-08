@@ -270,7 +270,7 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
 <section id="vHome" hidden>
 <div data-hp="grupos">
  <div class="hero-img"><div class="kicker">● CUENTAS CLARAS</div> <button class="ghero" id="optBal" aria-label="Ver mi balance general" style="text-align:left;background:none;border:0;padding:0;margin:10px 0 0;box-shadow:none;min-height:0;width:100%;font:inherit;color:inherit;cursor:pointer"><small id="stLbl">Mi balance general</small><b id="stBig">–</b><span id="stSub"></span></button></div>
- <div class="qa" role="group" aria-label="Acciones"><button type="button" class="qb" id="btnHomeSettle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg><span>Saldar deuda</span></button><button type="button" class="qb" id="btnHomeAna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Saldos</span></button><button type="button" class="qb" id="optNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.500 3-5 6-5s5.500 1.500 6 5"/><path d="M18 5v6M15 8h6"/></svg><span>Nuevo grupo</span></button></div>
+ <div class="qa" role="group" aria-label="Acciones"><button type="button" class="qb" id="btnHomeSettle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg><span>Saldar deuda</span></button><button type="button" class="qb" id="btnHomeAna"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Análisis</span></button><button type="button" class="qb" id="optNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.500 3-5 6-5s5.500 1.500 6 5"/><path d="M18 5v6M15 8h6"/></svg><span>Nuevo grupo</span></button></div>
  <button class="banner" id="optAct" hidden><span class="tile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span class="ot"><b>Tenés cosas pendientes</b><small id="optActSub"></small></span><span class="chev">›</span></button>
 
  <button id="btnHomeAdd" hidden aria-hidden="true"></button>
@@ -290,6 +290,9 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
 </div>
 <div data-hp="balance" hidden>
  <h2 class="pg">Saldos por grupo</h2><p class="muted pgsub">Tus saldos en todos los grupos. Tocá uno para ver el detalle.</p><div id="balTot" style="margin:6px 0 14px"></div><div id="balGrp"></div>
+</div>
+<div data-hp="anaglobal" hidden>
+ <h2 class="pg">Análisis</h2><p class="muted pgsub">Tus gastos en todos los grupos.</p><div id="agBody"></div>
 </div>
 <div data-hp="actividad" hidden>
  <h2>Actividad</h2>
@@ -659,7 +662,44 @@ async function loadBalance(){
  $('balGrp').querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>openGroup(b.dataset.bg).then(()=>$('btnAna').click()).catch(e=>say(e.message,true)));
 }
 
-$('btnHomeAna').onclick=()=>$('optBal').click();
+const AG_PER=[['mes','Este mes'],['3m','3 meses'],['anio','Este año'],['todo','Todo']];
+let agPer=(()=>{try{return localStorage.getItem('cuentas_ag_per')}catch(e){return null}})()||'mes',agCur=null,agData=null;
+if(!AG_PER.some(x=>x[0]===agPer))agPer='mes';
+async function agMovs(id){let rows=[],before=null;for(;;){const pg=await (before==null?rpcC:rpc)('cuentas_movements_page',{p_group:id,p_limit:1000,p_before:before});const a=Array.isArray(pg)?pg:[];rows=a.concat(rows);if(a.length<1000)break;before=a[0].seq}return rows}
+async function loadGlobalAna(){
+ $('agBody').innerHTML='<p class="muted">Cargando…</p>';
+ const gs=(await rpcC('cuentas_my_groups_all')).filter(g=>g.status!=='archived'&&g.member_status!=='former');
+ agData=await Promise.all(gs.map(async g=>{const [mv,cl]=await Promise.all([agMovs(g.id),rpcC('cuentas_categories_list',{p_group:g.id}).catch(()=>[])]);return {g,mv:mv.filter(m=>m.kind==='expense'&&!m.voided),cm:Object.fromEntries((Array.isArray(cl)?cl:[]).map(c=>[c.key,c]))}}));
+ drawGlobalAna();
+}
+function agSince(per){const d=new Date(),y=d.getFullYear(),m=d.getMonth(),f=(yy,mm)=>new Date(yy,mm,1);const x=per==='mes'?f(y,m):per==='3m'?f(y,m-2):per==='anio'?f(y,0):null;return x?x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-01':''}
+function drawGlobalAna(){
+ if(!agData)return;const box=$('agBody'),since=agSince(agPer);
+  const inPer=m=>!since||String(m.occurred_on||'')>=since;
+ const rows=[];agData.forEach(r=>r.mv.filter(inPer).forEach(m=>rows.push({m,g:r.g,cm:r.cm})));
+ const byC={};rows.forEach(x=>{byC[x.m.currency]=(byC[x.m.currency]||0)+1});
+ const curs=Object.keys(byC).sort((a,b)=>byC[b]-byC[a]);
+ if(!curs.includes(agCur))agCur=curs[0]||null;
+ const seg=`<div class="seg" role="tablist" aria-label="Período">${AG_PER.map(([k,l])=>`<button role="tab" aria-selected="${k===agPer}" class="${k===agPer?'on':''}" data-agp="${k}">${esc(l)}</button>`).join('')}</div>`;
+ if(!agCur){box.innerHTML=seg+`<div style="text-align:center;padding:24px 0"><div class="tile" style="margin:0 auto 10px;width:56px;height:56px">${ic('chart',28)}</div><b>No hay gastos ${agPer==='todo'?'todavía':'en este período'}</b><p class="muted" style="margin:4px 0 0">${agPer==='todo'?'Cuando cargues gastos, acá vas a ver cómo se reparten.':'Probá con otro período.'}</p>${agPer==='todo'?'':'<button class="sec" data-agp="todo" style="margin-top:10px">Ver todo</button>'}</div>`;return}
+ const cur=agCur,mine=rows.filter(x=>x.m.currency===cur),total=mine.reduce((a,x)=>a+Number(x.m.amount_minor),0),myShare=mine.reduce((a,x)=>a+Number((x.m.shares||{})[myId]||0),0);
+ const grp=(keyf)=>{const g={};mine.forEach(x=>{const k=keyf(x);const o=g[k.id]||(g[k.id]={label:k.label,ci:k.ci,gid:k.gid,v:0,n:0,otros:!!k.otros});o.v+=Number(x.m.amount_minor);o.n++});return Object.values(g).sort((a,b)=>(a.otros-b.otros)||(b.v-a.v))};
+ const byG=grp(x=>({id:x.g.id,label:x.g.name,gid:x.g.id,ci:0})).map((o,i)=>({...o,ci:i}));
+ const byK=grp(x=>{const rc=x.m.category?x.cm[x.m.category]:null;if(rc)return {id:'c:'+rc.name,label:rc.name,ci:rc.color};const c=catOf(x.m.description);return c<0?{id:'c:'+CAT_OTROS[0],label:CAT_OTROS[0],ci:CAT_OTROS[1],otros:true}:{id:'c:'+CATS[c][0],label:CATS[c][0],ci:CATS[c][1]}});
+ const bars=(it,tap)=>{const mx=Math.max(1,...it.map(i=>i.v));return `<div class="bars">${it.map(x=>`<${tap?'button':'div'} class="brow${tap?' rowbtn':''}" ${tap?`data-agg="${esc(x.gid)}"`:''}><div class="bl"><b>${esc(x.label)}</b><span class="muted">${moneyS(x.v,cur)} · ${Math.round(x.v/total*100)}%</span></div><div class="btrack"><div class="bfill" style="width:${Math.max(2,Math.round(x.v/mx*100))}%;background:${KCOL(x.ci)}"></div></div></${tap?'button':'div'}>`).join('')}</div>`};
+ const curSeg=curs.length>1?`<div class="seg sm" role="tablist" aria-label="Moneda">${curs.map(c=>`<button role="tab" aria-selected="${c===cur}" class="${c===cur?'on':''}" data-agc="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:'';
+ box.innerHTML=seg+curSeg+`<div class="an-kpis"><div class="an-kpi"><small>Total gastado</small><b>${moneyS(total,cur)}</b></div><div class="an-kpi"><small>Tu parte</small><b>${moneyS(myShare,cur)}</b></div><div class="an-kpi"><small>Gastos cargados</small><b>${mine.length}</b></div><div class="an-kpi"><small>Grupos con gastos</small><b>${byG.length}</b></div></div>
+ <div class="an-sec"><h3>Por grupo</h3><p class="muted an-note">Tocá un grupo para ver su análisis completo.</p>${bars(byG,true)}</div>
+ <div class="an-sec"><h3>En qué se gasta</h3>${bars(byK,false)}</div>
+ ${curs.length>1?`<p class="muted">Las monedas no se suman entre sí: elegí una arriba para verla.</p>`:''}`;
+}
+$('agBody').addEventListener('click',e=>{
+ const p=e.target.closest('[data-agp]'),c=e.target.closest('[data-agc]'),g=e.target.closest('[data-agg]');
+ if(p){agPer=p.dataset.agp;try{localStorage.setItem('cuentas_ag_per',agPer)}catch(_){}drawGlobalAna();return}
+ if(c){agCur=c.dataset.agc;drawGlobalAna();return}
+ if(g)openGroup(g.dataset.agg).then(()=>$('btnAna').click()).catch(er=>say(er.message,true));
+});
+$('btnHomeAna').onclick=()=>{setHp('anaglobal');window.scrollTo(0,0);loadGlobalAna().catch(e=>say(e.message,true))};
 $('optBal').onclick=()=>{setHp('balance');window.scrollTo(0,0);loadBalance().catch(e=>say(e.message,true))};
 let hp='grupos';
 function focusTop(){const v=['vLogin','vHome','vInvite','vGroup','vSettle','vFormer'].map($).find(x=>x&&!x.hidden);if(!v)return;const h=[...v.querySelectorAll('h2')].find(x=>x.offsetParent!==null&&!x.closest('[hidden]'));if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}

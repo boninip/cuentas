@@ -407,7 +407,16 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  // fila Nuevo grupo arriba de la lista
  t=await mk(b,{fam:true});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
  ok(await t.page.evaluate(()=>{const n=document.getElementById('optNew'),g=document.getElementById('groups');return !n.hidden&&!!(n.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING)}),'nuevo grupo: el botón queda junto a «Mis grupos», arriba de la lista');
- ok(await t.page.evaluate(()=>{const q=[...document.querySelectorAll('[data-hp=grupos] .qa .qb')];const r=q.map(x=>x.getBoundingClientRect());return q.map(x=>x.textContent.trim()).join('|')==='Saldar deuda|Saldos|Nuevo grupo'&&r.every(x=>x.height>=44&&Math.abs(x.height-r[0].height)<1&&Math.abs(x.width-r[0].width)<1)&&!document.querySelector('.hero-img button:not(#optBal)')}),'acciones: una fila de 3 accesos iguales (Saldar deuda, Saldos, Nuevo grupo) y la foto sin botones');
+ ok(await t.page.evaluate(()=>{const q=[...document.querySelectorAll('[data-hp=grupos] .qa .qb')];const r=q.map(x=>x.getBoundingClientRect());return q.map(x=>x.textContent.trim()).join('|')==='Saldar deuda|Análisis|Nuevo grupo'&&r.every(x=>x.height>=44&&Math.abs(x.height-r[0].height)<1&&Math.abs(x.width-r[0].width)<1)&&!document.querySelector('.hero-img button:not(#optBal)')}),'acciones: una fila de 3 accesos iguales (Saldar deuda, Análisis, Nuevo grupo) y la foto sin botones');
+ await t.page.click('#btnHomeAna');await t.page.waitForTimeout(500);
+ ok(await t.page.evaluate(()=>!document.querySelector('[data-hp=anaglobal]').hidden&&/No hay gastos en este período/.test(document.getElementById('agBody').textContent)&&!!document.querySelector('#agBody button[data-agp=todo].sec')),'análisis global: el botón del inicio abre; si el mes no tiene gastos lo dice y ofrece «Ver todo»');
+ await t.page.click('#agBody button.sec[data-agp=todo]');await t.page.waitForTimeout(200);
+ ok(await t.page.evaluate(()=>/Total gastado/.test(document.getElementById('agBody').textContent)&&/Por grupo/.test(document.getElementById('agBody').textContent)&&/En qué se gasta/.test(document.getElementById('agBody').textContent)),'análisis global: con «Todo» muestra total, por grupo y por categoría');
+ if(process.env.SHOT5){await t.page.setViewportSize({width:390,height:844});await t.page.waitForTimeout(400);await t.page.screenshot({path:process.env.SHOT5,fullPage:true})}
+ ok(await t.page.evaluate(()=>document.querySelector('[data-agp=todo]').getAttribute('aria-selected')==='true'&&document.querySelectorAll('#agBody [data-agg]').length>0),'análisis global: se puede cambiar el período y aparecen los grupos');
+ await t.page.click('#agBody [data-agg]');await t.page.waitForTimeout(600);
+ ok(await t.page.evaluate(()=>!document.getElementById('vGroup').hidden&&/Total gastado/.test(document.body.textContent)),'análisis global: tocar un grupo abre su análisis');
+ await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
  await t.page.click('#optNew');await t.page.waitForTimeout(300);
  ok(await t.page.evaluate(()=>document.getElementById('cNew').open),'nuevo grupo: la fila abre el formulario');
  ok(t.errs.length===0,'nuevo grupo: sin errores de JS');
@@ -885,7 +894,8 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   const go=async(nm,pre)=>{const r=await mk(b,{lk:{newNotices:true}});await r.page.setViewportSize({width:390,height:844});await r.page.goto(URL);await r.page.waitForSelector('[data-g]');await pre(r.page);await r.page.waitForTimeout(400);await r.page.click('header h1');await r.page.waitForTimeout(500);const s=await sv(r.page);ok(s.v==='vHome'&&s.hp==='grupos'&&!s.dr&&r.errs.length===0,'logo: desde '+nm+' lleva a Inicio > Mis grupos ('+JSON.stringify(s)+')');await r.page.context().close().catch(()=>{})};
   await go('Actividad',p=>p.click('#tabbar [data-tb=actividad]'));
   await go('Cuenta',async p=>{await p.click('#avatar');await p.click('#drawer [data-d=cuenta]')});
-  await go('Análisis general',async p=>{await p.click('#optBal')});
+  await go('Saldos por grupo',async p=>{await p.click('#optBal')});
+  await go('Análisis general',async p=>{await p.click('#btnHomeAna');await p.waitForTimeout(500)});
   await go('un grupo (Saldos)',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnSaldos')});
   await go('un grupo (Análisis)',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnAna')});
   await go('liquidar',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnSettle');await p.waitForSelector('#vSettle',{state:'visible'})});
