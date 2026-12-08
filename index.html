@@ -223,6 +223,8 @@ svg.line{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
 body.hasbar main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}body.hasbar .fab{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 .frp summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;cursor:pointer}.frp summary::-webkit-details-marker{display:none}
 .frp .ot{flex:1}.frp .fgl{display:flex;justify-content:space-between;padding:6px 0 6px 52px;color:var(--muted);font-size:.9rem}
+#burger{display:none!important}header .avatar{margin-left:auto}#tabbar [data-tb] .tdot{position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:var(--danger,#d4452f)}#tabbar button{position:relative}
+.pinrow{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.pinrow .ot{flex:1}.pinrow small{display:block;color:var(--muted)}.pinrow[aria-current=true] b::after{content:" · estás acá";font-weight:500;color:var(--muted)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" as="image" href="assets/hero-bg.jpg">
@@ -231,7 +233,7 @@ body.hasbar main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}bod
 </head>
 <body>
 <main>
-<header><button id="burger" class="burger" aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><i id="actDot" hidden></i></button><h1><a href="./" id="logo" aria-label="Cuentas, ir al inicio">Cuentas<span>.</span></a></h1><button id="bell" aria-label="Avisos y pendientes"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg><b id="bellN" hidden></b></button><button id="avatar" class="avatar" aria-label="Mi perfil" hidden>P</button><div id="who" class="muted"></div></header>
+<header><button id="burger" class="burger" aria-label="Abrir menú" aria-haspopup="dialog" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><h1><a href="./" id="logo" aria-label="Cuentas, ir al inicio">Cuentas<span>.</span></a></h1><button id="bell" aria-label="Avisos y pendientes"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg><b id="bellN" hidden></b></button><button id="avatar" class="avatar" aria-label="Mi perfil" aria-haspopup="dialog" aria-expanded="false" hidden>P</button><div id="who" class="muted"></div></header>
 <p id="msg" class="muted" role="status" aria-live="polite"></p>
 <div id="celeb" role="status" aria-live="polite" hidden><b>¡Saldaron todo!</b><span>Nadie le debe nada a nadie.</span></div>
 
@@ -278,6 +280,12 @@ body.hasbar main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}bod
  <h2 class="pg">Amigos</h2><p class="muted pgsub">Con quién compartís y cuánto, sumando todos tus grupos. Sale de los pagos sugeridos de cada grupo para dejar todo en cero.</p>
  <div id="frBody"></div>
 </div>
+<div data-hp="pinto" hidden>
+ <h2 class="pg">Pintó</h2><p class="muted pgsub">Tus apps, con el mismo Pintó ID.</p>
+ <div class="card"><a class="pinrow" href="./" aria-current="true"><span class="tile">C</span><span class="ot"><b>Cuentas</b><small>Gastos compartidos.</small></span></a>
+ <a class="pinrow" href="https://boninip.github.io/juntada/"><span class="tile">J</span><span class="ot"><b>Juntada</b><small>Se abre en Juntada.</small></span><span class="chev">›</span></a>
+ <a class="pinrow" href="https://boninip.github.io/escapada/"><span class="tile">E</span><span class="ot"><b>Escapada</b><small>Se abre en Escapada.</small></span><span class="chev">›</span></a></div>
+</div>
 <div data-hp="cuenta" hidden>
  <h2>Mi perfil</h2><p id="who2" class="muted"></p>
  <details class="card" id="cPrefs"><summary>Avisos</summary><p class="muted">Elegí qué avisos querés recibir. Los esenciales no se pueden apagar.</p><div id="prefList"></div></details>
@@ -302,18 +310,8 @@ body.hasbar main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}bod
 <div id="rcptView" hidden role="dialog" aria-modal="true" aria-label="Comprobante"><img id="rcptImg" alt="Foto del comprobante"><button class="sec" id="rcptClose" style="width:auto">Cerrar</button></div>
 <div id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pkT"><div class="scrim" id="pkScrim"></div><div class="sheet"><h2 id="pkT"></h2><div id="pkL" class="opts"></div><button class="sec" id="pkX">Cancelar</button></div></div>
 <div id="drawer" hidden role="dialog" aria-modal="true" aria-label="Menú principal"><div class="scrim" id="dScrim"></div><nav aria-label="Menú">
- <div class="dh"><span>cuentas</span><button id="dClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
- <button class="di" data-d="grupos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>Inicio</button>
- <button class="di" data-d="nuevo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Nuevo grupo</button>
- <button class="di" data-d="amigos"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg>Amigos</button>
- <button class="di" data-d="balance"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8h16M4 16h16"/><circle cx="9" cy="8" r="2" fill="currentColor"/><circle cx="15" cy="16" r="2" fill="currentColor"/></svg>Análisis</button>
- <hr>
- <button class="di" data-d="actividad"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg>Actividad</button>
+ <div class="dh"><span>Mi cuenta</span><button id="dClose" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
  <button class="di" data-d="cuenta"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg> Mi perfil</button>
- <hr>
- <p class="dl" id="dMoreT">Más de Pintó</p>
- <a class="di" href="https://boninip.github.io/juntada/" aria-describedby="dMoreT"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 14.2c2.6.2 4.5 2.4 4.5 5.8"/></svg>Juntada</a>
- <a class="di" href="https://boninip.github.io/escapada/" aria-describedby="dMoreT"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="M10 13l11-10"/></svg>Escapada</a>
  <hr>
  <button class="di" id="dInstall" hidden></button>
  <button class="di" data-d="salir"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5V3h4M16 17l5-5-5-5M21 12H9"/></svg>Cerrar sesión</button>
@@ -445,7 +443,7 @@ body.hasbar main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}bod
  </div>
 </section>
 </main>
-<nav id="tabbar" aria-label="Secciones" hidden><div><button type="button" data-tb="grupos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.500 3-5 6-5s5.500 1.500 6 5"/><circle cx="17" cy="9" r="2.200"/><path d="M16.500 15c3 0 4 1.500 4.500 5"/></svg><span>Grupos</span></button><button type="button" data-tb="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span>Amigos</span></button><button type="button" data-tb="actividad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15z"/><path d="M10 21h4"/></svg><span>Actividad</span></button><button type="button" data-tb="cuenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.500 18c1-2.500 3-3.500 5.500-3.500s4.500 1 5.500 3.500"/></svg><span>Perfil</span></button></div></nav>
+<nav id="tabbar" aria-label="Secciones" hidden><div><button type="button" data-tb="grupos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.500 3-5 6-5s5.500 1.500 6 5"/><circle cx="17" cy="9" r="2.200"/><path d="M16.500 15c3 0 4 1.500 4.500 5"/></svg><span>Grupos</span></button><button type="button" data-tb="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span>Amigos</span></button><button type="button" data-tb="actividad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15z"/><path d="M10 21h4"/></svg><span>Actividad</span><i id="actDot" class="tdot" hidden></i></button><button type="button" data-tb="pinto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Pintó</span></button></div></nav>
 <script>
 /* Íconos propios: trazo 2, puntas redondas, 24x24, color = currentColor (mismo lenguaje que el resto de la app) */
 const ICONS={
@@ -575,13 +573,13 @@ $('btnSaldos').onclick=()=>{setTab('saldos');window.scrollTo(0,0)};$('btnGear').
 let lastFocus=null;
 function trap(el,e){if(e.key!=='Tab')return;const f=[...el.querySelectorAll('button:not([hidden]),a[href],input,select')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}
 function inertBg(on){[document.querySelector('header'),$('fab'),...['vLogin','vHome','vInvite','vGroup','vSettle','vFormer'].map($)].forEach(e=>{if(e)e.inert=on})}
-function openDrawer(){lastFocus=document.activeElement;{const c=curView==='vHome'?hp:null;document.querySelectorAll('#drawer [data-d]').forEach(b=>{if(b.dataset.d===(c==='grupos'?'grupos':c))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}inertBg(true);$('drawer').hidden=false;$('burger').setAttribute('aria-expanded','true');const f=$('drawer').querySelector('.di');if(f)f.focus()}
-function closeDrawer(){inertBg(false);$('drawer').hidden=true;$('burger').setAttribute('aria-expanded','false');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+function openDrawer(){lastFocus=document.activeElement;{const c=curView==='vHome'?hp:null;document.querySelectorAll('#drawer [data-d]').forEach(b=>{if(b.dataset.d===(c==='grupos'?'grupos':c))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}inertBg(true);$('drawer').hidden=false;$('avatar').setAttribute('aria-expanded','true');const f=$('drawer').querySelector('.di');if(f)f.focus()}
+function closeDrawer(){inertBg(false);$('drawer').hidden=true;$('avatar').setAttribute('aria-expanded','false');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if(!$('drawer').hidden){closeDrawer();return}if(!$('pick').hidden){$('pick').hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus()}}
  if(!$('drawer').hidden)trap($('drawer'),e);else if(!$('pick').hidden)trap($('pick'),e);
 });
-$('burger').onclick=openDrawer;$('bell').onclick=()=>{say('');if(curView==='vHome'){setHp('actividad');window.scrollTo(0,0);focusTop();loadPending().catch(()=>{})}else home().then(()=>{setHp('actividad');window.scrollTo(0,0);focusTop()}).catch(e=>say(e.message,true))};$('avatar').onclick=()=>{say('');home().then(()=>{setHp('cuenta');window.scrollTo(0,0);focusTop()}).catch(e=>say(e.message,true))};$('dClose').onclick=closeDrawer;$('dScrim').onclick=closeDrawer;
+$('burger').onclick=openDrawer;$('bell').onclick=()=>{say('');if(curView==='vHome'){setHp('actividad');window.scrollTo(0,0);focusTop();loadPending().catch(()=>{})}else home().then(()=>{setHp('actividad');window.scrollTo(0,0);focusTop()}).catch(e=>say(e.message,true))};$('avatar').onclick=openDrawer;$('dClose').onclick=closeDrawer;$('dScrim').onclick=closeDrawer;
 document.querySelectorAll('#drawer [data-d]').forEach(b=>b.onclick=()=>{closeDrawer();const d=b.dataset.d;say('');
  if(d==='salir'){offClear();save(null);start();return}
  home().then(()=>{if(d==='nuevo'){setHp('grupos');$('cNew').open=true;$('cNew').scrollIntoView({behavior:'smooth'})}else{setHp(d);if(d==='balance')loadBalance().catch(e=>say(e.message,true));if(d==='amigos')loadFriends().catch(e=>say(e.message,true))}if(d!=='nuevo')focusTop()}).catch(e=>say(e.message,true))});

@@ -90,16 +90,16 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  t=await mk(b,{preview:{valid:false}});await t.page.goto(URL+'?invite='+TOK);await t.page.waitForTimeout(500);
  ok((await views(t.page)).join()==='vHome'&&/venci/i.test(await t.page.textContent('#msg')),'invitación: vencida va al inicio con aviso');
  // navegación + liquidar + gasto
- t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('#burger',{state:'visible'});
- ok(await t.page.isVisible('#actDot'),'inicio: punto de actividad en el menú');
- await t.page.focus('#burger');await t.page.keyboard.press('Enter');await t.page.waitForTimeout(100);
+ t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('#avatar',{state:'visible'});
+ ok(await t.page.isVisible('#actDot'),'inicio: punto de avisos en la pestaña Actividad');
+ await t.page.focus('#avatar');await t.page.keyboard.press('Enter');await t.page.waitForTimeout(100);
  ok(await t.page.evaluate(()=>!!document.activeElement.closest('#drawer')),'teclado: el foco entra al menú');
- ok((await t.page.getAttribute('#burger','aria-expanded'))==='true','teclado: aria-expanded en la hamburguesa');
+ ok((await t.page.getAttribute('#avatar','aria-expanded'))==='true','teclado: aria-expanded en el avatar');
  await t.page.keyboard.press('Escape');await t.page.waitForTimeout(100);
- ok(!(await t.page.isVisible('#drawer'))&&(await t.page.evaluate(()=>document.activeElement.id))==='burger','teclado: Escape cierra y devuelve el foco');
- await t.page.click('#burger');await t.page.click('[data-d=actividad]');await t.page.waitForTimeout(300);ok(await t.page.isVisible('#pending'),'menú: Actividad');
- await t.page.click('#burger');await t.page.click('[data-d=balance]');await t.page.waitForTimeout(300);ok(/Debés/.test(await t.page.textContent('#balTot')),'balance general: total que debés');ok(/Viaje 1/.test(await t.page.textContent('#balGrp')),'balance general: por grupo');
- await t.page.click('#burger');await t.page.click('[data-d=grupos]');await t.page.waitForTimeout(300);ok(await t.page.isVisible('#tabbar')&&(await t.page.locator('#tabbar [data-tb]').count())===4,'barra inferior: visible en el inicio con 4 pestañas (Grupos, Amigos, Actividad, Perfil)');
+ ok(!(await t.page.isVisible('#drawer'))&&(await t.page.evaluate(()=>document.activeElement.id))==='avatar','teclado: Escape cierra y devuelve el foco');
+ await t.page.click('#tabbar [data-tb=actividad]');await t.page.waitForTimeout(300);ok(await t.page.isVisible('#pending'),'barra: Actividad');
+ await t.page.click('#tabbar [data-tb=grupos]');await t.page.click('#optBal');await t.page.waitForTimeout(300);ok(/Debés/.test(await t.page.textContent('#balTot')),'balance general: total que debés');ok(/Viaje 1/.test(await t.page.textContent('#balGrp')),'balance general: por grupo');
+ await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(300);ok(await t.page.isVisible('#tabbar')&&(await t.page.locator('#tabbar [data-tb]').count())===4,'barra inferior: visible en el inicio con 4 pestañas (Grupos, Amigos, Actividad, Pintó)');
  await t.page.click('#tabbar [data-tb=amigos]');await t.page.waitForTimeout(500);ok(/Bruno/.test(await t.page.textContent('#frBody'))&&/le debés/.test(await t.page.textContent('#frBody')),'Amigos: saldo con cada persona sumando grupos (Bruno, le debés)');
  ok((await t.page.getAttribute('#tabbar [data-tb=amigos]','aria-current'))==='page','barra inferior: marca la pestaña activa');
  await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(300);await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});ok(!(await t.page.isVisible('#tabbar')),'barra inferior: oculta dentro del grupo');
@@ -169,7 +169,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  // botón flotante
  t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
  ok(await t.page.isVisible('#fab'),'flotante: visible en el inicio');
- await t.page.click('#burger');await t.page.waitForTimeout(100);
+ await t.page.click('#avatar');await t.page.waitForTimeout(100);
  ok(!(await t.page.isVisible('#fab')),'flotante: se oculta con el menú abierto');
  await t.page.keyboard.press('Escape');await t.page.waitForTimeout(100);
  await t.page.click('[data-g]');await t.page.waitForSelector('#vGroup',{state:'visible'});await t.page.waitForTimeout(300);
@@ -189,7 +189,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  // botón atrás del celular
  t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
  const vis=()=>t.page.evaluate(()=>[...document.querySelectorAll('section')].filter(s=>!s.hidden).map(s=>s.id).join());
- await t.page.click('#burger');await t.page.waitForTimeout(100);
+ await t.page.click('#avatar');await t.page.waitForTimeout(100);
  ok(!(await t.page.evaluate(()=>document.getElementById('drawer').hidden)),'atrás: menú abierto');
  await t.page.goBack();await t.page.waitForTimeout(200);
  ok(await t.page.evaluate(()=>document.getElementById('drawer').hidden)&&t.page.url().includes('index.html'),'atrás: cierra el menú sin salir de la app');
@@ -330,7 +330,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(t.errs.length===0,'ux: sin errores de JS');
  // Paleta común de Pinto: textos en pantalla, theme-color y apariencia
  t=await mk(b,{});await t.page.goto(URL);await t.page.waitForTimeout(300);
- await t.page.evaluate(()=>{document.querySelectorAll('section[id^=v]').forEach(x=>x.hidden=x.id!=='vLogin');document.getElementById('burger').hidden=true});await t.page.waitForTimeout(200);
+ await t.page.evaluate(()=>{document.querySelectorAll('section[id^=v]').forEach(x=>x.hidden=x.id!=='vLogin');document.getElementById('avatar').hidden=true});await t.page.waitForTimeout(200);
  ok(/Entrar con Pintó ID/.test(await t.page.textContent('#vLogin'))&&/Ingresá con Pintó ID/.test(await t.page.textContent('#vLogin'))&&/CUENTAS CLARAS/.test(await t.page.textContent('#vLogin')),'paleta: el login dice «Pintó ID» con acento y la frase CUENTAS CLARAS');
  ok(await t.page.isVisible('#btnEntrar')&&!(await t.page.isVisible('#loginCard')),'sin sesión: botón «Entrar con Pintó ID» y formulario oculto');
  await t.page.click('#btnEntrar');ok(await t.page.isVisible('#loginCard')&&!(await t.page.isVisible('#btnEntrar')),'sin sesión: al tocar el botón aparece el formulario de email');
@@ -399,7 +399,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(/El grupo se cerró/.test(nn),'avisos nuevos: grupo cerrado');
  ok(t.errs.length===0,'avisos nuevos: sin errores de JS');
  t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
- await t.page.click('#avatar');await t.page.waitForTimeout(300);
+ await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.waitForTimeout(300);
  await t.page.evaluate(()=>{document.getElementById('cPrefs').open=true});await t.page.waitForTimeout(400);
  ok(await t.page.locator('#prefList input[type=checkbox]').count()===8,'preferencias de avisos: lista los 8 tipos');
  ok(await t.page.locator('#prefList input[data-pk="payment_to_confirm"]').isDisabled(),'preferencias de avisos: el esencial no se puede apagar');
@@ -864,8 +864,8 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  {const sv=async p=>p.evaluate(()=>({v:['vHome','vGroup','vSettle'].find(x=>!document.getElementById(x).hidden),hp:[...document.querySelectorAll('[data-hp]')].find(e=>!e.hidden)?.dataset.hp,dr:!document.getElementById('drawer').hidden}));
   const go=async(nm,pre)=>{const r=await mk(b,{lk:{newNotices:true}});await r.page.setViewportSize({width:390,height:844});await r.page.goto(URL);await r.page.waitForSelector('[data-g]');await pre(r.page);await r.page.waitForTimeout(400);await r.page.click('header h1');await r.page.waitForTimeout(500);const s=await sv(r.page);ok(s.v==='vHome'&&s.hp==='grupos'&&!s.dr&&r.errs.length===0,'logo: desde '+nm+' lleva a Inicio > Mis grupos ('+JSON.stringify(s)+')');await r.page.context().close().catch(()=>{})};
   await go('Actividad',p=>p.click('#bell'));
-  await go('Cuenta',p=>p.click('#avatar'));
-  await go('Análisis general',async p=>{await p.click('#burger');await p.click('[data-d=balance]')});
+  await go('Cuenta',async p=>{await p.click('#avatar');await p.click('#drawer [data-d=cuenta]')});
+  await go('Análisis general',async p=>{await p.click('#optBal')});
   await go('un grupo (Saldos)',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnSaldos')});
   await go('un grupo (Análisis)',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnAna')});
   await go('liquidar',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnSettle');await p.waitForSelector('#vSettle',{state:'visible'})});
@@ -874,33 +874,35 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  // accesibilidad: logo con semántica, menú, foco, tamaño de texto y objetivos táctiles
  {const r=await mk(b,{lk:{newNotices:true}});await r.page.setViewportSize({width:390,height:844});await r.page.goto(URL);await r.page.waitForSelector('[data-g]');
   ok(await r.page.evaluate(()=>{const a=document.querySelector('h1 a#logo');return !!a&&a.getAttribute('aria-label')==='Cuentas, ir al inicio'&&document.querySelector('h1').getAttribute('role')===null}),'a11y: el logo es un enlace dentro del título principal (el título no pierde su rol)');
-  await r.page.focus('#burger');await r.page.keyboard.press('Enter');await r.page.waitForTimeout(150);
-  ok(await r.page.evaluate(()=>document.activeElement.classList.contains('di')&&document.querySelector('header').inert&&document.getElementById('vHome').inert&&document.querySelector('[data-d=grupos]').getAttribute('aria-current')==='page'),'a11y: menú abierto: foco adentro, fondo inerte y sección actual marcada');
+  await r.page.focus('#avatar');await r.page.keyboard.press('Enter');await r.page.waitForTimeout(150);
+  ok(await r.page.evaluate(()=>document.activeElement.classList.contains('di')&&document.querySelector('header').inert&&document.getElementById('vHome').inert),'a11y: menú abierto: foco adentro y fondo inerte');
   await r.page.keyboard.press('Escape');await r.page.waitForTimeout(150);
-  ok(await r.page.evaluate(()=>document.activeElement.id==='burger'&&!document.querySelector('header').inert&&!document.getElementById('vHome').inert),'a11y: Esc cierra el menú, devuelve el foco al botón y reactiva el fondo');
-  await r.page.click('#burger');await r.page.click('[data-d=actividad]');await r.page.waitForTimeout(500);
-  ok(await r.page.evaluate(()=>document.activeElement.tagName==='H2'&&/Actividad/.test(document.activeElement.textContent)),'a11y: al elegir una opción del menú el foco pasa al título de la nueva pantalla');
+  ok(await r.page.evaluate(()=>document.activeElement.id==='avatar'&&!document.querySelector('header').inert&&!document.getElementById('vHome').inert),'a11y: Esc cierra el menú, devuelve el foco al botón y reactiva el fondo');
+  await r.page.click('#tabbar [data-tb=actividad]');await r.page.waitForTimeout(500);
+  ok(await r.page.evaluate(()=>document.activeElement.tagName==='H2'&&/Actividad/.test(document.activeElement.textContent)),'a11y: al elegir una pestaña el foco pasa al título de la nueva pantalla');
   await r.page.click('header h1 a');await r.page.waitForTimeout(500);
   ok(await r.page.evaluate(()=>document.activeElement.tagName==='H2'&&/Mis grupos/.test(document.activeElement.textContent)),'a11y: al tocar el logo el foco pasa a «Mis grupos»');
-  await r.page.click('#avatar');await r.page.waitForTimeout(400);
+  await r.page.click('#avatar');await r.page.click('#drawer [data-d=cuenta]');await r.page.waitForTimeout(400);
   const sm=await r.page.evaluate(()=>[...document.querySelectorAll('button,summary,a[href]')].filter(e=>e.offsetParent!==null&&Math.min(e.getBoundingClientRect().width,e.getBoundingClientRect().height)<43.5).map(e=>(e.id||e.className||e.tagName)+':'+Math.round(e.getBoundingClientRect().height)));
   ok(sm.length===0,'a11y: en Cuenta todo lo tocable mide al menos 44 px ('+sm.join(', ')+')');
   await r.page.click('#cTheme [data-ts-opt=l]');
   ok(await r.page.evaluate(()=>document.documentElement.getAttribute('data-ts')==='l'&&getComputedStyle(document.documentElement).fontSize==='18.4px'&&localStorage.getItem('cuentas_ts')==='l'&&document.querySelector('[data-ts-opt=l]').getAttribute('aria-checked')==='true'),'a11y: tamaño de texto «Grande» agranda todo y queda guardado');
   await r.page.reload();await r.page.waitForSelector('[data-g]');
   ok(await r.page.evaluate(()=>getComputedStyle(document.documentElement).fontSize==='18.4px'&&document.documentElement.scrollWidth<=innerWidth),'a11y: al reabrir sigue «Grande» y no se desborda');
-  await r.page.click('#avatar');await r.page.click('#cTheme [data-ts-opt=m]');
+  await r.page.click('#avatar');await r.page.click('#drawer [data-d=cuenta]');await r.page.click('#cTheme [data-ts-opt=m]');
   ok(await r.page.evaluate(()=>!document.documentElement.hasAttribute('data-ts')&&localStorage.getItem('cuentas_ts')===null),'a11y: «Normal» vuelve al tamaño original');
   await r.page.click('#btnBack').catch(()=>{});
   ok(r.errs.length===0,'a11y: sin errores de JS');
  }
- // menú: «Más de Pintó» con Juntada y Escapada
- {const r=await mk(b,{});await r.page.setViewportSize({width:390,height:844});await r.page.goto(URL);await r.page.waitForSelector('[data-g]');await r.page.click('#burger');await r.page.waitForTimeout(150);
-  const L=await r.page.evaluate(()=>[...document.querySelectorAll('#drawer a.di')].map(a=>({t:a.textContent.trim(),h:a.href,vis:a.offsetParent!==null,hh:Math.round(a.getBoundingClientRect().height)})));
-  ok(L.length===2&&L[0].t==='Juntada'&&L[0].h==='https://boninip.github.io/juntada/'&&L[1].t==='Escapada'&&L[1].h==='https://boninip.github.io/escapada/'&&L.every(x=>x.vis&&x.hh>=44),'menú: «Más de Pintó» lleva a Juntada y Escapada, visibles y de 44 px o más');
-  ok(await r.page.evaluate(()=>/Más de Pintó/.test(document.getElementById('dMoreT').textContent)),'menú: el bloque se titula «Más de Pintó» (con acento en pantalla)');
+ // pestaña Pintó: Cuentas (acá), Juntada y Escapada; menú del avatar con perfil y salir
+ {const r=await mk(b,{});await r.page.setViewportSize({width:390,height:844});await r.page.goto(URL);await r.page.waitForSelector('[data-g]');await r.page.click('#tabbar [data-tb=pinto]');await r.page.waitForTimeout(200);
+  const L=await r.page.evaluate(()=>[...document.querySelectorAll('[data-hp=pinto] a.pinrow')].map(a=>({t:a.querySelector('b').textContent.trim(),h:a.getAttribute('href'),vis:a.offsetParent!==null,hh:Math.round(a.getBoundingClientRect().height)})));
+  ok(L.length===3&&L[0].t==='Cuentas'&&L[1].t==='Juntada'&&L[1].h==='https://boninip.github.io/juntada/'&&L[2].t==='Escapada'&&L[2].h==='https://boninip.github.io/escapada/'&&L.every(x=>x.vis&&x.hh>=44),'Pintó: lista Cuentas, Juntada y Escapada, visibles y de 44 px o más');
+  ok((await r.page.getAttribute('#tabbar [data-tb=pinto]','aria-current'))==='page','Pintó: la pestaña queda marcada');
+  await r.page.click('#avatar');await r.page.waitForTimeout(150);
+  ok(await r.page.evaluate(()=>[...document.querySelectorAll('#drawer [data-d]')].map(x=>x.dataset.d).join()==='cuenta,salir'),'avatar: el menú solo trae Mi perfil y Cerrar sesión');
   await r.page.focus('#drawer [data-d=salir]');await r.page.keyboard.press('Tab');
-  ok(await r.page.evaluate(()=>document.activeElement.id!=='burger'&&!document.getElementById('drawer').hidden),'menú: el teclado sigue dentro del menú con los enlaces nuevos');
+  ok(await r.page.evaluate(()=>document.activeElement.id!=='avatar'&&!document.getElementById('drawer').hidden),'avatar: el teclado sigue dentro del menú');
   ok(r.errs.length===0,'menú: sin errores de JS');
  }
   // ex miembro: pagos recibidos para confirmar
