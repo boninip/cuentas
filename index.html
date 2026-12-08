@@ -233,10 +233,10 @@ body.hasbar main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 #tabbar .tdot{position:absolute;top:2px;right:calc(50% - 22px);width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad,#b3402a);color:#fff;font-style:normal;font-size:.7rem;font-weight:800;line-height:18px;text-align:center}
 [data-hp=grupos] .hero-img{min-height:0;padding-top:70px;background:linear-gradient(0deg,#12201Ff8 0%,#12201Fd0 50%,#12201F55 85%),url(assets/hero-bg.jpg) center/cover,var(--accent)}
 [data-hp=grupos] .hero-img .ghero b{font-size:2.3rem}[data-hp=grupos] .hero-img .ghero span{font-size:.82rem;color:#ffffffe6}
-.cta #btnHomeSettle{grid-column:span 2}.cta #btnHomeAna{border-color:transparent;color:var(--primario-txt)}
+
 .cta:has(#btnHomeSettle){grid-template-columns:2fr 1fr}.cta #btnHomeSettle{grid-column:auto;background:var(--accent);color:#fff;border:0}
 details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{min-height:64px;padding:6px 0}.frp .mr{text-align:right;display:flex;flex-direction:column}.frp .mr small{color:var(--muted)}.frp .chev{transition:transform .15s}.frp[open] .chev{transform:rotate(90deg)}.frtot{margin:4px 0 12px;font-weight:700;line-height:1.5}
-.fab.mini{padding:16px;gap:0}.cta #btnHomeAna{border:1px solid var(--texto-sec)}
+.fab.mini{padding:16px;gap:0}.cta:has(#btnHomeSettle){grid-template-columns:1fr}#optNew.pillnew{width:44px;height:44px;min-height:44px;padding:0;justify-content:center;border-radius:50%}.hero-img .hlink{font-style:normal;font-size:.85rem;font-weight:700;color:#ffffffe6;margin-top:6px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" as="image" href="assets/hero-bg.jpg">
@@ -263,11 +263,11 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
 
 <section id="vHome" hidden>
 <div data-hp="grupos">
- <div class="hero-img"><div class="kicker">● CUENTAS CLARAS</div> <button class="ghero" id="optBal" aria-label="Ver mi balance general" style="text-align:left;background:none;border:0;padding:0;margin:10px 0 0;box-shadow:none;min-height:0;width:100%;font:inherit;color:inherit;cursor:pointer"><small id="stLbl">Mi balance general</small><b id="stBig">–</b><span id="stSub"></span></button></div>
+ <div class="hero-img"><div class="kicker">● CUENTAS CLARAS</div> <button class="ghero" id="optBal" aria-label="Ver mi balance general" style="text-align:left;background:none;border:0;padding:0;margin:10px 0 0;box-shadow:none;min-height:0;width:100%;font:inherit;color:inherit;cursor:pointer"><small id="stLbl">Mi balance general</small><b id="stBig">–</b><span id="stSub"></span><em class="hlink">Ver análisis ›</em></button></div>
  <button class="banner" id="optAct" hidden><span class="tile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span class="ot"><b>Tenés cosas pendientes</b><small id="optActSub"></small></span><span class="chev">›</span></button>
 
- <div class="cta"><button id="btnHomeSettle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg> Saldar deuda</button><button class="sec" id="btnHomeAna"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Análisis</button></div><button id="btnHomeAdd" hidden aria-hidden="true"></button>
- <div class="sech"><h2>Mis grupos</h2><span class="sechr"><button class="pillnew" id="optNew"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo grupo</button></span></div>
+ <div class="cta"><button id="btnHomeSettle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg> Saldar deuda</button></div><button id="btnHomeAdd" hidden aria-hidden="true"></button>
+ <div class="sech"><h2>Mis grupos</h2><span class="sechr"><button class="pillnew" id="optNew" aria-label="Nuevo grupo" title="Nuevo grupo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.200"/><path d="M3 20c.5-3.500 3-5 6-5s5.500 1.500 6 5"/><path d="M19 7v6M16 10h6"/></svg></button></span></div>
   <div class="opts" id="groups"></div>
  <button class="lnk" id="btnAllG" hidden style="display:block;margin:4px auto 8px">Ver todos ›</button>
  <button class="newrow" id="optPersonal" hidden><span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span class="ot"><b>Gastos sin grupo</b><small>Para gastos sueltos entre amigos</small></span></button>
@@ -644,7 +644,7 @@ async function loadBalance(){
  $('balGrp').innerHTML=withDebt.length?withDebt.map(r=>r.mine.map(b=>{const v=Number(b.balance_minor),pos=v>=0;return `<button class="opt" data-bg="${r.g.id}"><span class="tile">${esc((r.g.name||'?').trim().charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(r.g.name)}</b><span class="btrack" style="margin:6px 0 0"><span class="bfill" style="display:block;width:${Math.max(4,Math.round(Math.abs(v)/mxv*100))}%;background:var(${pos?'--good':'--bad'})"></span></span></span><span class="mr"><b class="${pos?'good':'bad'}">${moneyS(Math.abs(v),b.currency)}</b><small>${pos?'te deben':'debés'}</small></span><span class="chev">›</span></button>`}).join('')).join(''):'<p class="muted">No tenés saldos pendientes.</p>';
  $('balGrp').querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>openGroup(b.dataset.bg).then(()=>$('btnAna').click()).catch(e=>say(e.message,true)));
 }
-$('btnHomeAna').onclick=()=>$('optBal').click();
+
 $('optBal').onclick=()=>{setHp('balance');window.scrollTo(0,0);loadBalance().catch(e=>say(e.message,true))};
 let hp='grupos';
 function focusTop(){const v=['vLogin','vHome','vInvite','vGroup','vSettle','vFormer'].map($).find(x=>x&&!x.hidden);if(!v)return;const h=[...v.querySelectorAll('h2')].find(x=>x.offsetParent!==null&&!x.closest('[hidden]'));if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
