@@ -107,6 +107,9 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await t.page.evaluate(()=>{const d=document.getElementById('actDot');return d.hidden||/^(\d|9\+)/.test(d.textContent)}),'avisos: el indicador de Actividad muestra un número');
   if(process.env.SHOT)await t.page.screenshot({path:process.env.SHOT});}
  await t.page.click('#tabbar [data-tb=amigos]');await t.page.waitForTimeout(500);ok(/Bruno/.test(await t.page.textContent('#frBody'))&&/le debés/.test(await t.page.textContent('#frBody')),'Amigos: saldo con cada persona sumando grupos (Bruno, le debés)');
+ if(process.env.SHOT2)await t.page.screenshot({path:process.env.SHOT2});
+ ok(/Te deben|Debés/.test(await t.page.textContent('#frTot')),'Amigos: resumen arriba con lo que te deben y lo que debés');
+ ok(!/,00/.test(await t.page.textContent('#frBody')),'Amigos: los montos salen sin «,00» igual que en Grupos');
  ok((await t.page.getAttribute('#tabbar [data-tb=amigos]','aria-current'))==='page','barra inferior: marca la pestaña activa');
  await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(300);await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});ok(!(await t.page.isVisible('#tabbar')),'barra inferior: oculta dentro del grupo');
  {const n0=t.calls.filter(c=>c.startsWith('cuentas_balances')).length;await t.page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await t.page.waitForTimeout(400);ok(t.calls.filter(c=>c.startsWith('cuentas_balances')).length>n0,'refresco automático al volver a la app');}

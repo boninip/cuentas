@@ -235,6 +235,8 @@ body.hasbar main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 [data-hp=grupos] .hero-img .ghero b{font-size:2.3rem}[data-hp=grupos] .hero-img .ghero span{font-size:.82rem;color:#ffffffe6}
 .cta #btnHomeSettle{grid-column:span 2}.cta #btnHomeAna{border-color:transparent;color:var(--primario-txt)}
 .cta:has(#btnHomeSettle){grid-template-columns:2fr 1fr}.cta #btnHomeSettle{grid-column:auto;background:var(--accent);color:#fff;border:0}
+details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{min-height:64px;padding:6px 0}.frp .mr{text-align:right;display:flex;flex-direction:column}.frp .mr small{color:var(--muted)}.frp .chev{transition:transform .15s}.frp[open] .chev{transform:rotate(90deg)}.frtot{margin:4px 0 12px;font-weight:700;line-height:1.5}
+.fab.mini{padding:16px;gap:0}.cta #btnHomeAna{border:1px solid var(--texto-sec)}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" as="image" href="assets/hero-bg.jpg">
@@ -265,8 +267,9 @@ body.hasbar main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
  <button class="banner" id="optAct" hidden><span class="tile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span class="ot"><b>Tenés cosas pendientes</b><small id="optActSub"></small></span><span class="chev">›</span></button>
 
  <div class="cta"><button id="btnHomeSettle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg> Saldar deuda</button><button class="sec" id="btnHomeAna"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Análisis</button></div><button id="btnHomeAdd" hidden aria-hidden="true"></button>
- <div class="sech"><h2>Mis grupos</h2><span class="sechr"><button class="pillnew" id="optNew"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo grupo</button><button class="lnk" id="btnAllG" hidden>Ver todos ›</button></span></div>
+ <div class="sech"><h2>Mis grupos</h2><span class="sechr"><button class="pillnew" id="optNew"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo grupo</button></span></div>
   <div class="opts" id="groups"></div>
+ <button class="lnk" id="btnAllG" hidden style="display:block;margin:4px auto 8px">Ver todos ›</button>
  <button class="newrow" id="optPersonal" hidden><span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span class="ot"><b>Gastos sin grupo</b><small>Para gastos sueltos entre amigos</small></span></button>
  <p id="noGroups" class="muted" hidden>Todavía no tenés grupos. Creá el primero con “Nuevo grupo”.</p>
  <details class="card" id="cTrash" hidden><summary class="srow"><span class="ot"><b>Papelera</b><small id="trashN"></small></span><span class="chev">›</span></summary><p class="muted">Grupos vacíos eliminados. Se pueden restaurar durante 30 días.</p><div id="trashList"></div></details>
@@ -286,8 +289,10 @@ body.hasbar main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
  <div class="card" id="cPending"><p id="noPending" class="muted" hidden>No tenés nada pendiente.</p><div id="notices"></div><div id="pending"></div></div>
 </div>
 <div data-hp="amigos" hidden>
- <h2 class="pg">Amigos</h2><p class="muted pgsub">Con quién compartís y cuánto, sumando todos tus grupos. Sale de los pagos sugeridos de cada grupo para dejar todo en cero.</p>
+ <h2 class="pg">Amigos</h2><p class="muted pgsub">Tu saldo con cada persona, sumando todos los grupos.</p>
+ <div id="frTot" class="frtot"></div>
  <div id="frBody"></div>
+ <p id="frNote" class="muted" hidden style="font-size:.85rem;margin-top:10px">Unimos a las personas con el mismo nombre. Sale de los pagos sugeridos de cada grupo.</p>
 </div>
 <div data-hp="pinto" hidden>
  <h2 class="pg">Pintó</h2><p class="muted pgsub">Tus apps, con el mismo Pintó ID.</p>
@@ -600,27 +605,32 @@ function tabbarSync(v){const on=v==='vHome'&&!!session;const t=$('tabbar');if(t)
 function tabbarMark(){const c=(typeof hp==='string')?hp:'grupos';document.querySelectorAll('#tabbar [data-tb]').forEach(b=>{if(b.dataset.tb===c)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 document.querySelectorAll('#tabbar [data-tb]').forEach(b=>b.onclick=()=>{const d=b.dataset.tb;say('');home().then(()=>{setHp(d);if(d==='amigos')loadFriends().catch(e=>say(e.message,true));window.scrollTo(0,0);focusTop()}).catch(e=>say(e.message,true))});
 
-{let ly=0;window.addEventListener('scroll',()=>{const f=$('fab'),y=window.scrollY;if(!f)return;if(y>80&&y>ly+4)f.classList.add('mini');else if(y<ly-4||y<=80)f.classList.remove('mini');ly=y},{passive:true})}
 /* Amigos: con quién compartís y cuánto, sumando grupos. Sale de los pagos sugeridos de cada grupo (no es el neto exacto entre dos personas). */
 async function loadFriends(){
- const B=$('frBody');B.innerHTML='<p class="muted">Cargando…</p>';
+ const B=$('frBody');B.innerHTML='<p class="muted">Cargando…</p>';$('frTot').innerHTML='';$('frNote').hidden=true;
  const gs=(await rpcC('cuentas_my_groups_all')).filter(g=>g.status!=='archived'&&g.member_status!=='former');
  const per={};
+ const nk=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
  await Promise.all(gs.map(async g=>{
   const [bal,gd]=await Promise.all([rpcC('cuentas_balances',{p_group:g.id}),rpcC('cuentas_group_get',{p_group:g.id})]);
   const names={};((gd&&gd.members)||[]).forEach(m=>{names[m.user_id]=m.display_name});
   settleSuggestions(bal||[]).forEach(x=>{
    if(x.from!==myId&&x.to!==myId)return;
-   const o=x.from===myId?x.to:x.from,sg=x.from===myId?-1:1,P=per[o]=per[o]||{name:names[o]||'Miembro '+String(o).slice(0,4),cur:{},rows:[]};
-   if(names[o])P.name=names[o];P.cur[x.currency]=(P.cur[x.currency]||0)+sg*x.amount;P.rows.push({g:g.name,cur:x.currency,v:sg*x.amount});
+   const o=x.from===myId?x.to:x.from,sg=x.from===myId?-1:1,nm=names[o]||('Miembro '+String(o).slice(0,4)),key=names[o]?nk(nm):String(o);
+   const P=per[key]=per[key]||{name:nm,ids:new Set(),cur:{},rows:[]};
+   P.ids.add(o);P.cur[x.currency]=(P.cur[x.currency]||0)+sg*x.amount;P.rows.push({g:g.name,cur:x.currency,v:sg*x.amount});
   });
  }));
- const ids=Object.keys(per);
- if(!ids.length){B.innerHTML='<div class="card"><h2>Estás al día</h2><p class="muted">No le debés a nadie ni te deben. Cuando haya gastos compartidos, acá ves el saldo con cada persona.</p></div>';return}
- ids.sort((a,b)=>String(per[a].name).localeCompare(String(per[b].name),'es'));
- B.innerHTML=ids.map(id=>{const P=per[id],cs=Object.keys(P.cur).filter(c=>P.cur[c]!==0);
-  const line=cs.length?cs.map(c=>P.cur[c]>0?`<span class="good">te debe ${money(P.cur[c],c)}</span>`:`<span class="bad">le debés ${money(-P.cur[c],c)}</span>`).join(' · '):'<span class="muted">al día</span>';
-  return `<details class="card frp"><summary><span class="tile ${hue(id)}">${esc(String(P.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(P.name)}</b><small>${line}</small></span><span class="chev">›</span></summary>${P.rows.map(r=>`<div class="fgl"><span>${esc(r.g)}</span><span class="${r.v>0?'good':'bad'}">${r.v>0?'te debe':'le debés'} ${money(Math.abs(r.v),r.cur)}</span></div>`).join('')}</details>`}).join('');
+ const ks=Object.keys(per).filter(k=>Object.values(per[k].cur).some(v=>v!==0));
+ if(!ks.length){B.innerHTML='<div class="card"><h2>Estás al día</h2><p class="muted">No le debés a nadie ni te deben. Cuando haya gastos compartidos, acá ves el saldo con cada persona.</p></div>';return}
+ const big=k=>Math.max(...Object.values(per[k].cur).map(Math.abs));
+ ks.sort((a,b)=>big(b)-big(a)||String(per[a].name).localeCompare(String(per[b].name),'es'));
+ const tot={};ks.forEach(k=>Object.keys(per[k].cur).forEach(c=>{const v=per[k].cur[c];const t=tot[c]=tot[c]||{pos:0,neg:0};if(v>0)t.pos+=v;else t.neg+=-v}));
+ $('frTot').innerHTML=Object.keys(tot).map(c=>`<span class="good">Te deben ${esc(moneyS(tot[c].pos,c))}</span> · <span class="bad">Debés ${esc(moneyS(tot[c].neg,c))}</span>`).join('<br>');
+ $('frNote').hidden=!ks.some(k=>per[k].ids.size>1);
+ B.innerHTML=ks.map(k=>{const P=per[k],cs=Object.keys(P.cur).filter(c=>P.cur[c]!==0);
+  const mr=cs.map(c=>P.cur[c]>0?`<b class="good">${esc(moneyS(P.cur[c],c))}</b><small>te debe</small>`:`<b class="bad">${esc(moneyS(-P.cur[c],c))}</b><small>le debés</small>`).join('');
+  return `<details class="frp"><summary><span class="tile ${hue(k)}">${esc(String(P.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(P.name)}</b></span><span class="mr">${mr}</span><span class="chev">›</span></summary>${P.rows.map(r=>`<div class="fgl"><span>${esc(r.g)}</span><span class="${r.v>0?'good':'bad'}">${r.v>0?'te debe':'le debés'} ${esc(moneyS(Math.abs(r.v),r.cur))}</span></div>`).join('')}</details>`}).join('');
 }
 
 async function loadBalance(){
@@ -661,7 +671,7 @@ function renderGroups(){
  $('optPersonal').hidden=false;const gl=gsAll.filter(g=>g.kind!=='personal');
  const lim=showAll?99:4;const isSettled=g=>g.member_status!=='former'&&rowsBal&&!(rowsBal.find(x=>x.g.id===g.id)||{mine:[]}).mine[0];
  const ordered=gl.slice();if(rowsBal)ordered.sort((a,b)=>Number(isSettled(a))-Number(isSettled(b)));const list=ordered.slice(0,lim);
- $('btnAllG').hidden=gl.length<=4;$('btnAllG').textContent=showAll?'Ver menos ›':'Ver todos ›';
+ $('btnAllG').hidden=gl.length<=4;$('fab').classList.toggle('mini',gl.length>0);$('btnAllG').textContent=showAll?'Ver menos ›':'Ver todos ›';
   let sepDone=false;
  const html=list.map(g=>{
   let sep='';if(rowsBal&&!sepDone&&isSettled(g)&&list.some(x=>!isSettled(x))){sepDone=true;sep='<div class="grp-h">Sin saldos pendientes</div>'}
