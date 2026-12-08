@@ -100,6 +100,12 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  await t.page.click('#tabbar [data-tb=actividad]');await t.page.waitForTimeout(300);ok(await t.page.isVisible('#pending'),'barra: Actividad');
  await t.page.click('#tabbar [data-tb=grupos]');await t.page.click('#optBal');await t.page.waitForTimeout(300);ok(/Debés/.test(await t.page.textContent('#balTot')),'balance general: total que debés');ok(/Viaje 1/.test(await t.page.textContent('#balGrp')),'balance general: por grupo');
  await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(300);ok(await t.page.isVisible('#tabbar')&&(await t.page.locator('#tabbar [data-tb]').count())===4,'barra inferior: visible en el inicio con 4 pestañas (Grupos, Amigos, Actividad, Pintó)');
+ {await t.page.setViewportSize({width:390,height:844});await t.page.evaluate(()=>window.scrollTo(0,400));await t.page.waitForTimeout(200);
+  ok(await t.page.evaluate(()=>{const h=document.querySelector('header').getBoundingClientRect();return h.top===0&&h.height>0}),'encabezado: queda fijo arriba al hacer scroll');
+  await t.page.evaluate(()=>window.scrollTo(0,0));await t.page.waitForTimeout(200);
+  ok(await t.page.evaluate(()=>{const b=document.querySelector('#tabbar [aria-current=page]');return !!b&&getComputedStyle(b).backgroundColor!=='rgba(0, 0, 0, 0)'}),'barra inferior: la pestaña activa tiene fondo propio');
+  ok(await t.page.evaluate(()=>{const d=document.getElementById('actDot');return d.hidden||/^(\d|9\+)/.test(d.textContent)}),'avisos: el indicador de Actividad muestra un número');
+  if(process.env.SHOT)await t.page.screenshot({path:process.env.SHOT});}
  await t.page.click('#tabbar [data-tb=amigos]');await t.page.waitForTimeout(500);ok(/Bruno/.test(await t.page.textContent('#frBody'))&&/le debés/.test(await t.page.textContent('#frBody')),'Amigos: saldo con cada persona sumando grupos (Bruno, le debés)');
  ok((await t.page.getAttribute('#tabbar [data-tb=amigos]','aria-current'))==='page','barra inferior: marca la pestaña activa');
  await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(300);await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});ok(!(await t.page.isVisible('#tabbar')),'barra inferior: oculta dentro del grupo');
@@ -385,7 +391,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  await t.page.evaluate(()=>{document.querySelector('[data-theme-opt="auto"]').click()});
  // fila Nuevo grupo arriba de la lista
  t=await mk(b,{fam:true});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
- ok(await t.page.evaluate(()=>{const n=document.getElementById('optNew'),g=document.getElementById('groups');return !n.hidden&&!!(n.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING)}),'nuevo grupo: la fila queda arriba de la lista de grupos');
+ ok(await t.page.evaluate(()=>{const n=document.getElementById('optNew'),g=document.getElementById('groups');return !n.hidden&&!!(n.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING)}),'nuevo grupo: el botón queda junto a «Mis grupos», arriba de la lista');
  await t.page.click('#optNew');await t.page.waitForTimeout(300);
  ok(await t.page.evaluate(()=>document.getElementById('cNew').open),'nuevo grupo: la fila abre el formulario');
  ok(t.errs.length===0,'nuevo grupo: sin errores de JS');
@@ -846,24 +852,23 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  await t.page.waitForTimeout(2500);
  ok(t.calls.slice(n0).some(c=>c.startsWith('cuentas_balances')),'abrir grupo: igual se actualiza por detrás con datos nuevos');
  ok(t.calls.slice(n0).filter(c=>c.startsWith('cuentas_recurring_run')).length===1,'abrir grupo: los gastos repetidos se revisan en paralelo, una sola vez');
- // campanilla: número con pendientes + avisos, visible en todas las pantallas, abre Actividad
+ // avisos: número con pendientes + avisos en la pestaña Actividad (sin campanita arriba)
  t=await mk(b,{lk:{newNotices:true}});await t.page.setViewportSize({width:390,height:844});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
- await t.page.waitForFunction(()=>!document.getElementById('bellN').hidden,null,{timeout:4000});
- ok(await t.page.evaluate(()=>document.getElementById('bellN').textContent)==='5','campanilla: muestra 5 (1 pendiente + 4 avisos)');
- ok(await t.page.evaluate(()=>/5/.test(document.getElementById('bell').getAttribute('aria-label'))),'campanilla: el lector de pantalla oye la cantidad');
- const bb=await t.page.evaluate(()=>{const a=document.getElementById('bell').getBoundingClientRect(),v=document.getElementById('avatar').getBoundingClientRect();return {w:a.width,h:a.height,left:a.right<=v.left,inside:a.right<=innerWidth}});
- ok(bb.w>=44&&bb.h>=44&&bb.left&&bb.inside,'campanilla: tamaño táctil 44 px, a la izquierda del avatar y dentro de la pantalla');
+ await t.page.waitForFunction(()=>!document.getElementById('actDot').hidden,null,{timeout:4000});
+ ok(await t.page.evaluate(()=>document.getElementById('actDot').textContent)==='5','avisos: la pestaña Actividad muestra 5 (1 pendiente + 4 avisos)');
+ ok(await t.page.evaluate(()=>/5/.test(document.querySelector('#tabbar [data-tb=actividad]').getAttribute('aria-label'))),'avisos: el lector de pantalla oye la cantidad en la pestaña');
+ ok(await t.page.evaluate(()=>getComputedStyle(document.getElementById('bell')).display==='none'),'encabezado: ya no hay campanita arriba (los avisos van en Actividad)');
  await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});
- ok(await t.page.evaluate(()=>getComputedStyle(document.getElementById('bell')).display!=='none'&&!document.getElementById('bellN').hidden),'campanilla: también se ve dentro de un grupo');
- await t.page.click('#bell');await t.page.waitForSelector('#notices .notice',{state:'visible'});
- ok(await t.page.evaluate(()=>!document.getElementById('vHome').hidden&&!document.querySelector('[data-hp="actividad"]').hidden),'campanilla: desde un grupo lleva a Actividad');
+ ok(!(await t.page.isVisible('#tabbar')),'avisos: dentro de un grupo la barra se oculta');
+ await t.page.click('header h1');await t.page.waitForTimeout(400);await t.page.click('#tabbar [data-tb=actividad]');await t.page.waitForSelector('#notices .notice',{state:'visible'});
+ ok(await t.page.evaluate(()=>!document.getElementById('vHome').hidden&&!document.querySelector('[data-hp="actividad"]').hidden),'avisos: desde un grupo, volviendo al inicio se llega a Actividad');
  ok(t.errs.length===0,'campanilla: sin errores de JS');
  t=await mk(b,{});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(600);
  ok(await t.page.evaluate(()=>document.getElementById('bellN').hidden===(document.getElementById('bellN').textContent==='')),'campanilla: sin avisos no marca un número en vano');
  // logo: desde cualquier pantalla lleva al inicio, pestaña «Mis grupos»
  {const sv=async p=>p.evaluate(()=>({v:['vHome','vGroup','vSettle'].find(x=>!document.getElementById(x).hidden),hp:[...document.querySelectorAll('[data-hp]')].find(e=>!e.hidden)?.dataset.hp,dr:!document.getElementById('drawer').hidden}));
   const go=async(nm,pre)=>{const r=await mk(b,{lk:{newNotices:true}});await r.page.setViewportSize({width:390,height:844});await r.page.goto(URL);await r.page.waitForSelector('[data-g]');await pre(r.page);await r.page.waitForTimeout(400);await r.page.click('header h1');await r.page.waitForTimeout(500);const s=await sv(r.page);ok(s.v==='vHome'&&s.hp==='grupos'&&!s.dr&&r.errs.length===0,'logo: desde '+nm+' lleva a Inicio > Mis grupos ('+JSON.stringify(s)+')');await r.page.context().close().catch(()=>{})};
-  await go('Actividad',p=>p.click('#bell'));
+  await go('Actividad',p=>p.click('#tabbar [data-tb=actividad]'));
   await go('Cuenta',async p=>{await p.click('#avatar');await p.click('#drawer [data-d=cuenta]')});
   await go('Análisis general',async p=>{await p.click('#optBal')});
   await go('un grupo (Saldos)',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnSaldos')});
@@ -930,8 +935,8 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   const PID='99999999-9999-4999-8999-999999999999';
   const f=await mk(b,{lk:{former:true,fin:[{id:PID,from_user:BR,display_name:'Bruno',currency:'ARS',amount_minor:100000,occurred_on:'2026-11-25'}]}});
   await f.page.goto(URL);await f.page.waitForSelector('[data-g]',{timeout:90000});await f.page.waitForTimeout(500);
-  ok(/1/.test(await f.page.textContent('#bellN'))&&!(await f.page.isHidden('#bell')),'campana: cuenta el pago pendiente de un ex miembro');
-  await f.page.click('#bell');await f.page.waitForTimeout(300);
+  ok(/1/.test(await f.page.textContent('#actDot'))&&!(await f.page.isHidden('#actDot')),'avisos: cuenta el pago pendiente de un ex miembro');
+  await f.page.click('#tabbar [data-tb=actividad]');await f.page.waitForTimeout(300);
   ok(/ex miembro/.test(await f.page.textContent('#pending'))&&/pago por confirmar/.test(await f.page.textContent('#pending')),'campana: el pendiente aclara que es ex miembro');
   await f.page.click('#pending [data-pg]');await f.page.waitForSelector('#vFormer:not([hidden])',{timeout:30000});await f.page.waitForTimeout(300);
   ok(await f.page.isVisible('#fIn'),'campana: «Ver» lleva a la vista de ex miembro con el pago para confirmar');
