@@ -257,7 +257,10 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  await t.page.fill('#eFx','1000');await t.page.click('#btnExpense');await t.page.waitForTimeout(300);
  {const c=t.calls.find(c=>c.startsWith('cuentas_expense_add'));ok(c&&c.includes('"p_currency":"USD"')&&c.includes('"p_fx":1000')&&c.includes('"p_category":"comida"'),'gasto: envía moneda, cotización y categoría');
   ok(c&&c.includes('"p_shares":{')&&c.includes('20000')&&c.includes('10000'),'familia: partes según peso (niño paga la mitad)');}
- ok(/Comida y bebida/.test(await t.page.textContent('#moves')),'lista: muestra la categoría');
+ ok((await t.page.locator('#moves .cat-av').count())>0&&!/Comida y bebida/.test(await t.page.textContent('#moves')),'lista: la categoría se ve con el ícono, sin repetir el texto');
+ ok(await t.page.evaluate(()=>{const g=document.getElementById('vGroup');const ib=[...g.querySelectorAll('.gtop .ib')];return ib.length===2&&ib.every(x=>{const r=x.getBoundingClientRect();return r.width>=44&&r.height>=44})&&!!document.getElementById('btnInvite')&&/persona/.test(document.getElementById('gPeople').textContent)&&document.getElementById('gMeta').hidden}),'grupo simple: volver y ajustes son íconos de 44 px, el chip dice cuántas personas y no se repite «abierto»');
+ ok(await t.page.evaluate(()=>/Bruno/.test(document.getElementById('gWho').textContent)),'grupo simple: el saldo dice con quién (nombre y monto)');
+ ok(await t.page.evaluate(()=>[...document.querySelectorAll('#vGroup .qa .qb')].map(x=>x.textContent.trim()).join('|')==='Saldar deuda|Saldos|Análisis'&&!document.querySelector('#vGroup .cta2')),'grupo simple: una sola fila de 3 accesos');
  ok(await t.page.evaluate(()=>!!document.querySelector('#moves .cat-av svg')),'lista: ícono de categoría');
  await t.page.click('#btnAna');await t.page.waitForTimeout(200);
  ok(/convertidos/.test(await t.page.textContent('#anBody')),'análisis: incluye gastos en otra moneda convertidos');
@@ -438,6 +441,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  // grupo sin conexión
  t=await mk(b,{fam:true});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});
  ok(!(await t.page.isVisible('#offNote')),'sin conexión: con señal no muestra el aviso');
+ if(process.env.SHOT4){await t.page.setViewportSize({width:390,height:844});await t.page.waitForTimeout(600);await t.page.screenshot({path:process.env.SHOT4,fullPage:true})}
  await t.page.waitForFunction(()=>['my_groups_all','group_get','movements_page'].every(f=>Object.keys(localStorage).some(k=>k.includes(f))),null,{timeout:60000}).catch(()=>{});await t.page.waitForTimeout(1500);t.state.down=true;await t.page.goto(URL);await t.page.waitForSelector('[data-g]',{timeout:30000}).catch(()=>{});
  ok(/Sin conexión/.test(await t.page.textContent('#msg')),'sin conexión: el inicio avisa que muestra lo guardado');
  await t.page.click('[data-g]');await t.page.waitForSelector('#gTitle',{state:'visible'});await t.page.waitForTimeout(400);
@@ -688,20 +692,19 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   const heads=await t.page.$$eval('#moves .mon',els=>els.map(e=>e.textContent));
   ok(heads.length===2&&/10 sep/.test(heads[0])&&/9 sep/.test(heads[1])&&(await t.page.$$('#moves .mon .dtot')).length===2,'ux2: la lista va agrupada por día (lo más nuevo arriba) con el total de cada día ('+heads.join(' | ')+')');
   const mt=await t.page.textContent('#moves');ok(/te toca/.test(mt)&&/te deben/.test(mt),'ux2: cada gasto dice «te toca» o «te deben»');
-  ok(!(await t.page.isVisible('#moves [data-edit]'))&&await t.page.isVisible('#moves [data-mm]'),'ux2: Editar y Anular salieron de la fila y están en el menú ⋯');
+  ok(!(await t.page.isVisible('#moves [data-edit]'))&&!(await t.page.isVisible('#moves [data-bv]'))&&(await t.page.locator('#moves .mvmore').count())===0,'ux2: la fila no tiene Editar ni Anular ni el menú ⋯; están dentro del detalle');
   if(process.env.SHOT)await t.page.screenshot({path:'/tmp/list1.png'});
-  await t.page.click('[data-mm="e2"]');await t.page.waitForTimeout(200);
+  await t.page.click('#moves details.mv:has([data-be="e2"]) summary');await t.page.waitForTimeout(200);
   if(process.env.SHOT)await t.page.screenshot({path:'/tmp/list2.png'});
-  const op=await t.page.textContent('#pkL');ok(/Editar/.test(op)&&/Anular/.test(op),'ux2: el menú ⋯ ofrece Editar y Anular');
-  await t.page.click('#pkL >> text=Anular');await t.page.waitForTimeout(200);
+  ok(await t.page.isVisible('[data-be="e2"]')&&await t.page.isVisible('[data-bv="e2"]'),'ux2: al tocar el gasto se ven Editar y Anular');
+  await t.page.click('[data-bv="e2"]');await t.page.waitForTimeout(200);
   ok(/Sí, anular/.test(await t.page.textContent('#pkL'))&&!t.calls.some(c=>c.startsWith('cuentas_expense_void')),'ux2: Anular pide confirmación antes de hacer nada');
   await t.page.click('#pkL >> text=Sí, anular');await t.page.waitForTimeout(500);
   ok(t.calls.some(c=>c.startsWith('cuentas_expense_void')&&c.includes('e2')),'ux2: al confirmar, anula el gasto');
-  await t.page.click('[data-mm="e2"]').catch(()=>{});
   ok(t.errs.length===0,'ux2: sin errores de JS')}
  {t=await mk(b,{fam:true});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});
-  await t.page.click('[data-mm="e2"]');await t.page.waitForTimeout(200);await t.page.click('#pkL >> text=Editar');await t.page.waitForTimeout(400);
-  ok(await t.page.isVisible('#eDesc')&&await t.page.inputValue('#eDesc')==='Hotel'&&/Guardar cambios/.test(await t.page.textContent('#btnExpense')),'ux2: Editar desde el menú ⋯ abre el gasto para editar')}
+  await t.page.click('#moves details.mv:has([data-be="e2"]) summary');await t.page.waitForTimeout(200);await t.page.click('[data-be="e2"]');await t.page.waitForTimeout(400);
+  ok(await t.page.isVisible('#eDesc')&&await t.page.inputValue('#eDesc')==='Hotel'&&/Guardar cambios/.test(await t.page.textContent('#btnExpense')),'ux2: Editar desde el detalle abre el gasto para editar')}
  // etapa 3 UX: chips recientes, escanear primero, fechas
  {t=await mk(b,{fam:true});await t.page.setViewportSize({width:390,height:800});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});
   await t.page.click('#fab');await t.page.waitForTimeout(300);
@@ -717,10 +720,9 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   const [fc]=await Promise.all([t.page.waitForEvent('filechooser'),t.page.click('#btnScan')]);await fc.setFiles({name:'t.png',mimeType:'image/png',buffer:png3});await t.page.waitForTimeout(1500);
   ok(reqs3===1&&/2\.500,00/.test(await t.page.textContent('#ocrNote'))&&/12\/10/.test(await t.page.textContent('#ocrNote')),'ux3: Escanear lee el ticket solo, sin tocar otro botón');
   ok(await t.page.inputValue('#eAmt')===''&&!t.calls.some(c=>c.startsWith('cuentas_expense_add')),'ux3: el escaneo solo sugiere, no completa ni guarda solo');
-  await t.page.click('[data-mm]').catch(()=>{});
   ok(t.errs.length===0,'ux3: sin errores de JS')}
  {t=await mk(b,{fam:true});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});
-  await t.page.click('[data-mm="e2"]');await t.page.waitForTimeout(200);await t.page.click('#pkL >> text=Editar');await t.page.waitForTimeout(400);
+  await t.page.click('#moves details.mv:has([data-be="e2"]) summary');await t.page.waitForTimeout(200);await t.page.click('[data-be="e2"]');await t.page.waitForTimeout(400);
   ok(!(await t.page.isVisible('#btnScan'))&&!(await t.page.isVisible('#eRecent')),'ux3: al editar no se ofrece escanear ni chips')}
  {const D=await t.page.evaluate(()=>['Fecha 12/1O/2O26','FECHA 2026-11-05','12 NOV 2026','Fecha 3 de nov. de 26','05 / 11 / 2026','Fecha 32/13/2026'].map(x=>ocrParse(x).date));
   ok(D[0]==='2026-10-12'&&D[1]==='2026-11-05'&&D[2]==='2026-11-12'&&D[3]==='2026-11-03'&&D[4]==='2026-11-05'&&D[5]===null,'ux3: lee fechas con O por 0, con mes en letras, ISO y con espacios; una imposible no se inventa: '+JSON.stringify(D))}
@@ -784,8 +786,8 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(fs.a===fs.s&&fs.s===fs.m,'tipografía: «Entre todos» tiene la misma letra que Pagó y Dividir ('+fs.a+' vs '+fs.s+')');
  // tipografía: los botones del grupo y del inicio comparten tamaño de letra
  t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.waitForTimeout(300);
- const bs=await t.page.evaluate(()=>['#fab','#btnSettle','#btnSaldos','#btnInvite','#btnBack'].map(e=>getComputedStyle(document.querySelector(e)).fontSize));
- ok(new Set(bs).size===1,'tipografía: Agregar gasto, Saldar deuda, Saldos, Personas y Grupos tienen el mismo tamaño ('+bs.join(', ')+')');
+ const bs=await t.page.evaluate(()=>['#btnSettle','#btnSaldos','#btnAna'].map(e=>getComputedStyle(document.querySelector(e)).fontSize));
+ ok(new Set(bs).size===1,'tipografía: los 3 accesos del grupo (Saldar deuda, Saldos, Análisis) tienen el mismo tamaño ('+bs.join(', ')+')');
  // formulario: reparto en una sola tarjeta, «Entre quiénes» con rótulo y barra de guardar pegada abajo
  t=await mk(b);await t.page.setViewportSize({width:390,height:900});await openExp(t);await t.page.click('span.rs');await t.page.waitForTimeout(200);
  const fr=await t.page.evaluate(()=>{const r=e=>document.querySelector(e).getBoundingClientRect();return {lbl:document.getElementById('eAdvLbl').textContent,sum:document.querySelector('#eAdvSum .advsum').textContent,box:getComputedStyle(document.getElementById('eRepBox')).borderTopWidth,sbB:Math.round(r('.savebar').bottom),vh:innerHeight,chipW:getComputedStyle(document.querySelector('#eRecent .chip')||document.body).fontWeight}});
