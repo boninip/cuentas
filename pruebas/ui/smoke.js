@@ -106,6 +106,15 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await t.page.evaluate(()=>{const b=document.querySelector('#tabbar [aria-current=page]');return !!b&&getComputedStyle(b).backgroundColor!=='rgba(0, 0, 0, 0)'}),'barra inferior: la pestaña activa tiene fondo propio');
   ok(await t.page.evaluate(()=>{const d=document.getElementById('actDot');return d.hidden||/^(\d|9\+)/.test(d.textContent)}),'avisos: el indicador de Actividad muestra un número');
   if(process.env.SHOT)await t.page.screenshot({path:process.env.SHOT});}
+ await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.waitForTimeout(200);
+ ok((await t.page.locator('[data-avc]').count())===6&&(await t.page.locator('[data-avi]').count())===9,'avatar: 6 colores y 9 opciones (la inicial y 8 ilustraciones)');
+ await t.page.click('[data-avc=k3]');await t.page.click('[data-avi=luna]');await t.page.waitForTimeout(150);
+ ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !!a.querySelector('svg')&&a.style.background.includes('--k3')&&JSON.parse(localStorage.getItem('pinto_avatar')).i==='luna'&&document.querySelector('[data-avi=luna]').getAttribute('aria-checked')==='true'}),'avatar: elegir color e ilustración cambia el avatar de arriba y se guarda');
+ if(process.env.SHOT3){await t.page.setViewportSize({width:390,height:844});await t.page.evaluate(()=>window.scrollTo(0,0));await t.page.screenshot({path:process.env.SHOT3})}
+ await t.page.click('[data-avi=""]');await t.page.waitForTimeout(150);
+ ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !a.querySelector('svg')&&a.textContent.trim().length===1}),'avatar: «Mi inicial» vuelve a la letra');
+ ok(await t.page.evaluate(()=>[...document.querySelectorAll('.avc,.avi')].every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44})),'avatar: todas las opciones miden 44 px o más');
+ await t.page.evaluate(()=>localStorage.removeItem('pinto_avatar'));await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(200);
  await t.page.click('#tabbar [data-tb=amigos]');await t.page.waitForTimeout(500);ok(/Bruno/.test(await t.page.textContent('#frBody'))&&/le debés/.test(await t.page.textContent('#frBody')),'Amigos: saldo con cada persona sumando grupos (Bruno, le debés)');
  if(process.env.SHOT2)await t.page.screenshot({path:process.env.SHOT2});
  ok(/Te deben|Debés/.test(await t.page.textContent('#frTot')),'Amigos: resumen arriba con lo que te deben y lo que debés');
