@@ -395,8 +395,8 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  // fila Nuevo grupo arriba de la lista
  t=await mk(b,{fam:true});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
  ok(await t.page.evaluate(()=>{const n=document.getElementById('optNew'),g=document.getElementById('groups');return !n.hidden&&!!(n.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING)}),'nuevo grupo: el botón queda junto a «Mis grupos», arriba de la lista');
- ok(await t.page.evaluate(()=>!document.getElementById('btnHomeAna')&&document.getElementById('optNew').getAttribute('aria-label')==='Nuevo grupo'&&/Ver análisis/.test(document.getElementById('optBal').textContent)),'inicio simple: sin botón Análisis, «Nuevo grupo» es un ícono con etiqueta y el resumen lleva «Ver análisis»');
- ok(await t.page.evaluate(()=>{const r=document.getElementById('optNew').getBoundingClientRect();return r.width>=44&&r.height>=44}),'inicio simple: el ícono de grupo mide 44 px o más');
+ ok(await t.page.evaluate(()=>{const h=document.querySelector('[data-hp=grupos] .hero-img');return !!h.querySelector('#btnHomeSettle')&&/Ver saldos por grupo/.test(h.querySelector('#btnHomeAna').textContent)&&/Nuevo grupo/.test(document.getElementById('optNew').textContent)}),'inicio claro: «Saldar deuda» y «Ver saldos por grupo» dentro del resumen, y «Nuevo grupo» con texto');
+ ok(await t.page.evaluate(()=>{const r=document.getElementById('btnHomeSettle').getBoundingClientRect();return r.height>=44&&r.width<300}),'inicio claro: «Saldar deuda» mide 44 px de alto y ya no ocupa todo el ancho');
  await t.page.click('#optNew');await t.page.waitForTimeout(300);
  ok(await t.page.evaluate(()=>document.getElementById('cNew').open),'nuevo grupo: la fila abre el formulario');
  ok(t.errs.length===0,'nuevo grupo: sin errores de JS');
