@@ -223,8 +223,18 @@ svg.line{display:block;width:100%;height:auto;max-width:520px;margin:0 auto}
 body.hasbar main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}body.hasbar .fab{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
 .frp summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:56px;cursor:pointer}.frp summary::-webkit-details-marker{display:none}
 .frp .ot{flex:1}.frp .fgl{display:flex;justify-content:space-between;padding:6px 0 6px 52px;color:var(--muted);font-size:.9rem}
-#burger{display:none!important}header .avatar{margin-left:auto}#tabbar [data-tb] .tdot{position:absolute;top:6px;right:calc(50% - 18px);width:9px;height:9px;border-radius:50%;background:var(--danger,#d4452f)}#tabbar button{position:relative}
+#burger,#bell,header #bell{display:none!important}header .avatar{margin-left:auto}#tabbar button{position:relative}
 .pinrow{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none}.pinrow .ot{flex:1}.pinrow small{display:block;color:var(--muted)}.pinrow[aria-current=true] b::after{content:" · estás acá";font-weight:500;color:var(--muted)}
+header{position:sticky;top:0;z-index:14}
+body.hasbar main{padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+.fab .fl{white-space:nowrap}.fab.mini .fl{display:none}.fab.mini{padding:16px;gap:0}
+#tabbar button{color:var(--texto-sec);margin:4px 6px;border-radius:14px;min-height:52px}
+#tabbar button[aria-current=page]{background:var(--tile);color:var(--accent-text);font-weight:850}#tabbar button[aria-current=page] svg{stroke-width:2.6}
+#tabbar .tdot{position:absolute;top:2px;right:calc(50% - 22px);width:auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad,#b3402a);color:#fff;font-style:normal;font-size:.7rem;font-weight:800;line-height:18px;text-align:center}
+[data-hp=grupos] .hero-img{min-height:0;padding-top:70px;background:linear-gradient(0deg,#12201Ff8 0%,#12201Fd0 50%,#12201F55 85%),url(assets/hero-bg.jpg) center/cover,var(--accent)}
+[data-hp=grupos] .hero-img .ghero b{font-size:2.3rem}[data-hp=grupos] .hero-img .ghero span{font-size:.82rem;color:#ffffffe6}
+.cta #btnHomeSettle{grid-column:span 2}.cta #btnHomeAna{border-color:transparent;color:var(--primario-txt)}
+.cta:has(#btnHomeSettle){grid-template-columns:2fr 1fr}.cta #btnHomeSettle{grid-column:auto;background:var(--accent);color:#fff;border:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" as="image" href="assets/hero-bg.jpg">
@@ -251,13 +261,12 @@ body.hasbar main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}bod
 
 <section id="vHome" hidden>
 <div data-hp="grupos">
- <div class="hero-img"><div class="kicker">● CUENTAS CLARAS.</div> <button class="ghero" id="optBal" aria-label="Ver mi balance general" style="text-align:left;background:none;border:0;padding:0;margin:10px 0 0;box-shadow:none;min-height:0;width:100%;font:inherit;color:inherit;cursor:pointer"><small id="stLbl">Mi balance general</small><b id="stBig">–</b><span id="stSub"></span></button></div>
+ <div class="hero-img"><div class="kicker">● CUENTAS CLARAS</div> <button class="ghero" id="optBal" aria-label="Ver mi balance general" style="text-align:left;background:none;border:0;padding:0;margin:10px 0 0;box-shadow:none;min-height:0;width:100%;font:inherit;color:inherit;cursor:pointer"><small id="stLbl">Mi balance general</small><b id="stBig">–</b><span id="stSub"></span></button></div>
  <button class="banner" id="optAct" hidden><span class="tile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15z"/><path d="M10 21h4"/></svg></span><span class="ot"><b>Tenés cosas pendientes</b><small id="optActSub"></small></span><span class="chev">›</span></button>
 
- <div class="cta"><button class="sec" id="btnHomeSettle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg> Saldar deuda</button><button class="sec" id="btnHomeAna"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Análisis</button></div><button id="btnHomeAdd" hidden aria-hidden="true"></button>
- <div class="sech"><h2>Mis grupos</h2><span class="sechr"><button class="lnk" id="btnAllG" hidden>Ver todos ›</button></span></div>
- <button class="newrow" id="optNew"><span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Nuevo grupo</button>
- <div class="opts" id="groups"></div>
+ <div class="cta"><button id="btnHomeSettle"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg> Saldar deuda</button><button class="sec" id="btnHomeAna"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> Análisis</button></div><button id="btnHomeAdd" hidden aria-hidden="true"></button>
+ <div class="sech"><h2>Mis grupos</h2><span class="sechr"><button class="pillnew" id="optNew"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Nuevo grupo</button><button class="lnk" id="btnAllG" hidden>Ver todos ›</button></span></div>
+  <div class="opts" id="groups"></div>
  <button class="newrow" id="optPersonal" hidden><span class="plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg></span><span class="ot"><b>Gastos sin grupo</b><small>Para gastos sueltos entre amigos</small></span></button>
  <p id="noGroups" class="muted" hidden>Todavía no tenés grupos. Creá el primero con “Nuevo grupo”.</p>
  <details class="card" id="cTrash" hidden><summary class="srow"><span class="ot"><b>Papelera</b><small id="trashN"></small></span><span class="chev">›</span></summary><p class="muted">Grupos vacíos eliminados. Se pueden restaurar durante 30 días.</p><div id="trashList"></div></details>
@@ -305,7 +314,7 @@ body.hasbar main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}bod
 </div>
 </section>
 
-<button class="fab" id="fab" hidden aria-label="Agregar gasto"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Agregar gasto</button>
+<button class="fab" id="fab" hidden aria-label="Agregar gasto"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="fl">Agregar gasto</span></button>
 <input type="file" id="rcptAddIn" accept="image/*" hidden>
 <div id="rcptView" hidden role="dialog" aria-modal="true" aria-label="Comprobante"><img id="rcptImg" alt="Foto del comprobante"><button class="sec" id="rcptClose" style="width:auto">Cerrar</button></div>
 <div id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pkT"><div class="scrim" id="pkScrim"></div><div class="sheet"><h2 id="pkT"></h2><div id="pkL" class="opts"></div><button class="sec" id="pkX">Cancelar</button></div></div>
@@ -443,7 +452,7 @@ body.hasbar main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}bod
  </div>
 </section>
 </main>
-<nav id="tabbar" aria-label="Secciones" hidden><div><button type="button" data-tb="grupos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.500 3-5 6-5s5.500 1.500 6 5"/><circle cx="17" cy="9" r="2.200"/><path d="M16.500 15c3 0 4 1.500 4.500 5"/></svg><span>Grupos</span></button><button type="button" data-tb="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span>Amigos</span></button><button type="button" data-tb="actividad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15z"/><path d="M10 21h4"/></svg><span>Actividad</span><i id="actDot" class="tdot" hidden></i></button><button type="button" data-tb="pinto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg><span>Pintó</span></button></div></nav>
+<nav id="tabbar" aria-label="Secciones" hidden><div><button type="button" data-tb="grupos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c.5-3.500 3-5 6-5s5.500 1.500 6 5"/><circle cx="17" cy="9" r="2.200"/><path d="M16.500 15c3 0 4 1.500 4.500 5"/></svg><span>Grupos</span></button><button type="button" data-tb="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg><span>Amigos</span></button><button type="button" data-tb="actividad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Actividad</span><i id="actDot" class="tdot" hidden></i></button><button type="button" data-tb="pinto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="5"/><path d="M9.500 17V7.500h3.200a2.800 2.800 0 0 1 0 5.600H9.500"/></svg><span>Pintó</span></button></div></nav>
 <script>
 /* Íconos propios: trazo 2, puntas redondas, 24x24, color = currentColor (mismo lenguaje que el resto de la app) */
 const ICONS={
@@ -590,6 +599,8 @@ $('optAct').onclick=()=>{setHp('actividad');window.scrollTo(0,0)};
 function tabbarSync(v){const on=v==='vHome'&&!!session;const t=$('tabbar');if(t)t.hidden=!on;document.body.classList.toggle('hasbar',on);if(on)tabbarMark()}
 function tabbarMark(){const c=(typeof hp==='string')?hp:'grupos';document.querySelectorAll('#tabbar [data-tb]').forEach(b=>{if(b.dataset.tb===c)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 document.querySelectorAll('#tabbar [data-tb]').forEach(b=>b.onclick=()=>{const d=b.dataset.tb;say('');home().then(()=>{setHp(d);if(d==='amigos')loadFriends().catch(e=>say(e.message,true));window.scrollTo(0,0);focusTop()}).catch(e=>say(e.message,true))});
+
+{let ly=0;window.addEventListener('scroll',()=>{const f=$('fab'),y=window.scrollY;if(!f)return;if(y>80&&y>ly+4)f.classList.add('mini');else if(y<ly-4||y<=80)f.classList.remove('mini');ly=y},{passive:true})}
 /* Amigos: con quién compartís y cuánto, sumando grupos. Sale de los pagos sugeridos de cada grupo (no es el neto exacto entre dos personas). */
 async function loadFriends(){
  const B=$('frBody');B.innerHTML='<p class="muted">Cargando…</p>';
@@ -620,7 +631,7 @@ async function loadBalance(){
  $('balTot').innerHTML=cur.length?cur.map(c=>tot[c]>=0?`<div class="good" style="font-size:1.3rem;font-weight:800">Te deben ${money(tot[c],c)}</div>`:`<div class="bad" style="font-size:1.3rem;font-weight:800">Debés ${money(-tot[c],c)}</div>`).join(''):'<div class="good" style="font-size:1.15rem;font-weight:800">Estás al día en todos tus grupos.</div>';
  const withDebt=rows.filter(r=>r.mine.length);
  const mxv=Math.max(1,...withDebt.flatMap(r=>r.mine.map(b=>Math.abs(Number(b.balance_minor)))));
- $('balGrp').innerHTML=withDebt.length?withDebt.map(r=>r.mine.map(b=>{const v=Number(b.balance_minor),pos=v>=0;return `<button class="opt" data-bg="${r.g.id}"><span class="tile ${hue(r.g.id)}">${esc((r.g.name||'?').trim().charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(r.g.name)}</b><span class="btrack" style="margin:6px 0 0"><span class="bfill" style="display:block;width:${Math.max(4,Math.round(Math.abs(v)/mxv*100))}%;background:var(${pos?'--good':'--bad'})"></span></span></span><span class="mr"><b class="${pos?'good':'bad'}">${moneyS(Math.abs(v),b.currency)}</b><small>${pos?'te deben':'debés'}</small></span><span class="chev">›</span></button>`}).join('')).join(''):'<p class="muted">No tenés saldos pendientes.</p>';
+ $('balGrp').innerHTML=withDebt.length?withDebt.map(r=>r.mine.map(b=>{const v=Number(b.balance_minor),pos=v>=0;return `<button class="opt" data-bg="${r.g.id}"><span class="tile">${esc((r.g.name||'?').trim().charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(r.g.name)}</b><span class="btrack" style="margin:6px 0 0"><span class="bfill" style="display:block;width:${Math.max(4,Math.round(Math.abs(v)/mxv*100))}%;background:var(${pos?'--good':'--bad'})"></span></span></span><span class="mr"><b class="${pos?'good':'bad'}">${moneyS(Math.abs(v),b.currency)}</b><small>${pos?'te deben':'debés'}</small></span><span class="chev">›</span></button>`}).join('')).join(''):'<p class="muted">No tenés saldos pendientes.</p>';
  $('balGrp').querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>openGroup(b.dataset.bg).then(()=>$('btnAna').click()).catch(e=>say(e.message,true)));
 }
 $('btnHomeAna').onclick=()=>$('optBal').click();
@@ -658,7 +669,7 @@ function renderGroups(){
   if(g.member_status==='former')pill='<span class="mr"><small>ex miembro</small></span>';
   else if(rowsBal){const r=rowsBal.find(x=>x.g.id===g.id);const b=r&&r.mine[0];
    pill=!b?'<span class="mr"><small>Al día</small></span>':(Number(b.balance_minor)>0?`<span class="mr"><b class="good">${esc(moneyS(b.balance_minor,b.currency))}</b><small>te deben</small></span>`:`<span class="mr"><b class="bad">${esc(moneyS(-Number(b.balance_minor),b.currency))}</b><small>debés</small></span>`)}
-  return sep+`<button class="opt${isSettled(g)?' settled':''}" data-g="${g.id}"><span class="tile ${hue(g.id)}">${esc((g.name||'?').trim().charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(g.name)}</b></span>${pill}<span class="chev">›</span></button>`}).join('');
+  return sep+`<button class="opt${isSettled(g)?' settled':''}" data-g="${g.id}"><span class="tile">${esc((g.name||'?').trim().charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(g.name)}</b></span>${pill}<span class="chev">›</span></button>`}).join('');
  if(html===lastGH&&$('groups').querySelector('[data-g]'))return;lastGH=html;$('groups').innerHTML=html;
  $('groups').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=gsAll.find(x=>x.id===b.dataset.g);b.classList.add('opening');(g.member_status==='former'?openFormer(g):openGroup(g.id)).catch(e=>say(e.message,true)).finally(()=>b.classList.remove('opening'))});
 }
@@ -737,7 +748,7 @@ async function loadNotices(){
 }
 async function loadPending(){
  const [p,nn]=await Promise.all([rpc('cuentas_my_pending'),loadNotices()]);
- $('noPending').hidden=p.length>0||nn>0;$('optAct').hidden=!p.length&&!nn;$('optActSub').textContent=(p.length?p.length+(p.length===1?' grupo te espera':' grupos te esperan'):'')+(p.length&&nn?' · ':'')+(nn?nn+(nn===1?' aviso':' avisos'):'');$('actDot').hidden=!p.length&&!nn;{const t=p.length+nn;$('bellN').hidden=!t;$('bellN').textContent=t>9?'9+':t;$('bell').setAttribute('aria-label',t?'Avisos y pendientes: '+t:'Avisos y pendientes');try{localStorage.setItem('cuentas_bell_'+myId,String(t))}catch(_){}}
+ $('noPending').hidden=p.length>0||nn>0;$('optAct').hidden=!p.length&&!nn;$('optActSub').textContent=(p.length?p.length+(p.length===1?' grupo te espera':' grupos te esperan'):'')+(p.length&&nn?' · ':'')+(nn?nn+(nn===1?' aviso':' avisos'):'');$('actDot').hidden=!p.length&&!nn;{const t=p.length+nn;$('actDot').textContent=t>9?'9+':String(t);{const tb=document.querySelector('#tabbar [data-tb=actividad]');if(tb)tb.setAttribute('aria-label',t?'Actividad: '+t+(t===1?' pendiente o aviso':' pendientes y avisos'):'Actividad')}$('bellN').hidden=!t;$('bellN').textContent=t>9?'9+':t;$('bell').setAttribute('aria-label',t?'Avisos y pendientes: '+t:'Avisos y pendientes');try{localStorage.setItem('cuentas_bell_'+myId,String(t))}catch(_){}}
  $('pending').innerHTML=p.map(x=>{const t=[];const n=(c,s,pl)=>{if(Number(c))t.push(c+' '+(Number(c)===1?s:pl))};n(x.payments,'pago por confirmar','pagos por confirmar');n(x.proposals,'propuesta por decidir','propuestas por decidir');n(x.pairs,'solicitud de cuenta compartida','solicitudes de cuenta compartida');
   return `<div class="item"><div><b>${esc(x.name)}</b>${x.former?' <small class="muted">(ex miembro)</small>':''}<div class="muted">${t.join(' · ')}</div></div><button style="width:auto;margin:0" data-pg="${x.group_id}"${x.former?' data-fm="1"':''}>Ver</button></div>`}).join('');
  $('pending').querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{
