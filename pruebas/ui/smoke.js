@@ -56,6 +56,7 @@ async function mk(b,{preview,profile=true,owe=true,guest=false,eqExp=false,fam=f
    case 'cuentas_exmember_payees':return J([]);
    case 'cuentas_exmember_incoming':return J(lk.fin||[]);
    case 'cuentas_payment_cancel':return J(null);
+   case 'cuentas_suggestions':return J(lk.sugs?{source:'rules',items:[{description:'Nafta',times:3,last_on:'2026-11-26',currency:'ARS',last_amount_minor:500000,last_id:'le1',category:null}]}:{source:'rules',items:[]});
    case 'cuentas_template_list':return J(lk.tpls||[]);
    case 'cuentas_template_save':return J('tp9');
    case 'cuentas_template_delete':return J(null);
@@ -95,9 +96,9 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  t=await mk(b,{preview:{valid:false}});await t.page.goto(URL+'?invite='+TOK);await t.page.waitForTimeout(500);
  ok((await views(t.page)).join()==='vHome'&&/venci/i.test(await t.page.textContent('#msg')),'invitación: vencida va al inicio con aviso');
  // navegación + liquidar + gasto
- t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('#avatar',{state:'visible'});
+ t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('#tabbar [data-tb=cuenta]',{state:'visible'});
  ok(await t.page.isVisible('#actDot'),'inicio: punto de avisos en la pestaña Actividad');
- await t.page.focus('#avatar');await t.page.keyboard.press('Enter');await t.page.waitForTimeout(300);
+ await t.page.focus('#tabbar [data-tb=cuenta]');await t.page.keyboard.press('Enter');await t.page.waitForTimeout(300);
  ok(await t.page.evaluate(()=>!document.querySelector('[data-hp=cuenta]').hidden&&document.getElementById('drawer')===null),'teclado: Enter en el avatar abre Mi perfil (sin menú aparte)');
  await t.page.click('#tabbar [data-tb=actividad]');await t.page.waitForTimeout(300);ok(await t.page.isVisible('#pending'),'barra: Actividad');
  await t.page.click('#tabbar [data-tb=grupos]');await t.page.click('#optBal');await t.page.waitForTimeout(300);ok(/Debés/.test(await t.page.textContent('#balTot')),'balance general: total que debés');ok(/Viaje 1/.test(await t.page.textContent('#balGrp')),'balance general: por grupo');
@@ -109,7 +110,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await t.page.evaluate(()=>{const b=document.querySelector('#tabbar [aria-current=page]');return !!b&&getComputedStyle(b).backgroundColor!=='rgba(0, 0, 0, 0)'}),'barra inferior: la pestaña activa tiene fondo propio');
   ok(await t.page.evaluate(()=>{const d=document.getElementById('actDot');return d.hidden||/^(\d|9\+)/.test(d.textContent)}),'avisos: el indicador de Actividad muestra un número');
   if(process.env.SHOT)await t.page.screenshot({path:process.env.SHOT});}
- await t.page.click('#avatar');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
+ await t.page.click('#tabbar [data-tb=cuenta]');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
  ok((await t.page.locator('[data-avc]').count())===10&&(await t.page.locator('[data-avi]').count())===13&&(await t.page.locator('[data-avs]').count())===2&&(await t.page.locator('[data-avf]').count())===4,'avatar: 10 colores (4 lisos y 6 degradé), la inicial y 12 dibujos geométricos, 2 formas y 4 letras');
  await t.page.click('[data-avc=k3]');await t.page.click('[data-avi=p3]');await t.page.waitForTimeout(150);
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !!a.querySelector('svg')&&a.style.background.includes('--k3')&&JSON.parse(localStorage.getItem('pinto_avatar')).i==='p3'&&document.querySelector('[data-avi=p3]').getAttribute('aria-checked')==='true'}),'avatar: elegir color e ilustración cambia el avatar de arriba y se guarda');
@@ -122,7 +123,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(await t.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('pinto_avatar'));return !!o.c&&!!o.i&&!!document.getElementById('avatar').querySelector('svg')&&o.s==='r'}),'avatar: «Sorprendeme» elige color y dibujo y respeta la forma');
  await t.page.evaluate(()=>localStorage.setItem('pinto_avatar',JSON.stringify({c:'k3',i:'luna'})));await t.page.click('[data-avs=c]');await t.page.waitForTimeout(150);
  ok(await t.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('pinto_avatar'));const a=document.getElementById('avatar');return o.c==='k3'&&o.i===''&&o.s==='c'&&!a.querySelector('svg')&&a.textContent.trim().length===1}),'avatar: lo guardado con el formato anterior mantiene el color y los dibujos viejos vuelven a la inicial');
- await t.page.click('#avatar');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
+ await t.page.click('#tabbar [data-tb=cuenta]');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
  await t.page.setInputFiles('#avFile',{name:'a.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64')});await t.page.waitForTimeout(900);
  ok(t.calls.some(c=>/^STORAGE POST .*\/pinto-avatars\/[^/]+\/avatar\.jpg/.test(c))&&t.calls.some(c=>c.startsWith('core_profile_set_avatar')&&c.includes('/avatar.jpg')),'foto de perfil: se sube a su carpeta y se registra en el perfil');
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return a.style.background.includes('data:image')&&!a.textContent.trim()&&!document.getElementById('avDel').hidden&&document.getElementById('avUpLbl').textContent==='Cambiar foto'}),'foto de perfil: el avatar de arriba muestra la foto y aparece «Sacar foto»');
@@ -136,7 +137,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  await t.page.click('#avDel');await t.page.waitForTimeout(500);
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !a.style.background.includes('data:image')&&document.getElementById('avDel').hidden&&!localStorage.getItem('pinto_avatar_photo')}),'foto de perfil: «Sacar foto» vuelve al avatar y borra la copia local');
  ok(t.calls.some(c=>c.startsWith('core_profile_set_avatar')&&c.includes('"p_path":null')),'foto de perfil: «Sacar foto» limpia la ruta en el perfil');
- await t.page.click('#avatar');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
+ await t.page.click('#tabbar [data-tb=cuenta]');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
  if(process.env.SHOT6){await t.page.setViewportSize({width:390,height:844});await t.page.locator('#cAvatar').scrollIntoViewIfNeeded();await t.page.screenshot({path:process.env.SHOT6,fullPage:true})}
  ok(await t.page.evaluate(()=>[...document.querySelectorAll('.avc,.avi')].every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44})),'avatar: todas las opciones miden 44 px o más');
  await t.page.evaluate(()=>localStorage.removeItem('pinto_avatar'));await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(200);
@@ -149,7 +150,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  {const n0=t.calls.filter(c=>c.startsWith('cuentas_balances')).length;await t.page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await t.page.waitForTimeout(400);ok(t.calls.filter(c=>c.startsWith('cuentas_balances')).length>n0,'refresco automático al volver a la app');}
  await t.page.click('#btnSaldos');ok(await t.page.isVisible('#balances'),'grupo: saldos');await t.page.click('[data-pane=saldos] [data-goto]');
  await t.page.click('#btnGear');ok(await t.page.isVisible('#mList'),'grupo: ajustes');await t.page.click('[data-pane=mas] [data-goto]');
- await t.page.click('#btnSettle');await t.page.click('[data-pay]');ok((await t.page.inputValue('#pAmt'))==='2500,00','liquidar: monto prellenado');
+ await t.page.click('#btnSettle');await t.page.click('#sugList [data-sp]');ok((await t.page.inputValue('#pAmt'))==='2500,00','liquidar: monto prellenado');
  await t.page.click('#btnPay');await t.page.waitForTimeout(300);
  ok(t.calls.some(c=>c.startsWith('cuentas_payment_add')&&c.includes('250000')),'liquidar: registra pago por 250000');
  await t.page.click('#fab');await t.page.fill('#eDesc','Coca');await t.page.fill('#eAmt','200');await t.page.click('#btnExpense');await t.page.waitForTimeout(300);
@@ -169,7 +170,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(t.calls.some(c=>c.startsWith('cuentas_guest_invite_create')),'invitado: genera su link personal');
  await t.page.evaluate(()=>document.querySelector('[data-goto]').click());await t.page.waitForTimeout(150);
  await t.page.click('#btnSettle');await t.page.waitForTimeout(250);
- ok((await t.page.$$('#sList [data-pay]')).length===1&&/todavía no aceptó/.test(await t.page.textContent('#sList')),'saldar: no ofrece pagarle al invitado pendiente');
+ ok((await t.page.$$('#sugList [data-sp]')).length===1&&/todavía no aceptó/.test(await t.page.textContent('#sugList')),'saldar: no ofrece pagarle al invitado pendiente');
 
  // incluir al nuevo en gastos anteriores (automático)
  t=await mk(b,{guest:true,eqExp:true});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
@@ -212,7 +213,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  // botón flotante
  t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
  ok(await t.page.isVisible('#fab'),'flotante: visible en el inicio');
- await t.page.click('#avatar');await t.page.waitForTimeout(100);
+ await t.page.click('#tabbar [data-tb=cuenta]');await t.page.waitForTimeout(100);
  ok(!(await t.page.isVisible('#fab')),'flotante: se oculta en el Perfil');
  await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(200);
  await t.page.click('[data-g]');await t.page.waitForSelector('#vGroup',{state:'visible'});await t.page.waitForTimeout(300);
@@ -221,7 +222,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(!(await t.page.isVisible('#fab')),'flotante: oculto en Ajustes');
  // apariencia
  t=await mk(b);await t.page.goto(URL);await t.page.waitForTimeout(500);
- await t.page.click('#avatar');
+ await t.page.click('#tabbar [data-tb=cuenta]');
  await t.page.evaluate(()=>{document.querySelector('[data-theme-opt="dark"]').click()});
  ok(await t.page.evaluate(()=>document.documentElement.dataset.theme==='dark'&&localStorage.getItem('cuentas_theme')==='dark'),'apariencia: oscuro se aplica y se guarda');
  await t.page.evaluate(()=>{document.querySelector('[data-theme-opt="light"]').click()});
@@ -451,7 +452,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(/El grupo se cerró/.test(nn),'avisos nuevos: grupo cerrado');
  ok(t.errs.length===0,'avisos nuevos: sin errores de JS');
  t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
- await t.page.click('#avatar');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(300);
+ await t.page.click('#tabbar [data-tb=cuenta]');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(300);
  await t.page.evaluate(()=>{document.getElementById('cPrefs').open=true});await t.page.waitForTimeout(400);
  ok(await t.page.locator('#prefList input[type=checkbox]').count()===8,'preferencias de avisos: lista los 8 tipos');
  ok(await t.page.locator('#prefList input[data-pk="payment_to_confirm"]').isDisabled(),'preferencias de avisos: el esencial no se puede apagar');
@@ -556,10 +557,10 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(/sin su confirmación/.test(await t2.page.textContent('#msg'))&&(await t2.page.textContent('#sugList [data-gd="paid"]'))==='Confirmar','invitado sin aceptar: pide confirmar y explica que queda sin su confirmación')}}
 {let t2=await mk(b,{guest:true,lk:{canRetire:true}});await t2.page.goto(URL);await t2.page.waitForSelector('[data-g]');await t2.page.click('[data-g]');await t2.page.waitForSelector('#vGroup',{state:'visible'});await t2.page.waitForTimeout(400);
  await t2.page.evaluate(()=>document.getElementById('btnSettle').click());await t2.page.waitForTimeout(300);
- ok(!!(await t2.page.$('#sList [data-gpay]'))&&!/Por ahora no podés saldar nada/.test(await t2.page.textContent('#sList')),'saldar: quien creó el grupo puede registrar el pago al invitado desde «Saldar deuda»')
- await t2.page.evaluate(()=>document.querySelector('#sList [data-gpay]').click());await t2.page.waitForTimeout(300);
- ok(/de nuevo para confirmar/.test(await t2.page.textContent('#sList [data-gpay]'))&&!t2.calls.some(c=>c.startsWith('cuentas_payment_add_guest')),'saldar: el primer toque pide confirmar en el mismo botón y no registra todavía');
- await t2.page.evaluate(()=>document.querySelector('#sList [data-gpay]').click());await t2.page.waitForTimeout(500);
+ ok(await t2.page.isVisible('[data-pane=saldos]')&&!!(await t2.page.$('#sugList [data-gd="paid"]')),'saldar: «Saldar deuda» abre Saldos y quien creó el grupo puede registrar el pago al invitado ahí')
+ await t2.page.evaluate(()=>document.querySelector('#sugList [data-gd="paid"]').click());await t2.page.waitForTimeout(300);
+ ok((await t2.page.textContent('#sugList [data-gd="paid"]'))==='Confirmar'&&!t2.calls.some(c=>c.startsWith('cuentas_payment_add_guest')),'saldar: el primer toque pide confirmar en el mismo botón y no registra todavía');
+ await t2.page.evaluate(()=>document.querySelector('#sugList [data-gd="paid"]').click());await t2.page.waitForTimeout(500);
  ok(t2.calls.some(c=>c.startsWith('cuentas_payment_add_guest')&&/p_direction":"paid"/.test(c)),'saldar: el segundo toque registra el pago al invitado')}
 {let t2=await mk(b,{guest:true});await t2.page.goto(URL);await t2.page.waitForSelector('[data-g]');await t2.page.click('[data-g]');await t2.page.waitForSelector('#vGroup',{state:'visible'});await t2.page.waitForTimeout(400);
  ok(!(await t2.page.$('#sugList [data-gd="paid"]')),'invitado sin aceptar: quien no creó el grupo no ve «Registrar pago»')}
@@ -599,7 +600,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  const openExp=async t=>{await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.click('#fab');await t.page.evaluate(()=>{document.getElementById('eRepBox').hidden=false;document.getElementById('eRepBox').hidden=false;document.getElementById('eAdv').open=true})};
 
  // liquidar entre monedas
- const openPay=async(t)=>{await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.click('#btnSettle');await t.page.click('[data-pay]')};
+ const openPay=async(t)=>{await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.click('#btnSettle');await t.page.click('#sugList [data-sp]')};
  t=await mk(b);await openPay(t);
  ok(await t.page.isVisible('#pCur')&&!(await t.page.isVisible('#pFxBox')),'otra moneda: elige en qué moneda pagó, sin cotización si es la misma');
  await t.page.selectOption('#pCur','USD');await t.page.waitForTimeout(600);
@@ -934,24 +935,24 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  {const sv=async p=>p.evaluate(()=>({v:['vHome','vGroup','vSettle'].find(x=>!document.getElementById(x).hidden),hp:[...document.querySelectorAll('[data-hp]')].find(e=>!e.hidden)?.dataset.hp,dr:false}));
   const go=async(nm,pre)=>{const r=await mk(b,{lk:{newNotices:true}});await r.page.setViewportSize({width:390,height:844});await r.page.goto(URL);await r.page.waitForSelector('[data-g]');await pre(r.page);await r.page.waitForTimeout(400);await r.page.click('header h1');await r.page.waitForTimeout(500);const s=await sv(r.page);ok(s.v==='vHome'&&s.hp==='grupos'&&!s.dr&&r.errs.length===0,'logo: desde '+nm+' lleva a Inicio > Mis grupos ('+JSON.stringify(s)+')');await r.page.context().close().catch(()=>{})};
   await go('Actividad',p=>p.click('#tabbar [data-tb=actividad]'));
-  await go('Cuenta',async p=>{await p.click('#avatar')});
+  await go('Cuenta',async p=>{await p.click('#tabbar [data-tb=cuenta]')});
   await go('Saldos por grupo',async p=>{await p.click('#optBal')});
   await go('Análisis general',async p=>{await p.click('#btnHomeAna');await p.waitForTimeout(500)});
   await go('un grupo (Saldos)',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnSaldos')});
   await go('un grupo (Análisis)',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnAna')});
-  await go('liquidar',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnSettle');await p.waitForSelector('#vSettle',{state:'visible'})});
+  await go('liquidar',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnSettle');await p.click('#sugList [data-sp]');await p.waitForSelector('#vSettle',{state:'visible'})});
   await go('un gasto abierto',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#fab')});
  }
  // accesibilidad: logo con semántica, menú, foco, tamaño de texto y objetivos táctiles
  {const r=await mk(b,{lk:{newNotices:true}});await r.page.setViewportSize({width:390,height:844});await r.page.goto(URL);await r.page.waitForSelector('[data-g]');
   ok(await r.page.evaluate(()=>{const a=document.querySelector('h1 a#logo');return !!a&&a.getAttribute('aria-label')==='Cuentas, ir al inicio'&&document.querySelector('h1').getAttribute('role')===null}),'a11y: el logo es un enlace dentro del título principal (el título no pierde su rol)');
-  await r.page.focus('#avatar');await r.page.keyboard.press('Enter');await r.page.waitForTimeout(300);
+  await r.page.focus('#tabbar [data-tb=cuenta]');await r.page.keyboard.press('Enter');await r.page.waitForTimeout(300);
   ok(await r.page.evaluate(()=>document.activeElement.tagName==='H2'&&/perfil/i.test(document.activeElement.textContent)&&!document.querySelector('header').inert),'a11y: el avatar lleva al Perfil y el foco pasa al título, sin fondo inerte');
   await r.page.click('#tabbar [data-tb=actividad]');await r.page.waitForTimeout(500);
   ok(await r.page.evaluate(()=>document.activeElement.tagName==='H2'&&/Actividad/.test(document.activeElement.textContent)),'a11y: al elegir una pestaña el foco pasa al título de la nueva pantalla');
   await r.page.click('header h1 a');await r.page.waitForTimeout(500);
   ok(await r.page.evaluate(()=>document.activeElement.tagName==='H2'&&/Mis grupos/.test(document.activeElement.textContent)),'a11y: al tocar el logo el foco pasa a «Mis grupos»');
-  await r.page.click('#avatar');await r.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await r.page.waitForTimeout(400);
+  await r.page.click('#tabbar [data-tb=cuenta]');await r.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await r.page.waitForTimeout(400);
   const sm=await r.page.evaluate(()=>[...document.querySelectorAll('button,summary,a[href]')].filter(e=>e.offsetParent!==null&&Math.min(e.getBoundingClientRect().width,e.getBoundingClientRect().height)<43.5).map(e=>(e.id||e.className||e.tagName)+':'+Math.round(e.getBoundingClientRect().height)));
   ok(sm.length===0,'a11y: en Cuenta todo lo tocable mide al menos 44 px ('+sm.join(', ')+')');
   await r.page.click('#cTheme [data-ts-opt=l]');
@@ -959,7 +960,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   await r.page.reload();await r.page.waitForSelector('[data-g]');
   console.log('DIAG grande',JSON.stringify(await r.page.evaluate(()=>({fs:getComputedStyle(document.documentElement).fontSize,sw:document.documentElement.scrollWidth,iw:innerWidth,wide:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&e.offsetParent!==null).slice(0,5).map(e=>e.tagName+'#'+e.id+'.'+String(e.className).slice(0,30)+' '+Math.round(e.getBoundingClientRect().right))}))));
   ok(await r.page.evaluate(()=>getComputedStyle(document.documentElement).fontSize==='18.4px'&&document.documentElement.scrollWidth<=innerWidth),'a11y: al reabrir sigue «Grande» y no se desborda');
-  await r.page.click('#avatar');await r.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await r.page.click('#cTheme [data-ts-opt=m]');
+  await r.page.click('#tabbar [data-tb=cuenta]');await r.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await r.page.click('#cTheme [data-ts-opt=m]');
   ok(await r.page.evaluate(()=>!document.documentElement.hasAttribute('data-ts')&&localStorage.getItem('cuentas_ts')===null),'a11y: «Normal» vuelve al tamaño original');
   await r.page.click('#btnBack').catch(()=>{});
   ok(r.errs.length===0,'a11y: sin errores de JS');
@@ -969,7 +970,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   const L=await r.page.evaluate(()=>[...document.querySelectorAll('[data-hp=pinto] a.pinrow')].map(a=>({t:a.querySelector('b').textContent.trim(),h:a.getAttribute('href'),vis:a.offsetParent!==null,hh:Math.round(a.getBoundingClientRect().height)})));
   ok(L.length===3&&L[0].t==='Cuentas'&&L[1].t==='Juntada'&&L[1].h==='https://boninip.github.io/juntada/'&&L[2].t==='Escapada'&&L[2].h==='https://boninip.github.io/escapada/'&&L.every(x=>x.vis&&x.hh>=44),'Pintó: lista Cuentas, Juntada y Escapada, visibles y de 44 px o más');
   ok((await r.page.getAttribute('#tabbar [data-tb=pinto]','aria-current'))==='page','Pintó: la pestaña queda marcada');
- await r.page.click('#avatar');await r.page.waitForTimeout(250);
+ await r.page.click('#tabbar [data-tb=cuenta]');await r.page.waitForTimeout(250);
  ok(await r.page.evaluate(()=>document.getElementById('drawer')===null&&!document.querySelector('[data-hp=cuenta]').hidden&&document.querySelector('#tabbar [data-tb=cuenta]').getAttribute('aria-current')==='page'),'avatar: lleva al Perfil, sin menú aparte, y marca la pestaña Perfil');
  ok(await r.page.evaluate(()=>{const c=document.querySelector('[data-hp=cuenta]');return !!c.querySelector('#dAv')&&document.getElementById('dMail').textContent.includes('@')&&document.getElementById('dName').textContent.length>0&&c.querySelectorAll('[data-theme-opt]').length===3&&document.getElementById('dHelp').hidden&&!!document.getElementById('btnLogout')}),'perfil: identidad arriba, Apariencia a la vista, Ayuda oculta sin destino y Cerrar sesión');
  await r.page.click('[data-hp=cuenta] [data-theme-opt=dark]');await r.page.waitForTimeout(150);
@@ -1142,4 +1143,18 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   await ev(t,()=>btnCopyGroup.click());await t.page.waitForTimeout(500);
   ok(t.calls.some(c=>/^cuentas_group_copy/.test(c)),'CUE-QA-COP-02 copiar grupo: el segundo toque crea la copia');
   ok(t.errs.length===0,'CUE-QA-COP-03 copiar grupo: sin errores de JS')}
+
+ {t=await mk(b,{lk:{lastExp:true,sugs:true}});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#vGroup',{state:'visible'});await t.page.waitForTimeout(500);
+  await t.page.evaluate(()=>{document.getElementById('cExpense').open=true});
+  ok((await t.page.locator('#eSug [data-sg]').count())===1&&/3 veces/.test(await t.page.textContent('#eSug')),'CUE-QA-SUG-01 sugerencias: «Lo de siempre» muestra el gasto que se repite');
+  await t.page.evaluate(()=>document.querySelector('#eSug [data-sg]').click());await t.page.waitForTimeout(300);
+  ok(await t.page.evaluate(()=>eDesc.value==='Nafta'&&/5\.000/.test(eAmt.value)),'CUE-QA-SUG-02 sugerencias: al tocarla precarga como «Repetir»');
+  t=await mk(b,{lk:{lastExp:true}});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#vGroup',{state:'visible'});await t.page.waitForTimeout(400);
+  ok(await t.page.evaluate(()=>eSug.hidden),'CUE-QA-SUG-03 sugerencias: sin repetidos no se muestra nada')}
+
+ // «Saldar deuda» no se pierde si el refresco de fondo termina después del toque
+ {t=await mk(b,{delay:350});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.waitForTimeout(600);
+  await t.page.click('#btnBack');await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(300);
+  await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.click('#btnSettle');await t.page.click('#sugList [data-sp]');await t.page.waitForTimeout(3500);
+  ok(await t.page.isVisible('#vSettle')&&await t.page.isHidden('#vGroup'),'CUE-QA-SAL-01 saldar: al tocar Pagar entra a la primera y el refresco de fondo no te saca');}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
