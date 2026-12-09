@@ -100,7 +100,8 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(!(await t.page.isVisible('#drawer'))&&(await t.page.evaluate(()=>document.activeElement.id))==='avatar','teclado: Escape cierra y devuelve el foco');
  await t.page.click('#tabbar [data-tb=actividad]');await t.page.waitForTimeout(300);ok(await t.page.isVisible('#pending'),'barra: Actividad');
  await t.page.click('#tabbar [data-tb=grupos]');await t.page.click('#optBal');await t.page.waitForTimeout(300);ok(/Debés/.test(await t.page.textContent('#balTot')),'balance general: total que debés');ok(/Viaje 1/.test(await t.page.textContent('#balGrp')),'balance general: por grupo');
- await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(300);ok(await t.page.isVisible('#tabbar')&&(await t.page.locator('#tabbar [data-tb]').count())===4,'barra inferior: visible en el inicio con 4 pestañas (Grupos, Amigos, Actividad, Pintó)');
+ await t.page.click('#tabbar [data-tb=cuenta]');await t.page.waitForTimeout(300);ok((await t.page.isVisible('[data-hp=cuenta]'))&&(await t.page.getAttribute('#tabbar [data-tb=cuenta]','aria-current'))==='page'&&/Perfil/.test(await t.page.textContent('#tabbar [data-tb=cuenta]')),'barra inferior: la pestaña Perfil abre el perfil y se marca activa');
+ await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(300);ok(await t.page.isVisible('#tabbar')&&(await t.page.locator('#tabbar [data-tb]').count())===5,'barra inferior: visible en el inicio con 5 pestañas (Grupos, Amigos, Actividad, Pintó, Perfil)');
  {await t.page.setViewportSize({width:390,height:844});await t.page.evaluate(()=>window.scrollTo(0,400));await t.page.waitForTimeout(200);
   ok(await t.page.evaluate(()=>{const h=document.querySelector('header').getBoundingClientRect();return h.top===0&&h.height>0}),'encabezado: queda fijo arriba al hacer scroll');
   await t.page.evaluate(()=>window.scrollTo(0,0));await t.page.waitForTimeout(200);
