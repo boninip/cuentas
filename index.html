@@ -333,7 +333,7 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
 </div>
 </section>
 
-<button class="fab" id="fab" hidden aria-label="Agregar gasto"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="fl">Agregar gasto</span></button>
+<button class="fab" id="fab" hidden aria-label="Agregar gasto"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="fl">Gasto</span></button>
 <input type="file" id="rcptAddIn" accept="image/*" hidden>
 <div id="rcptView" hidden role="dialog" aria-modal="true" aria-label="Comprobante"><img id="rcptImg" alt="Foto del comprobante"><button class="sec" id="rcptClose" style="width:auto">Cerrar</button></div>
 <div id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pkT"><div class="scrim" id="pkScrim"></div><div class="sheet"><h2 id="pkT"></h2><div id="pkL" class="opts"></div><button class="sec" id="pkX">Cancelar</button></div></div>
@@ -791,7 +791,7 @@ function renderGroups(){
  $('optPersonal').hidden=false;const gl=gsAll.filter(g=>g.kind!=='personal');
  const lim=showAll?99:4;const isSettled=g=>g.member_status!=='former'&&rowsBal&&!(rowsBal.find(x=>x.g.id===g.id)||{mine:[]}).mine[0];
  const ordered=gl.slice();if(rowsBal)ordered.sort((a,b)=>Number(isSettled(a))-Number(isSettled(b)));const list=ordered.slice(0,lim);
- $('btnAllG').hidden=gl.length<=4;$('fab').classList.toggle('mini',gl.length>0);$('btnAllG').textContent=showAll?'Ver menos ›':'Ver todos ›';
+ $('btnAllG').hidden=gl.length<=4;$('fab').classList.remove('mini');$('btnAllG').textContent=showAll?'Ver menos ›':'Ver todos ›';
   let sepDone=false;
  const html=list.map(g=>{
   let sep='';if(rowsBal&&!sepDone&&isSettled(g)&&list.some(x=>!isSettled(x))){sepDone=true;sep='<div class="grp-h">Sin saldos pendientes</div>'}
