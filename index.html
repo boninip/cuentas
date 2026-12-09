@@ -485,6 +485,18 @@ const ICONS={
  gift:'<path d="M4 11h16v9H4zM3 7.500h18V11H3zM12 7.500V20"/><path d="M12 7.500C10.500 4 7 4 7 6s3 1.500 5 1.500c2 0 5 .5 5-1.500s-3.500-2-5 1.500z"/>',
  heart:'<path d="M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.500A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/>',
  plane:'<path d="M3 11l18-7-5 16-4-6.500z"/><path d="M12 13.500L21 4"/>',
+ cart:'<circle cx="9" cy="20" r="1.300"/><circle cx="17" cy="20" r="1.300"/><path d="M3 4h2.500l2 10.500h10L20 7H6.500"/>',
+ coffee:'<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.500a2.500 2.500 0 0 1 0 5H16M8 3v2M12 3v2"/>',
+ music:'<path d="M9 18V6l10-2v12"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20a2 2 0 0 0 2 1h13v-3"/>',
+ health:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>',
+ fuel:'<path d="M5 20V5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v15M4 20h11M14 9h2.500a1.500 1.500 0 0 1 1.500 1.500V16a1.500 1.500 0 0 0 3 0V9l-3-3"/><path d="M7.500 8h4"/>',
+ beer:'<path d="M6 7h10v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M16 9h2.500a1.500 1.500 0 0 1 1.500 1.500v4a1.500 1.500 0 0 1-1.500 1.500H16M6 7a2.500 2.500 0 0 1 5-2 2.500 2.500 0 0 1 5 2"/>',
+ tool:'<path d="M14.500 6.500a4 4 0 0 0-5 5L4 17l3 3 5.500-5.500a4 4 0 0 0 5-5L15.500 12 12 8.500z"/>',
+ dumbbell:'<path d="M6 8v8M3.500 10v4M18 8v8M20.500 10v4M6 12h12"/>',
+ baby:'<circle cx="12" cy="11" r="7"/><path d="M9.500 11h.01M14.500 11h.01M10 14.500c1 .8 3 .8 4 0M12 4c0-1 1-1.500 2-1"/>',
+ wifi:'<path d="M3 9a14 14 0 0 1 18 0M6 12.500a9.500 9.500 0 0 1 12 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r=".8"/>',
+ pizza:'<path d="M12 21L4 6a14 14 0 0 1 16 0z"/><circle cx="10.500" cy="9" r="1"/><circle cx="14" cy="12" r="1"/>',
  dots:'<circle cx="6" cy="12" r="1.300"/><circle cx="12" cy="12" r="1.300"/><circle cx="18" cy="12" r="1.300"/>',
  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400"/>',
  paw:'<circle cx="7" cy="10" r="1.600"/><circle cx="11" cy="6.500" r="1.600"/><circle cx="16" cy="7.500" r="1.600"/><circle cx="19" cy="12" r="1.600"/><path d="M12 12c-3 0-5.500 3.500-4.500 5.500 1 1.800 3 1 4.500 1s3.500.8 4.500-1C17.500 15.500 15 12 12 12z"/>',
@@ -1701,8 +1713,8 @@ function renderCatsAdmin(){
  $('catList').innerHTML=catsAll.map(c=>`<div class="item" style="align-items:center"><span class="who"><span class="tile cat-av" style="--ck:${KCOL(c.color)}">${ic(c.icon,20)}</span><span>${esc(c.name)}${c.archived?' <span class="tag">oculta</span>':''}</span></span>${can?`<button class="sec" style="width:auto;margin:0" data-ce="${esc(c.key)}">Editar</button>`:''}</div>`).join('')||'<p class="muted">Todavía no hay categorías.</p>';
  $('catList').querySelectorAll('[data-ce]').forEach(b=>b.onclick=()=>catOpen(catBy(b.dataset.ce)));
 }
-const CAT_ICONS=['fork','car','bed','ticket','home','bag','gift','heart','plane','sun','paw','dots'];
-const CAT_ICON_ES={fork:'Comida',car:'Auto',bed:'Alojamiento',ticket:'Entradas',home:'Hogar',bag:'Compras',gift:'Regalo',heart:'Salud o cariño',plane:'Viaje',sun:'Sol',paw:'Mascotas',dots:'Otros'};
+const CAT_ICONS=['fork','coffee','pizza','beer','cart','car','fuel','plane','bed','home','wifi','ticket','music','gift','bag','heart','health','dumbbell','baby','book','tool','sun','paw','dots'];
+const CAT_ICON_ES={fork:'Comida',coffee:'Café',pizza:'Pizza',beer:'Birra',cart:'Supermercado',car:'Auto',fuel:'Nafta',plane:'Viaje',bed:'Alojamiento',home:'Hogar',wifi:'Internet',ticket:'Entradas',music:'Música',gift:'Regalo',bag:'Compras',heart:'Cariño',health:'Salud',dumbbell:'Gimnasio',baby:'Bebé',book:'Libros',tool:'Arreglos',sun:'Sol',paw:'Mascotas',dots:'Otros'};
 function catOpen(c){
  catEdit=c?{key:c.key,icon:c.icon,color:c.color}:{key:null,icon:'dots',color:0};
  $('catName').value=c?c.name:'';$('catForm').hidden=false;$('btnCatAdd').hidden=true;
