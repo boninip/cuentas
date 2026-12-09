@@ -422,7 +422,7 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
  </div>
  <div data-pane="saldos" hidden>
   <button class="lnk" data-goto="gastos">‹ Volver a gastos</button>
-  <div class="card" id="cSug"><h2>Para saldar</h2><div id="sugList"></div><button class="sec" id="btnSum" style="margin-top:10px">Compartir resumen</button></div>
+  <div class="card" id="cSug"><h2>Quién le paga a quién</h2><div id="sugList"></div><button class="sec" id="btnSum" style="margin-top:10px">Compartir resumen</button></div>
   <div class="card"><h2>Saldos</h2><div id="balances"></div>
   </div>
    <div class="card"><h2>Datos para transferir</h2><div id="payouts"></div></div>
@@ -2218,8 +2218,7 @@ function startPay(x){
 function renderSug(){
  const L=sug.filter(x=>Number(x.amount)>0);
  $('sugList').innerHTML=L.length?L.map((x,k)=>{const mineP=x.from===myId&&!guestIds.has(x.to),wait=x.from===myId&&guestIds.has(x.to);
-  return `<div class="item" style="align-items:center"><span><b>${esc(x.from===myId?'Vos':nm(x.from))} → ${esc(x.to===myId?'Vos':nm(x.to))}</b><div class="muted">${wait?'todavía no aceptó la invitación':'sugerido para dejar todo en cero'}</div></span><span style="display:flex;gap:8px;align-items:center"><b class="${x.from===myId?'bad':''}">${money(x.amount,x.currency)}</b>${mineP?`<button style="width:auto;margin:0" data-sp="${k}">Pagar</button>`:''}${(x.to===myId&&guestIds.has(x.from))?`<button class="sec" style="width:auto;margin:0" data-gp="${k}" data-gd="received">Registrar cobro</button>`:''}${(wait&&group.can_retire)?`<button class="sec" style="width:auto;margin:0" data-gp="${k}" data-gd="paid">Registrar pago</button>`:''}${x.to===myId&&!guestIds.has(x.from)?`<button class="sec" style="width:auto;margin:0;display:inline-flex;align-items:center;gap:6px;white-space:nowrap" data-rm="${k}">${ic('chat',18)} Recordar</button>`:''}</span></div>`}).join(''):'<p class="muted">No hay nada para saldar: están todos al día.</p>';
- $('sugList').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{startPay(L[Number(b.dataset.sp)]);settleAt=++seqN;show('vSettle');window.scrollTo(0,0)});
+  return `<div class="item" style="align-items:center"><span><b>${esc(x.from===myId?'Vos':nm(x.from))} → ${esc(x.to===myId?'Vos':nm(x.to))}</b><div class="muted">${wait?'todavía no aceptó la invitación':'sugerido para dejar todo en cero'}</div></span><span style="display:flex;gap:8px;align-items:center"><b class="${x.from===myId?'bad':''}">${money(x.amount,x.currency)}</b>${(x.to===myId&&guestIds.has(x.from))?`<button class="sec" style="width:auto;margin:0" data-gp="${k}" data-gd="received">Registrar cobro</button>`:''}${x.to===myId&&!guestIds.has(x.from)?`<button class="sec" style="width:auto;margin:0;display:inline-flex;align-items:center;gap:6px;white-space:nowrap" data-rm="${k}">${ic('chat',18)} Recordar</button>`:''}</span></div>`}).join(''):'<p class="muted">No hay nada para saldar: están todos al día.</p>';
  $('sugList').querySelectorAll('[data-gp]').forEach(b=>b.onclick=busy(b,()=>guestPay(L[Number(b.dataset.gp)],b.dataset.gd,b)));
  $('sugList').querySelectorAll('[data-rm]').forEach(b=>b.onclick=busy(b,()=>remindDebt(L[Number(b.dataset.rm)])));
 }
@@ -2268,7 +2267,7 @@ function openSettle(){
  $('sList').querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>startPay(mine[Number(b.dataset.pay)]));
  settleAt=++seqN;show('vSettle');window.scrollTo(0,0);
 }
-$('btnSettle').onclick=()=>{setTab('saldos');window.scrollTo(0,0)};
+$('btnSettle').onclick=openSettle;
 $('btnSettleBack').onclick=()=>{show('vGroup')};
 $('btnPayBack').onclick=openSettle;
 $('pCur').addEventListener('change',()=>paySync());

@@ -150,7 +150,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  {const n0=t.calls.filter(c=>c.startsWith('cuentas_balances')).length;await t.page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await t.page.waitForTimeout(400);ok(t.calls.filter(c=>c.startsWith('cuentas_balances')).length>n0,'refresco automático al volver a la app');}
  await t.page.click('#btnSaldos');ok(await t.page.isVisible('#balances'),'grupo: saldos');await t.page.click('[data-pane=saldos] [data-goto]');
  await t.page.click('#btnGear');ok(await t.page.isVisible('#mList'),'grupo: ajustes');await t.page.click('[data-pane=mas] [data-goto]');
- await t.page.click('#btnSettle');await t.page.click('#sugList [data-sp]');ok((await t.page.inputValue('#pAmt'))==='2500,00','liquidar: monto prellenado');
+ await t.page.click('#btnSettle');await t.page.click('[data-pay]');ok((await t.page.inputValue('#pAmt'))==='2500,00','liquidar: monto prellenado');
  await t.page.click('#btnPay');await t.page.waitForTimeout(300);
  ok(t.calls.some(c=>c.startsWith('cuentas_payment_add')&&c.includes('250000')),'liquidar: registra pago por 250000');
  await t.page.click('#fab');await t.page.fill('#eDesc','Coca');await t.page.fill('#eAmt','200');await t.page.click('#btnExpense');await t.page.waitForTimeout(300);
@@ -170,7 +170,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(t.calls.some(c=>c.startsWith('cuentas_guest_invite_create')),'invitado: genera su link personal');
  await t.page.evaluate(()=>document.querySelector('[data-goto]').click());await t.page.waitForTimeout(150);
  await t.page.click('#btnSettle');await t.page.waitForTimeout(250);
- ok((await t.page.$$('#sugList [data-sp]')).length===1&&/todavía no aceptó/.test(await t.page.textContent('#sugList')),'saldar: no ofrece pagarle al invitado pendiente');
+ ok((await t.page.$$('#sList [data-pay]')).length===1&&/todavía no aceptó/.test(await t.page.textContent('#sList')),'saldar: no ofrece pagarle al invitado pendiente');
 
  // incluir al nuevo en gastos anteriores (automático)
  t=await mk(b,{guest:true,eqExp:true});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
@@ -368,8 +368,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  await t.page.click('#btnExpBack');await t.page.waitForTimeout(300);
  ok(await t.page.isVisible('#gTop')&&await t.page.isVisible('#fab'),'ux: Volver regresa al grupo');
  await t.page.click('#btnSaldos');await t.page.waitForTimeout(300);
- ok(/Para saldar/.test(await t.page.textContent('#cSug')),'ux: la pantalla Saldos tiene la sección «Para saldar»');
- if(await t.page.locator('[data-sp]').count()){await t.page.locator('[data-sp]').first().click();await t.page.waitForTimeout(300);ok(await t.page.isVisible('#sPay')&&(await t.page.inputValue('#pAmt'))!=='','ux: «Pagar» abre el pago con el importe cargado')}else ok(true,'ux: sin transferencias sugeridas para vos');
+ ok(/Quién le paga a quién/.test(await t.page.textContent('#cSug'))&&(await t.page.locator('#cSug [data-sp]').count())===0,'ux: Saldos solo informa quién le paga a quién, sin botones de pago (pagar se hace desde «Saldar deuda»)');
  ok(t.errs.length===0,'ux: sin errores de JS');
  // Paleta común de Pinto: textos en pantalla, theme-color y apariencia
  t=await mk(b,{});await t.page.goto(URL);await t.page.waitForTimeout(300);
@@ -552,15 +551,13 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  await t.page.click('#btnLink');await t.page.waitForTimeout(300);
  ok(t.calls.some(c=>c.startsWith('core_link_request_create'))&&!t.calls.some(c=>c.startsWith('core_link_create'))&&/Solicitud enviada/.test(await t.page.textContent('#msg')),'vínculo: sin permiso crea solicitud, no vínculo directo');
 {let t2=await mk(b,{guest:true,lk:{canRetire:true}});await t2.page.goto(URL);await t2.page.waitForSelector('[data-g]');await t2.page.click('[data-g]');await t2.page.waitForSelector('#vGroup',{state:'visible'});await t2.page.waitForTimeout(400);
- const bt=await t2.page.$('#sugList [data-gd="paid"]');ok(!!bt,'invitado sin aceptar: quien creó el grupo ve «Registrar pago»');
- if(bt){await t2.page.evaluate(()=>document.querySelector('#sugList [data-gd="paid"]').click());await t2.page.waitForTimeout(300);
-  ok(/sin su confirmación/.test(await t2.page.textContent('#msg'))&&(await t2.page.textContent('#sugList [data-gd="paid"]'))==='Confirmar','invitado sin aceptar: pide confirmar y explica que queda sin su confirmación')}}
+ ok(!(await t2.page.$('#sugList [data-gd="paid"]')),'invitado sin aceptar: Saldos ya no tiene «Registrar pago» (se registra desde «Saldar deuda»)')}
 {let t2=await mk(b,{guest:true,lk:{canRetire:true}});await t2.page.goto(URL);await t2.page.waitForSelector('[data-g]');await t2.page.click('[data-g]');await t2.page.waitForSelector('#vGroup',{state:'visible'});await t2.page.waitForTimeout(400);
  await t2.page.evaluate(()=>document.getElementById('btnSettle').click());await t2.page.waitForTimeout(300);
- ok(await t2.page.isVisible('[data-pane=saldos]')&&!!(await t2.page.$('#sugList [data-gd="paid"]')),'saldar: «Saldar deuda» abre Saldos y quien creó el grupo puede registrar el pago al invitado ahí')
- await t2.page.evaluate(()=>document.querySelector('#sugList [data-gd="paid"]').click());await t2.page.waitForTimeout(300);
- ok((await t2.page.textContent('#sugList [data-gd="paid"]'))==='Confirmar'&&!t2.calls.some(c=>c.startsWith('cuentas_payment_add_guest')),'saldar: el primer toque pide confirmar en el mismo botón y no registra todavía');
- await t2.page.evaluate(()=>document.querySelector('#sugList [data-gd="paid"]').click());await t2.page.waitForTimeout(500);
+ ok(!!(await t2.page.$('#sList [data-gpay]'))&&!/Por ahora no podés saldar nada/.test(await t2.page.textContent('#sList')),'saldar: quien creó el grupo puede registrar el pago al invitado desde «Saldar deuda»')
+ await t2.page.evaluate(()=>document.querySelector('#sList [data-gpay]').click());await t2.page.waitForTimeout(300);
+ ok(/de nuevo para confirmar/.test(await t2.page.textContent('#sList [data-gpay]'))&&!t2.calls.some(c=>c.startsWith('cuentas_payment_add_guest')),'saldar: el primer toque pide confirmar en el mismo botón y no registra todavía');
+ await t2.page.evaluate(()=>document.querySelector('#sList [data-gpay]').click());await t2.page.waitForTimeout(500);
  ok(t2.calls.some(c=>c.startsWith('cuentas_payment_add_guest')&&/p_direction":"paid"/.test(c)),'saldar: el segundo toque registra el pago al invitado')}
 {let t2=await mk(b,{guest:true});await t2.page.goto(URL);await t2.page.waitForSelector('[data-g]');await t2.page.click('[data-g]');await t2.page.waitForSelector('#vGroup',{state:'visible'});await t2.page.waitForTimeout(400);
  ok(!(await t2.page.$('#sugList [data-gd="paid"]')),'invitado sin aceptar: quien no creó el grupo no ve «Registrar pago»')}
@@ -600,7 +597,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  const openExp=async t=>{await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.click('#fab');await t.page.evaluate(()=>{document.getElementById('eRepBox').hidden=false;document.getElementById('eRepBox').hidden=false;document.getElementById('eAdv').open=true})};
 
  // liquidar entre monedas
- const openPay=async(t)=>{await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.click('#btnSettle');await t.page.click('#sugList [data-sp]')};
+ const openPay=async(t)=>{await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.click('#btnSettle');await t.page.click('[data-pay]')};
  t=await mk(b);await openPay(t);
  ok(await t.page.isVisible('#pCur')&&!(await t.page.isVisible('#pFxBox')),'otra moneda: elige en qué moneda pagó, sin cotización si es la misma');
  await t.page.selectOption('#pCur','USD');await t.page.waitForTimeout(600);
@@ -940,7 +937,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   await go('Análisis general',async p=>{await p.click('#btnHomeAna');await p.waitForTimeout(500)});
   await go('un grupo (Saldos)',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnSaldos')});
   await go('un grupo (Análisis)',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnAna')});
-  await go('liquidar',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnSettle');await p.click('#sugList [data-sp]');await p.waitForSelector('#vSettle',{state:'visible'})});
+  await go('liquidar',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnSettle');await p.waitForSelector('#vSettle',{state:'visible'})});
   await go('un gasto abierto',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#fab')});
  }
  // accesibilidad: logo con semántica, menú, foco, tamaño de texto y objetivos táctiles
@@ -1155,6 +1152,6 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  // «Saldar deuda» no se pierde si el refresco de fondo termina después del toque
  {t=await mk(b,{delay:350});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.waitForTimeout(600);
   await t.page.click('#btnBack');await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(300);
-  await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.click('#btnSettle');await t.page.click('#sugList [data-sp]');await t.page.waitForTimeout(3500);
-  ok(await t.page.isVisible('#vSettle')&&await t.page.isHidden('#vGroup'),'CUE-QA-SAL-01 saldar: al tocar Pagar entra a la primera y el refresco de fondo no te saca');}
+  await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.click('#btnSettle');await t.page.waitForTimeout(3500);
+  ok(await t.page.isVisible('#vSettle')&&await t.page.isHidden('#vGroup'),'CUE-QA-SAL-01 saldar: al tocar «Saldar deuda» entra a la primera y el refresco de fondo no te saca');}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
