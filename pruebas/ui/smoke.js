@@ -107,12 +107,20 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await t.page.evaluate(()=>{const d=document.getElementById('actDot');return d.hidden||/^(\d|9\+)/.test(d.textContent)}),'avisos: el indicador de Actividad muestra un número');
   if(process.env.SHOT)await t.page.screenshot({path:process.env.SHOT});}
  await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.waitForTimeout(200);
- ok((await t.page.locator('[data-avc]').count())===6&&(await t.page.locator('[data-avi]').count())===9,'avatar: 6 colores y 9 opciones (la inicial y 8 ilustraciones)');
+ ok((await t.page.locator('[data-avc]').count())===14&&(await t.page.locator('[data-avi]').count())===32&&(await t.page.locator('[data-avs]').count())===2&&(await t.page.locator('[data-avf]').count())===4,'avatar: 14 colores (6 lisos y 8 degradé), la inicial y 31 dibujos en 5 grupos, 2 formas y 4 letras');
  await t.page.click('[data-avc=k3]');await t.page.click('[data-avi=luna]');await t.page.waitForTimeout(150);
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !!a.querySelector('svg')&&a.style.background.includes('--k3')&&JSON.parse(localStorage.getItem('pinto_avatar')).i==='luna'&&document.querySelector('[data-avi=luna]').getAttribute('aria-checked')==='true'}),'avatar: elegir color e ilustración cambia el avatar de arriba y se guarda');
  if(process.env.SHOT3){await t.page.setViewportSize({width:390,height:844});await t.page.evaluate(()=>window.scrollTo(0,0));await t.page.screenshot({path:process.env.SHOT3})}
  await t.page.click('[data-avi=""]');await t.page.waitForTimeout(150);
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !a.querySelector('svg')&&a.textContent.trim().length===1}),'avatar: «Mi inicial» vuelve a la letra');
+ await t.page.click('[data-avc=g2]');await t.page.click('[data-avs=r]');await t.page.click('[data-avf=s]');await t.page.waitForTimeout(150);
+ ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar'),o=JSON.parse(localStorage.getItem('pinto_avatar'));return a.style.background.includes('gradient')&&a.style.borderRadius==='28%'&&/Georgia/.test(a.style.fontFamily)&&o.c==='g2'&&o.s==='r'&&o.f==='s'&&document.querySelector('[data-avs=r]').getAttribute('aria-checked')==='true'}),'avatar: degradé, forma y letra se aplican al avatar de arriba y se guardan');
+ await t.page.click('#avRand');await t.page.waitForTimeout(150);
+ ok(await t.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('pinto_avatar'));return !!o.c&&!!o.i&&!!document.getElementById('avatar').querySelector('svg')&&o.s==='r'}),'avatar: «Sorprendeme» elige color y dibujo y respeta la forma');
+ await t.page.evaluate(()=>localStorage.setItem('pinto_avatar',JSON.stringify({c:'k3',i:'luna'})));await t.page.reload();await t.page.waitForSelector('#avatar',{state:'visible'});await t.page.waitForTimeout(600);
+ ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return a.style.background.includes('k3')&&!!a.querySelector('svg')&&a.style.borderRadius===''}),'avatar: lo guardado con el formato anterior (solo color y dibujo) sigue funcionando');
+ await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.waitForTimeout(200);
+ if(process.env.SHOT6){await t.page.setViewportSize({width:390,height:844});await t.page.locator('#cAvatar').scrollIntoViewIfNeeded();await t.page.screenshot({path:process.env.SHOT6,fullPage:true})}
  ok(await t.page.evaluate(()=>[...document.querySelectorAll('.avc,.avi')].every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44})),'avatar: todas las opciones miden 44 px o más');
  await t.page.evaluate(()=>localStorage.removeItem('pinto_avatar'));await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(200);
  await t.page.click('#tabbar [data-tb=amigos]');await t.page.waitForTimeout(500);ok(/Bruno/.test(await t.page.textContent('#frBody'))&&/le debés/.test(await t.page.textContent('#frBody')),'Amigos: saldo con cada persona sumando grupos (Bruno, le debés)');
