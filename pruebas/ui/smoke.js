@@ -25,7 +25,8 @@ async function mk(b,{preview,profile=true,owe=true,guest=false,eqExp=false,fam=f
    case 'cuentas_my_pending':return J([{group_id:G,name:'Viaje 1',payments:1,proposals:0,pairs:0,former:!!lk.former}]);
    case 'cuentas_invite_preview':return J(preview);
    case 'core_profile_get':return J(prof);
-   case 'core_profile_set':prof={display_name:JSON.parse(body).p_name};return J(null);
+   case 'core_profile_set':prof={...(prof||{}),display_name:JSON.parse(body).p_name};return J(null);
+   case 'core_profile_set_avatar':{const b=JSON.parse(body);prof={...(prof||{}),avatar:b.p_avatar,avatar_path:b.p_path,avatar_updated_at:'2026-12-08T22:00:00Z'};return J(null)}
    case 'cuentas_invite_accept':return J(G);
    case 'cuentas_my_groups_all':return J([{id:G,name:'Viaje 1',reference_currency:'ARS',status:'open',member_status:lk.former?'former':'active'}].concat(lk.personal?[{id:'33333333-3333-4333-8333-333333333333',name:'Gastos sin grupo',reference_currency:'ARS',status:'open',member_status:'active',kind:'personal'}]:[]));
    case 'cuentas_personal_group':return J(G);
@@ -119,6 +120,13 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(await t.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('pinto_avatar'));return !!o.c&&!!o.i&&!!document.getElementById('avatar').querySelector('svg')&&o.s==='r'}),'avatar: «Sorprendeme» elige color y dibujo y respeta la forma');
  await t.page.evaluate(()=>localStorage.setItem('pinto_avatar',JSON.stringify({c:'k3',i:'luna'})));await t.page.reload();await t.page.waitForSelector('#avatar',{state:'visible'});await t.page.waitForTimeout(600);
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return a.style.background.includes('k3')&&!!a.querySelector('svg')&&a.style.borderRadius===''}),'avatar: lo guardado con el formato anterior (solo color y dibujo) sigue funcionando');
+ await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.waitForTimeout(200);
+ await t.page.setInputFiles('#avFile',{name:'a.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64')});await t.page.waitForTimeout(900);
+ ok(t.calls.some(c=>/^STORAGE POST .*\/pinto-avatars\/[^/]+\/avatar\.jpg/.test(c))&&t.calls.some(c=>c.startsWith('core_profile_set_avatar')&&c.includes('/avatar.jpg')),'foto de perfil: se sube a su carpeta y se registra en el perfil');
+ ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return a.style.background.includes('data:image')&&!a.textContent.trim()&&!document.getElementById('avDel').hidden&&document.getElementById('avUpLbl').textContent==='Cambiar foto'}),'foto de perfil: el avatar de arriba muestra la foto y aparece «Sacar foto»');
+ await t.page.click('#avDel');await t.page.waitForTimeout(500);
+ ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !a.style.background.includes('data:image')&&document.getElementById('avDel').hidden&&!localStorage.getItem('pinto_avatar_photo')}),'foto de perfil: «Sacar foto» vuelve al avatar y borra la copia local');
+ ok(t.calls.some(c=>c.startsWith('core_profile_set_avatar')&&c.includes('"p_path":null')),'foto de perfil: «Sacar foto» limpia la ruta en el perfil');
  await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.waitForTimeout(200);
  if(process.env.SHOT6){await t.page.setViewportSize({width:390,height:844});await t.page.locator('#cAvatar').scrollIntoViewIfNeeded();await t.page.screenshot({path:process.env.SHOT6,fullPage:true})}
  ok(await t.page.evaluate(()=>[...document.querySelectorAll('.avc,.avi')].every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44})),'avatar: todas las opciones miden 44 px o más');
