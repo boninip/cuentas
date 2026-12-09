@@ -1196,4 +1196,14 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok((await t.page.locator('#groups [data-g]').count())===n0&&!(await t.page.evaluate(()=>document.getElementById('btnGF').classList.contains('on'))),'CUE-QA-BUS-08 filtro: «Quitar» vuelve a mostrar todos');
   t=await mk(b,{});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(300);
   ok(await t.page.isHidden('#gTools'),'CUE-QA-BUS-09 inicio: con pocos grupos no se muestra la búsqueda');}
+
+ {t=await mk(b,{lk:{many:true}});await t.page.setViewportSize({width:390,height:800});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(400);
+  await t.page.evaluate(()=>{document.body.style.minHeight='2200px'});await t.page.evaluate(()=>window.scrollTo(0,500));await t.page.waitForTimeout(300);
+  ok(await t.page.evaluate(()=>document.getElementById('fab').classList.contains('mini')),'CUE-QA-FAB-03 inicio: al bajar, «+ Gasto» se achica al ícono');
+  await t.page.evaluate(()=>window.scrollTo(0,420));await t.page.waitForTimeout(300);
+  ok(!(await t.page.evaluate(()=>document.getElementById('fab').classList.contains('mini'))),'CUE-QA-FAB-04 inicio: al subir, «+ Gasto» vuelve a mostrar el texto');
+  await t.page.click('#avatar');await t.page.waitForTimeout(400);
+  ok(await t.page.isVisible('#btnEditProf'),'CUE-QA-PER-01 perfil: tarjeta de usuario con «Editar perfil»');
+  await t.page.click('#btnEditProf');await t.page.waitForTimeout(500);
+  ok(await t.page.evaluate(()=>document.getElementById('cProfile').open),'CUE-QA-PER-02 perfil: «Editar perfil» abre la edición del nombre');}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
