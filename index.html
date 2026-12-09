@@ -147,6 +147,8 @@ details[open]>.srow{margin-bottom:12px}details[open]>.srow .chev{transform:rotat
 #cExpense .adv[open]>summary{margin-bottom:0}
 #cExpense .adv select{background:var(--field);border:1px solid var(--line);border-radius:14px;padding:13px 12px}
 #cExpense .dchips .chip,#cExpense .xbtns .sec{font-weight:400}
+#eTpl::before{content:'Plantillas';flex:0 0 100%;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 -2px}
+#eTpl .tplw{display:inline-flex;gap:2px}#eTpl .tplw .x{padding-left:9px;padding-right:9px;min-width:44px}
 #eRecent::before{content:'Recientes';flex:0 0 100%;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 -2px}
 #btnRep[aria-expanded=true]{border-bottom-left-radius:0;border-bottom-right-radius:0;background:var(--field)}
 #btnRep[aria-expanded=true] .go{transform:rotate(180deg)}
@@ -386,7 +388,7 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
   <details class="card" id="cExpense"><summary>+ Agregar gasto</summary>
    <button type="button" class="lnk" id="btnExpBack"><svg class="icn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver</button>
    <h2 id="eTitle">Nuevo gasto</h2><div class="muted" id="eGrp"></div>
-   <label for="eDesc">Descripción</label><input id="eDesc" maxlength="300" placeholder="Ej. Asado, Nafta, Vinos"><div class="dchips" id="eRecent" role="group" aria-label="Descripciones recientes" hidden style="flex-wrap:wrap;margin-top:8px"></div>
+   <label for="eDesc">Descripción</label><input id="eDesc" maxlength="300" placeholder="Ej. Asado, Nafta, Vinos"><div class="dchips" id="eRecent" role="group" aria-label="Descripciones recientes" hidden style="flex-wrap:wrap;margin-top:8px"></div><div class="dchips" id="eTpl" role="group" aria-label="Plantillas de gasto" hidden style="flex-wrap:wrap;margin-top:8px"></div><button type="button" class="lnk" id="btnTplSave" hidden>Guardar como plantilla</button>
    <label for="eAmt">Importe</label><input id="eAmt" inputmode="decimal" placeholder="0,00" style="font-size:1.6rem;font-weight:700"><p class="muted fine" id="eAmtNote" aria-live="polite" style="margin:4px 0 0"></p>
    <button type="button" class="sec" id="btnScan" style="width:100%;margin:10px 0 0;display:flex;align-items:center;justify-content:center;gap:8px"><span data-ic="scan" aria-hidden="true" style="display:inline-flex"></span><span id="scanLbl">Escanear ticket</span></button><div class="xbtns"><button type="button" class="sec" id="btnDate" aria-expanded="false" aria-controls="ePanDate"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><rect x="7.500" y="13" width="3.500" height="3.500" rx=".7" fill="currentColor" stroke="none"/></svg><span id="eDateLbl">Hoy</span></button><button type="button" class="sec" id="btnNotes" aria-expanded="false" aria-controls="ePanNotes"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg><span id="eNotesLbl">Notas</span></button><button type="button" class="sec" id="btnRcpt"></button></div>
    <div id="ePanDate" class="xpan" hidden><div class="dchips" id="eDateChips"><button type="button" class="chip" data-dd="0">Hoy</button><button type="button" class="chip" data-dd="1">Ayer</button></div><label for="eDate">Otra fecha</label><input type="date" id="eDate"><label for="eRep" id="eRepLbl">Repetir</label><select id="eRep"><option value="">No se repite</option><option value="weekly">Cada semana</option><option value="monthly">Cada mes</option></select></div>
@@ -401,7 +403,7 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
    <label id="eAdvLbl">Entre quiénes</label>
    <details id="eAdv" class="adv" data-adv><summary id="eAdvSum">Todos</summary>
     <div id="eParts"></div>
-    <p id="eSum" class="muted" hidden></p>
+    <p id="eSum" class="muted" hidden></p><button type="button" class="lnk" id="btnPcRest" hidden>Completar el resto</button>
     <label for="eCur">Moneda</label><select id="eCur"></select>
     <div id="eFxBox" hidden><label for="eFx" id="eFxLbl">Cotización</label><input id="eFx" inputmode="decimal" placeholder="0,00"><p id="eFxNote" class="muted" style="margin:6px 0 0"></p></div>
    </details>
@@ -430,7 +432,7 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
   <h2 style="margin:6px 0">Ajustes del grupo</h2>
   <div class="card"><h2>Miembros</h2><div id="mList"></div>
    <button class="sec" id="btnStatus"></button>
-   <div class="row"><button class="sec" id="btnLeave">Salir del grupo</button><button class="sec" id="btnArchive" hidden>Archivar grupo</button></div><div class="row"><button class="sec" id="btnDelGroup" hidden>Eliminar grupo vacío</button></div><p class="muted" id="delNote" hidden>Un grupo sin gastos ni pagos se puede eliminar: va a la papelera 30 días y lo restaurás desde Inicio. Uno con historial solo se archiva.</p></div>
+   <div class="row"><button class="sec" id="btnLeave">Salir del grupo</button><button class="sec" id="btnArchive" hidden>Archivar grupo</button></div><div class="row"><button class="sec" id="btnDelGroup" hidden>Eliminar grupo vacío</button></div><div class="row"><button class="sec" id="btnCopyGroup">Copiar este grupo</button></div><p class="muted" id="delNote" hidden>Un grupo sin gastos ni pagos se puede eliminar: va a la papelera 30 días y lo restaurás desde Inicio. Uno con historial solo se archiva.</p></div>
   <div class="card" id="cQx"><h2>Gasto rápido</h2><label for="qxMode">Al tocar «Agregar gasto»</label><select id="qxMode"><option value="default">Pagué yo, entre todos</option><option value="ask">Preguntarme quién pagó</option><option value="repeat">Repetir el último gasto</option></select><p class="muted fine">Se guarda en este dispositivo, para este grupo. En cualquier caso, quién pagó y el reparto se cambian con un toque.</p></div>
   <details class="card" id="cCats"><summary class="srow"><span class="tile" data-ic="fork"></span><span class="ot"><b>Categorías</b><small>Para ver en qué se va la plata</small></span><span class="chev">›</span></summary><div id="catList"></div>
    <div id="catForm" hidden><label for="catName">Nombre</label><input id="catName" maxlength="30" placeholder="Ej. Mascotas">
@@ -1067,6 +1069,7 @@ function recentUi(){
  if(show)for(const m of (mvAll||[]).slice().reverse()){if(m.kind!=='expense'||m.voided)continue;const d=String(m.description||'').trim();const k=d.toLowerCase();if(!d||seen.has(k))continue;seen.add(k);L.push(d);if(L.length>=4)break}
  box.innerHTML=L.map(d=>'<button type="button" class="chip" data-rd="'+esc(d)+'">'+esc(d)+'</button>').join('');box.hidden=!L.length;
  const sc=$('btnScan');if(sc)sc.hidden=!!editId;
+ try{renderTpls()}catch(_){}
 }
 $('eRecent').onclick=e=>{const b=e.target.closest('[data-rd]');if(!b)return;$('eDesc').value=b.dataset.rd;autoCat();recentUi();$('eAmt').focus()};
 let scanNext=false;
@@ -1232,7 +1235,7 @@ function paintGroup(id,ran,arr){
  const opts=active.map(m=>`<option value="${m.user_id}">${esc(name(m.user_id))}</option>`).join('');
  $('ePayer').innerHTML=opts;$('ePayer').value=myId;try{$('qxMode').value=getQx()}catch(_){}
  $('eParts').innerHTML=active.map(m=>`<label class="chk"><span class="pa" aria-hidden="true">${esc(name(m.user_id).charAt(0).toUpperCase())}</span><input type="checkbox" value="${m.user_id}" checked><span class="nm">${esc(name(m.user_id))}</span><input class="amt" inputmode="decimal" placeholder="0,00" data-u="${m.user_id}"></label>`).join('');
- $('eMode').value='eq';fillCur();$('eFx').value='';renderCats();syncFx();syncMode();resetEdit();renderCatsAdmin();renderActivity(act);renderRecs();obxNote();$('mvSearch').hidden=mv.length<5;$('mvSearch').querySelector('.si').innerHTML=ic('search',18);
+ $('eMode').value='eq';fillCur();$('eFx').value='';renderCats();syncFx();syncMode();resetEdit();renderCatsAdmin();renderActivity(act);renderRecs();obxNote();loadTpls();$('mvSearch').hidden=mv.length<5;$('mvSearch').querySelector('.si').innerHTML=ic('search',18);
  const govBy={};mv.forEach(x=>{if(x.ref_id&&['void','payment_confirmation','payment_reversal','compensation_reversal'].includes(x.kind))(govBy[x.ref_id]=govBy[x.ref_id]||[]).push(x)});
  const gdt=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('es-AR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})};
  const govHtml=m=>{
@@ -1284,12 +1287,13 @@ function paintGroup(id,ran,arr){
   const rcBtn=isE?(rcpts[m.id]?`<div style="flex-basis:100%"><button class="sec" style="width:auto;margin:0" data-rv="${m.id}">${ic('receipt',18)} Ver comprobante</button></div>`:(!m.voided?`<div style="flex-basis:100%"><button class="sec" style="width:auto;margin:0" data-ra="${m.id}">${ic('camera',18)} Agregar foto del ticket</button></div>`:'')):'';
   const noteT=m.notes?`<div class="muted" style="flex-basis:100%">Nota: ${esc(m.notes)}</div>`:'';
   const cg=isE&&m.category?catBy(m.category):null;const fxT=isE&&m.fx_rate?`<div class="muted" style="flex-basis:100%">Cotización: 1 ${esc(m.currency)} = ${money(Math.round(Number(m.fx_rate)*100),cur)} (≈ ${money(Math.round(Number(m.amount_minor)*Number(m.fx_rate)),cur)})</div>`:'';
-  return hd+`<details class="mv"><summary><span class="av ${cg?'cat-av':isE?hue(m.from_user):''}" ${cg?`style="--ck:${KCOL(cg.color)}"`:''} aria-hidden="true">${cg?ic(cg.icon,20):isE?esc(name(m.from_user).charAt(0).toUpperCase()):ic('swap',20)}</span><span class="mb"><b>${esc(m.description||(isE?'Gasto':'Compensación'))}</b><small>${who}${isE?' · '+moneyS(m.amount_minor,m.currency):''}${st?' · ':''}${st}</small></span><span class="mr">${mineTxt||`<b>${money(m.amount_minor,m.currency)}</b>`}</span></summary><div class="mvbody">${rep}${noteT}${fxT}${govHtml(m)}${rcBtn}${isE&&!m.voided&&act.includes('data-edit')?`<div class="mvact"><button class="sec" data-be="${m.id}">Editar</button><button class="sec" data-bv="${m.id}">Anular</button></div>`:''}${act}</div></details>`}).join(''):'<div style="text-align:center;padding:18px 0"><div class="tile" style="margin:0 auto 10px;width:56px;height:56px">'+ic('receipt',28)+'</div><b>Todavía no hay gastos</b><p class="muted" style="margin:4px 0 0">Tocá «Agregar gasto» para cargar el primero.</p></div>';
+  return hd+`<details class="mv"><summary><span class="av ${cg?'cat-av':isE?hue(m.from_user):''}" ${cg?`style="--ck:${KCOL(cg.color)}"`:''} aria-hidden="true">${cg?ic(cg.icon,20):isE?esc(name(m.from_user).charAt(0).toUpperCase()):ic('swap',20)}</span><span class="mb"><b>${esc(m.description||(isE?'Gasto':'Compensación'))}</b><small>${who}${isE?' · '+moneyS(m.amount_minor,m.currency):''}${st?' · ':''}${st}</small></span><span class="mr">${mineTxt||`<b>${money(m.amount_minor,m.currency)}</b>`}</span></summary><div class="mvbody">${rep}${noteT}${fxT}${govHtml(m)}${rcBtn}${isE&&!m.voided&&group&&group.status==='open'?`<div class="mvact"><button class="sec" data-rp="${m.id}">Repetir este gasto</button></div>`:''}${isE&&!m.voided&&act.includes('data-edit')?`<div class="mvact"><button class="sec" data-be="${m.id}">Editar</button><button class="sec" data-bv="${m.id}">Anular</button></div>`:''}${act}</div></details>`}).join(''):'<div style="text-align:center;padding:18px 0"><div class="tile" style="margin:0 auto 10px;width:56px;height:56px">'+ic('receipt',28)+'</div><b>Todavía no hay gastos</b><p class="muted" style="margin:4px 0 0">Tocá «Agregar gasto» para cargar el primero.</p></div>';
  $('moves').querySelectorAll('[data-be]').forEach(b=>b.onclick=()=>{const q=document.querySelector('[data-edit="'+b.dataset.be+'"]');if(q)q.click()});
  $('moves').querySelectorAll('[data-bv]').forEach(b=>b.onclick=()=>{const id=b.dataset.bv,m=mv.find(x=>x.id===id),q=document.querySelector('[data-void="'+id+'"]');if(!m||!q)return;pickGroup('¿Anular este gasto?',[{icon:'close',name:'Sí, anular',sub:(m.description||'Gasto')+' · '+moneyS(m.amount_minor,m.currency),f:()=>q.click()},{icon:'back',name:'No, volver',f:()=>{}}],x=>x.f())});
  $('moves').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>showReceipt(b.dataset.rv));
  $('moves').querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>{rcptFor=b.dataset.ra;$('rcptAddIn').click()});
  $('moves').querySelectorAll('[data-void]').forEach(b=>b.onclick=busy(b,async()=>{try{await rpc('cuentas_expense_void',{p_expense:b.dataset.void,p_reason:null});await openGroup(gid);say('Gasto anulado.')}catch(e){if(!/propuesta/i.test(e.message))throw e;await rpc('cuentas_proposal_create',{p_kind:'void_expense',p_target:b.dataset.void,p_reason:null});await openGroup(gid);say('Este gasto ya tiene pagos confirmados, así que no se puede anular directo: creé una propuesta de anulación. Aparece en “Propuestas pendientes” y se aplica cuando los afectados la aprueben.')}}));
+ $('moves').querySelectorAll('[data-rp]').forEach(b=>b.onclick=()=>{const m=mv.find(x=>x.id===b.dataset.rp);if(m)repeatExpense(m)});
  $('moves').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
   const m=mv.find(x=>x.id===b.dataset.edit);if(!m)return;
   editId=m.id;editDate=m.occurred_on||null;repVis();
@@ -1307,6 +1311,82 @@ function paintGroup(id,ran,arr){
  $('moves').querySelectorAll('[data-prev]').forEach(b=>b.onclick=busy(b,async()=>{await rpc('cuentas_proposal_create',{p_kind:'reverse_payment',p_target:b.dataset.prev,p_reason:null});await openGroup(gid);say('Propuesta creada: necesita la aprobación de todos los afectados.')}));
  $('moves').querySelectorAll('[data-conf]').forEach(b=>b.onclick=busy(b,async()=>{await rpc('cuentas_payment_confirm',{p_payment:b.dataset.conf});await openGroup(gid);say('Pago confirmado.')}));
 }
+// ---- Repetir un gasto (lo de siempre): precarga todo menos fecha, nota, foto y cotización; el importe se puede cambiar ----
+function repeatExpense(m){
+ resetEdit();$('cExpense').open=true;$('fab').hidden=true;
+ $('eDesc').value=m.description||'';
+ $('eAmt').value=fmtAmtLive((Number(m.amount_minor)/100).toFixed(2).replace('.',','));
+ if([...$('ePayer').options].some(o=>o.value===m.from_user))$('ePayer').value=m.from_user;
+ fillCur(m.currency);$('eFx').value='';syncFx();
+ catSel=m.category&&cats.some(c=>c.key===m.category)?m.category:null;catAuto=false;renderCats();
+ const sh=m.shares||{},all=Object.keys(sh),here=new Set([...$('eParts').querySelectorAll('input[type=checkbox]')].map(c=>c.value));
+ const ids=all.filter(k=>here.has(k)),gone=all.length-ids.length;
+ const vals=all.map(k=>Number(sh[k]));
+ const wsh=weightsDiffer(all)?weightedShares(Number(m.amount_minor),all):null;
+ const equal=(vals.length>0&&Math.max(...vals)-Math.min(...vals)<=1)||!!(wsh&&all.every(k=>Math.abs((wsh[k]||0)-Number(sh[k]))<=1));
+ let note='Gasto precargado: cambiá el importe si hace falta y guardá.';
+ if(equal||!ids.length){
+  $('eMode').value='eq';syncMode();
+  $('eParts').querySelectorAll('label').forEach(l=>{const cb=l.querySelector('input[type=checkbox]');cb.checked=ids.length?ids.includes(cb.value):true;l.querySelector('.amt').value=''});
+ }else{
+  const tot=ids.reduce((a,k)=>a+Number(sh[k]),0),raw=ids.map(k=>Number(sh[k])*10000/tot),bp=raw.map(Math.floor);
+  let rest=10000-bp.reduce((a,b)=>a+b,0);
+  raw.map((r,i)=>[r-bp[i],i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(rest>0){bp[i]++;rest--}});
+  $('eMode').value='pc';syncMode();
+  $('eParts').querySelectorAll('label').forEach(l=>{const cb=l.querySelector('input[type=checkbox]'),a=l.querySelector('.amt'),i=ids.indexOf(cb.value);cb.checked=i>=0;a.value=i>=0?String(bp[i]/100).replace('.',','):''});
+  note='Gasto precargado con el mismo reparto en porcentajes: cambiá el importe si hace falta y guardá.';
+ }
+ if(gone>0)note+=' '+(gone===1?'Una persona que ya no está en el grupo quedó afuera.':gone+' personas que ya no están en el grupo quedaron afuera.');
+ soloUi();updSum();updAdv();recentUi();amtNote();
+ say(note);$('cExpense').scrollIntoView({behavior:'smooth',block:'start'});try{$('eAmt').focus();$('eAmt').select()}catch(_){}
+}
+// ---- Completar el resto en porcentajes ----
+function pcRestUi(r){
+ const rows=[...$('eParts').querySelectorAll('label')].filter(l=>l.querySelector('input[type=checkbox]').checked);
+ const empty=rows.filter(l=>!l.querySelector('.amt').value.trim());
+ $('btnPcRest').hidden=!(!r.o&&r.pct<100&&empty.length===1);
+}
+$('btnPcRest').onclick=()=>{
+ const rows=[...$('eParts').querySelectorAll('label')].filter(l=>l.querySelector('input[type=checkbox]').checked);
+ const empty=rows.filter(l=>!l.querySelector('.amt').value.trim());if(empty.length!==1)return;
+ const sum=rows.reduce((a,l)=>{const v=l.querySelector('.amt').value.trim();return a+(v?Math.round(Number(v.replace(',','.'))*100):0)},0);
+ if(sum>=10000)return;empty[0].querySelector('.amt').value=String((10000-sum)/100).replace('.',',');updSum();
+};
+// ---- Plantillas (guardadas en el servidor, por grupo) ----
+let tpls=[];
+async function loadTpls(){try{tpls=await rpc('cuentas_template_list',{p_group:gid})||[]}catch(_){tpls=[]}try{renderTpls()}catch(_){}}
+function renderTpls(){
+ const box=$('eTpl');if(!box)return;const show=!editId&&!$('eDesc').value.trim()&&tpls.length;
+ box.innerHTML=show?tpls.map(t=>'<span class="tplw"><button type="button" class="chip" data-tp="'+esc(t.id)+'">'+esc(t.name)+'</button><button type="button" class="chip x" data-td="'+esc(t.id)+'" aria-label="Borrar la plantilla '+esc(t.name)+'">×</button></span>').join(''):'';
+ box.hidden=!show;
+ const sv=$('btnTplSave');if(sv)sv.hidden=!!editId||!$('eDesc').value.trim();
+}
+$('eTpl').onclick=async e=>{
+ const u=e.target.closest('[data-tp]'),d=e.target.closest('[data-td]');
+ if(u){const t=tpls.find(x=>x.id===u.dataset.tp);if(!t)return;
+  $('eDesc').value=t.description||t.name;
+  if(t.currency)fillCur(t.currency);
+  if(t.amount_minor){$('eAmt').value=fmtAmtLive((Number(t.amount_minor)/100).toFixed(2).replace('.',','))}
+  if(t.category&&cats.some(c=>c.key===t.category)){catSel=t.category;catAuto=false;renderCats()}else autoCat();
+  recentUi();amtNote();$('eAmt').focus();return}
+ if(d){if(d.dataset.armed!=='1'){d.dataset.armed='1';d.textContent='¿Borrar?';say('Tocá de nuevo para borrar la plantilla. Los gastos ya cargados no cambian.');return}
+  try{await rpc('cuentas_template_delete',{p_template:d.dataset.td});await loadTpls();say('Plantilla borrada.')}catch(err){say(err.message,true)}}
+};
+$('btnTplSave').onclick=busy($('btnTplSave'),async()=>{
+ const name=$('eDesc').value.trim().slice(0,60);if(!name)return;
+ const cur=$('eCur').value||group.reference_currency,a=$('eAmt').value.trim()?toMinor($('eAmt').value,cur):null;
+ try{await rpc('cuentas_template_save',{p_group:gid,p_name:name,p_description:$('eDesc').value.trim().slice(0,300),p_amount_minor:a||null,p_currency:cur,p_category:catSel||null})}
+ catch(e){say(e.code==='CUE_MAX_PLANTILLAS'?'Llegaste al máximo de plantillas del grupo. Borrá alguna para guardar otra.':e.message,true);return}
+ await loadTpls();say('Plantilla «'+name+'» guardada. La plantilla recuerda descripción, categoría y, si lo cargaste, importe y moneda; no guarda personas.');
+});
+// ---- Copiar grupo ----
+$('btnCopyGroup').onclick=busy($('btnCopyGroup'),async()=>{
+ const b=$('btnCopyGroup');
+ if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Confirmar: copiar';say('Se copian el nombre, la moneda, las categorías y las plantillas. No se copian personas, gastos, saldos ni historial. Después sumás a quien quieras. Tocá de nuevo para confirmar.');return}
+ b.dataset.armed='';b.textContent='Copiar este grupo';
+ let nid;try{nid=await rpc('cuentas_group_copy',{p_source:gid,p_name:null})}catch(e){say(e.code==='CUE_TOPE_GRUPOS'?'Llegaste al máximo de grupos.':e.message,true);return}
+ await openGroup(nid);say('Listo: copia creada. Sumá a las personas que van a participar.');
+});
 function soloUi(){
  const solo=!!group&&group.members.filter(m=>m.status==='active').length<2&&!editId;
  $('eSolo').hidden=!solo;$('btnRep').hidden=solo;if(solo){$('eRepBox').hidden=true;$('eAdv').open=false}else $('eSoloBox').hidden=true;repSum()
@@ -1400,7 +1480,8 @@ function pctShares(total,cur){
  return {o,pct:100};
 }
 function updSum(){
- if($('eMode').value==='pc'){try{const r=pctShares(toMinor($('eAmt').value,curNow())||0,curNow());$('eSum').textContent=r.o?'Suma 100 %.':'Suman '+r.pct+' % (tienen que sumar 100 %).'}catch(e){$('eSum').textContent=e.message}return}
+ if($('eMode').value==='pc'){try{const r=pctShares(toMinor($('eAmt').value,curNow())||0,curNow());$('eSum').textContent=r.o?'Suma 100 %.':'Suman '+r.pct+' % (tienen que sumar 100 %).';pcRestUi(r)}catch(e){$('eSum').textContent=e.message;$('btnPcRest').hidden=true}return}
+ $('btnPcRest').hidden=true;
  if($('eMode').value!=='ex')return;
  try{const a=toMinor($('eAmt').value,curNow())||0;const {sum}=exactShares();const cur=curNow();
   const d=a-sum;$('eSum').textContent=d===0&&a>0?'Suma correcta.':'Falta asignar '+money(d,cur)+' (total '+money(a,cur)+').';
@@ -2069,7 +2150,7 @@ $('btnExpense').onclick=busy($('btnExpense'),async()=>{
  const args={...fxArgs,p_currency:curX,p_category:catSel||null,p_fx:fx,p_amount_minor:amt,p_payer:$('ePayer').value,p_participants:shares?null:parts,p_shares:shares,p_description:$('eDesc').value.trim()||null,p_occurred_on:$('eDate').value||(wasEdit&&editDate?editDate:today()),p_key:newKey()};
  {const nt=$('eNotes').value.trim();if(nt.length>1000)throw Error('La nota es demasiado larga: máximo 1000 caracteres (tiene '+nt.length+').');if(nt||wasEdit)args.p_notes=nt||null}
  let newId=null;
- if(wasEdit){try{newId=await rpc('cuentas_expense_edit',{p_expense:editId,...args})}catch(e){if(/confirmad|propuesta|anul/i.test(e.message))throw Error('Este gasto ya tiene pagos confirmados y no se puede editar directo. Anulalo con una propuesta (aprobada por los afectados) y cargá el corregido.');throw e}}else{try{newId=await rpc('cuentas_expense_add',{p_group:gid,...args})}catch(e){if(!e.net)throw e;obxPush({gid,args:{p_group:gid,...args},desc:$('eDesc').value.trim(),amt:amt,cur:curX,ts:Date.now()});$('eDesc').value='';$('eAmt').value='';$('cExpense').open=false;$('fab').hidden=false;resetEdit();say('Sin señal: guardé el gasto en este celular y lo envío solo cuando vuelva la conexión.'+(rcptBlob?' La foto no se guarda sin conexión: agregala después desde el gasto.':''));rcptBlob=null;rcptUi();return}}
+ if(wasEdit){try{newId=await rpc('cuentas_expense_edit',{p_expense:editId,...args})}catch(e){if(/confirmad|propuesta|anul/i.test(e.message))throw Error('Alguien de este gasto ya tiene pagos confirmados, así que no se puede editar directo. Anulalo con una propuesta (la aprueban los afectados) y cargá el corregido.');throw e}}else{try{newId=await rpc('cuentas_expense_add',{p_group:gid,...args})}catch(e){if(!e.net)throw e;obxPush({gid,args:{p_group:gid,...args},desc:$('eDesc').value.trim(),amt:amt,cur:curX,ts:Date.now()});$('eDesc').value='';$('eAmt').value='';$('cExpense').open=false;$('fab').hidden=false;resetEdit();say('Sin señal: guardé el gasto en este celular y lo envío solo cuando vuelva la conexión.'+(rcptBlob?' La foto no se guarda sin conexión: agregala después desde el gasto.':''));rcptBlob=null;rcptUi();return}}
  let rcptMsg='';
  if(newId){const old=editId;if(rcptBlob){try{await uploadReceipt(newId,rcptBlob)}catch(e){rcptMsg=' No se pudo subir la foto ('+e.message+'): agregala desde el gasto.'}}else if(wasEdit&&rcpts[old]){try{await rpc('cuentas_receipt_copy',{p_from:old,p_to:newId})}catch(_){}}}
  rcptBlob=null;rcptUi();
