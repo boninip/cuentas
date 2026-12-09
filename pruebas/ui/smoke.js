@@ -97,21 +97,21 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  t=await mk(b,{preview:{valid:false}});await t.page.goto(URL+'?invite='+TOK);await t.page.waitForTimeout(500);
  ok((await views(t.page)).join()==='vHome'&&/venci/i.test(await t.page.textContent('#msg')),'invitación: vencida va al inicio con aviso');
  // navegación + liquidar + gasto
- t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('#tabbar [data-tb=cuenta]',{state:'visible'});
+ t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('#avatar',{state:'visible'});
  ok(await t.page.isVisible('#actDot'),'inicio: punto de avisos en la pestaña Actividad');
- await t.page.focus('#tabbar [data-tb=cuenta]');await t.page.keyboard.press('Enter');await t.page.waitForTimeout(300);
+ await t.page.focus('#avatar');await t.page.keyboard.press('Enter');await t.page.waitForTimeout(300);
  ok(await t.page.evaluate(()=>!document.querySelector('[data-hp=cuenta]').hidden&&document.getElementById('drawer')===null),'teclado: Enter en el avatar abre Mi perfil (sin menú aparte)');
  await t.page.click('#tabbar [data-tb=actividad]');await t.page.waitForTimeout(300);ok(await t.page.isVisible('#pending'),'barra: Actividad');
  await t.page.click('#tabbar [data-tb=grupos]');await t.page.click('#optBal');await t.page.waitForTimeout(300);ok(/Debés/.test(await t.page.textContent('#balTot')),'balance general: total que debés');ok(/Viaje 1/.test(await t.page.textContent('#balGrp')),'balance general: por grupo');
- await t.page.click('#tabbar [data-tb=cuenta]');await t.page.waitForTimeout(300);ok((await t.page.isVisible('[data-hp=cuenta]'))&&(await t.page.getAttribute('#tabbar [data-tb=cuenta]','aria-current'))==='page'&&/Perfil/.test(await t.page.textContent('#tabbar [data-tb=cuenta]')),'barra inferior: la pestaña Perfil abre el perfil y se marca activa');
- await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(300);ok(await t.page.isVisible('#tabbar')&&(await t.page.locator('#tabbar [data-tb]').count())===5,'barra inferior: visible en el inicio con 5 pestañas (Grupos, Amigos, Actividad, Pintó, Perfil)');
+ await t.page.click('#avatar');await t.page.waitForTimeout(300);ok(await t.page.isVisible('[data-hp=cuenta]'),'avatar de arriba: abre el perfil');
+ await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(300);ok(await t.page.isVisible('#tabbar')&&(await t.page.locator('#tabbar [data-tb]').count())===4,'barra inferior: visible en el inicio con 4 pestañas (Grupos, Amigos, Actividad, Pintó)');
  {await t.page.setViewportSize({width:390,height:844});await t.page.evaluate(()=>window.scrollTo(0,400));await t.page.waitForTimeout(200);
   ok(await t.page.evaluate(()=>{const h=document.querySelector('header').getBoundingClientRect();return h.top===0&&h.height>0}),'encabezado: queda fijo arriba al hacer scroll');
   await t.page.evaluate(()=>window.scrollTo(0,0));await t.page.waitForTimeout(200);
   ok(await t.page.evaluate(()=>{const b=document.querySelector('#tabbar [aria-current=page]');return !!b&&getComputedStyle(b).backgroundColor!=='rgba(0, 0, 0, 0)'}),'barra inferior: la pestaña activa tiene fondo propio');
   ok(await t.page.evaluate(()=>{const d=document.getElementById('actDot');return d.hidden||/^(\d|9\+)/.test(d.textContent)}),'avisos: el indicador de Actividad muestra un número');
   if(process.env.SHOT)await t.page.screenshot({path:process.env.SHOT});}
- await t.page.click('#tabbar [data-tb=cuenta]');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
+ await t.page.click('#avatar');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
  ok((await t.page.locator('[data-avc]').count())===10&&(await t.page.locator('[data-avi]').count())===13&&(await t.page.locator('[data-avs]').count())===2&&(await t.page.locator('[data-avf]').count())===4,'avatar: 10 colores (4 lisos y 6 degradé), la inicial y 12 dibujos geométricos, 2 formas y 4 letras');
  await t.page.click('[data-avc=k3]');await t.page.click('[data-avi=p3]');await t.page.waitForTimeout(150);
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !!a.querySelector('svg')&&a.style.background.includes('--k3')&&JSON.parse(localStorage.getItem('pinto_avatar')).i==='p3'&&document.querySelector('[data-avi=p3]').getAttribute('aria-checked')==='true'}),'avatar: elegir color e ilustración cambia el avatar de arriba y se guarda');
@@ -124,7 +124,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(await t.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('pinto_avatar'));return !!o.c&&!!o.i&&!!document.getElementById('avatar').querySelector('svg')&&o.s==='r'}),'avatar: «Sorprendeme» elige color y dibujo y respeta la forma');
  await t.page.evaluate(()=>localStorage.setItem('pinto_avatar',JSON.stringify({c:'k3',i:'luna'})));await t.page.click('[data-avs=c]');await t.page.waitForTimeout(150);
  ok(await t.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('pinto_avatar'));const a=document.getElementById('avatar');return o.c==='k3'&&o.i===''&&o.s==='c'&&!a.querySelector('svg')&&a.textContent.trim().length===1}),'avatar: lo guardado con el formato anterior mantiene el color y los dibujos viejos vuelven a la inicial');
- await t.page.click('#tabbar [data-tb=cuenta]');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
+ await t.page.click('#avatar');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
  await t.page.setInputFiles('#avFile',{name:'a.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64')});await t.page.waitForTimeout(900);
  ok(t.calls.some(c=>/^STORAGE POST .*\/pinto-avatars\/[^/]+\/avatar\.jpg/.test(c))&&t.calls.some(c=>c.startsWith('core_profile_set_avatar')&&c.includes('/avatar.jpg')),'foto de perfil: se sube a su carpeta y se registra en el perfil');
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return a.style.background.includes('data:image')&&!a.textContent.trim()&&!document.getElementById('avDel').hidden&&document.getElementById('avUpLbl').textContent==='Cambiar foto'}),'foto de perfil: el avatar de arriba muestra la foto y aparece «Sacar foto»');
@@ -138,7 +138,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  await t.page.click('#avDel');await t.page.waitForTimeout(500);
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !a.style.background.includes('data:image')&&document.getElementById('avDel').hidden&&!localStorage.getItem('pinto_avatar_photo')}),'foto de perfil: «Sacar foto» vuelve al avatar y borra la copia local');
  ok(t.calls.some(c=>c.startsWith('core_profile_set_avatar')&&c.includes('"p_path":null')),'foto de perfil: «Sacar foto» limpia la ruta en el perfil');
- await t.page.click('#tabbar [data-tb=cuenta]');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
+ await t.page.click('#avatar');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
  if(process.env.SHOT6){await t.page.setViewportSize({width:390,height:844});await t.page.locator('#cAvatar').scrollIntoViewIfNeeded();await t.page.screenshot({path:process.env.SHOT6,fullPage:true})}
  ok(await t.page.evaluate(()=>[...document.querySelectorAll('.avc,.avi')].every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44})),'avatar: todas las opciones miden 44 px o más');
  await t.page.evaluate(()=>localStorage.removeItem('pinto_avatar'));await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(200);
@@ -214,7 +214,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  // botón flotante
  t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
  ok(await t.page.isVisible('#fab'),'flotante: visible en el inicio');
- await t.page.click('#tabbar [data-tb=cuenta]');await t.page.waitForTimeout(100);
+ await t.page.click('#avatar');await t.page.waitForTimeout(100);
  ok(!(await t.page.isVisible('#fab')),'flotante: se oculta en el Perfil');
  await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(200);
  await t.page.click('[data-g]');await t.page.waitForSelector('#vGroup',{state:'visible'});await t.page.waitForTimeout(300);
@@ -223,7 +223,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(!(await t.page.isVisible('#fab')),'flotante: oculto en Ajustes');
  // apariencia
  t=await mk(b);await t.page.goto(URL);await t.page.waitForTimeout(500);
- await t.page.click('#tabbar [data-tb=cuenta]');
+ await t.page.click('#avatar');
  await t.page.evaluate(()=>{document.querySelector('[data-theme-opt="dark"]').click()});
  ok(await t.page.evaluate(()=>document.documentElement.dataset.theme==='dark'&&localStorage.getItem('cuentas_theme')==='dark'),'apariencia: oscuro se aplica y se guarda');
  await t.page.evaluate(()=>{document.querySelector('[data-theme-opt="light"]').click()});
@@ -429,7 +429,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  // fila Nuevo grupo arriba de la lista
  t=await mk(b,{fam:true});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
  ok(await t.page.evaluate(()=>{const n=document.getElementById('optNew'),g=document.getElementById('groups');return !n.hidden&&!!(n.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING)}),'nuevo grupo: el botón queda junto a «Mis grupos», arriba de la lista');
- ok(await t.page.evaluate(()=>{const q=[...document.querySelectorAll('[data-hp=grupos] .qa .qb')];const r=q.map(x=>x.getBoundingClientRect());return q.map(x=>x.textContent.trim()).join('|')==='Saldar deuda|Análisis|Nuevo grupo'&&r.every(x=>x.height>=44&&Math.abs(x.height-r[0].height)<1&&Math.abs(x.width-r[0].width)<1)&&!document.querySelector('.hero-img button:not(#optBal)')}),'acciones: una fila de 3 accesos iguales (Saldar deuda, Análisis, Nuevo grupo) y la foto sin botones');
+ ok(await t.page.evaluate(()=>{const q=[...document.querySelectorAll('[data-hp=grupos] .qa .qb')];const r=q.map(x=>x.getBoundingClientRect());return q.map(x=>x.textContent.trim()).join('|')==='Saldar deuda|Análisis'&&r.every(x=>x.height>=44&&Math.abs(x.height-r[0].height)<1&&Math.abs(x.width-r[0].width)<1)&&!document.querySelector('.hero-img button:not(#optBal)')}),'acciones: una fila de 2 accesos iguales (Saldar deuda, Análisis) y la foto sin botones');
  await t.page.click('#btnHomeAna');await t.page.waitForTimeout(500);
  ok(await t.page.evaluate(()=>!document.querySelector('[data-hp=anaglobal]').hidden&&/No hay gastos en este período/.test(document.getElementById('agBody').textContent)&&!!document.querySelector('#agBody button[data-agp=todo].sec')),'análisis global: el botón del inicio abre; si el mes no tiene gastos lo dice y ofrece «Ver todo»');
  await t.page.click('#agBody button.sec[data-agp=todo]');await t.page.waitForTimeout(200);
@@ -452,7 +452,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(/El grupo se cerró/.test(nn),'avisos nuevos: grupo cerrado');
  ok(t.errs.length===0,'avisos nuevos: sin errores de JS');
  t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
- await t.page.click('#tabbar [data-tb=cuenta]');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(300);
+ await t.page.click('#avatar');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(300);
  await t.page.evaluate(()=>{document.getElementById('cPrefs').open=true});await t.page.waitForTimeout(400);
  ok(await t.page.locator('#prefList input[type=checkbox]').count()===8,'preferencias de avisos: lista los 8 tipos');
  ok(await t.page.locator('#prefList input[data-pk="payment_to_confirm"]').isDisabled(),'preferencias de avisos: el esencial no se puede apagar');
@@ -933,7 +933,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  {const sv=async p=>p.evaluate(()=>({v:['vHome','vGroup','vSettle'].find(x=>!document.getElementById(x).hidden),hp:[...document.querySelectorAll('[data-hp]')].find(e=>!e.hidden)?.dataset.hp,dr:false}));
   const go=async(nm,pre)=>{const r=await mk(b,{lk:{newNotices:true}});await r.page.setViewportSize({width:390,height:844});await r.page.goto(URL);await r.page.waitForSelector('[data-g]');await pre(r.page);await r.page.waitForTimeout(400);await r.page.click('header h1');await r.page.waitForTimeout(500);const s=await sv(r.page);ok(s.v==='vHome'&&s.hp==='grupos'&&!s.dr&&r.errs.length===0,'logo: desde '+nm+' lleva a Inicio > Mis grupos ('+JSON.stringify(s)+')');await r.page.context().close().catch(()=>{})};
   await go('Actividad',p=>p.click('#tabbar [data-tb=actividad]'));
-  await go('Cuenta',async p=>{await p.click('#tabbar [data-tb=cuenta]')});
+  await go('Cuenta',async p=>{await p.click('#avatar')});
   await go('Saldos por grupo',async p=>{await p.click('#optBal')});
   await go('Análisis general',async p=>{await p.click('#btnHomeAna');await p.waitForTimeout(500)});
   await go('un grupo (Saldos)',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnSaldos')});
@@ -944,13 +944,13 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  // accesibilidad: logo con semántica, menú, foco, tamaño de texto y objetivos táctiles
  {const r=await mk(b,{lk:{newNotices:true}});await r.page.setViewportSize({width:390,height:844});await r.page.goto(URL);await r.page.waitForSelector('[data-g]');
   ok(await r.page.evaluate(()=>{const a=document.querySelector('h1 a#logo');return !!a&&a.getAttribute('aria-label')==='Cuentas, ir al inicio'&&document.querySelector('h1').getAttribute('role')===null}),'a11y: el logo es un enlace dentro del título principal (el título no pierde su rol)');
-  await r.page.focus('#tabbar [data-tb=cuenta]');await r.page.keyboard.press('Enter');await r.page.waitForTimeout(300);
+  await r.page.focus('#avatar');await r.page.keyboard.press('Enter');await r.page.waitForTimeout(300);
   ok(await r.page.evaluate(()=>document.activeElement.tagName==='H2'&&/perfil/i.test(document.activeElement.textContent)&&!document.querySelector('header').inert),'a11y: el avatar lleva al Perfil y el foco pasa al título, sin fondo inerte');
   await r.page.click('#tabbar [data-tb=actividad]');await r.page.waitForTimeout(500);
   ok(await r.page.evaluate(()=>document.activeElement.tagName==='H2'&&/Actividad/.test(document.activeElement.textContent)),'a11y: al elegir una pestaña el foco pasa al título de la nueva pantalla');
   await r.page.click('header h1 a');await r.page.waitForTimeout(500);
   ok(await r.page.evaluate(()=>document.activeElement.tagName==='H2'&&/Mis grupos/.test(document.activeElement.textContent)),'a11y: al tocar el logo el foco pasa a «Mis grupos»');
-  await r.page.click('#tabbar [data-tb=cuenta]');await r.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await r.page.waitForTimeout(400);
+  await r.page.click('#avatar');await r.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await r.page.waitForTimeout(400);
   const sm=await r.page.evaluate(()=>[...document.querySelectorAll('button,summary,a[href]')].filter(e=>e.offsetParent!==null&&Math.min(e.getBoundingClientRect().width,e.getBoundingClientRect().height)<43.5).map(e=>(e.id||e.className||e.tagName)+':'+Math.round(e.getBoundingClientRect().height)));
   ok(sm.length===0,'a11y: en Cuenta todo lo tocable mide al menos 44 px ('+sm.join(', ')+')');
   await r.page.click('#cTheme [data-ts-opt=l]');
@@ -958,7 +958,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   await r.page.reload();await r.page.waitForSelector('[data-g]');
   console.log('DIAG grande',JSON.stringify(await r.page.evaluate(()=>({fs:getComputedStyle(document.documentElement).fontSize,sw:document.documentElement.scrollWidth,iw:innerWidth,wide:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&e.offsetParent!==null).slice(0,5).map(e=>e.tagName+'#'+e.id+'.'+String(e.className).slice(0,30)+' '+Math.round(e.getBoundingClientRect().right))}))));
   ok(await r.page.evaluate(()=>getComputedStyle(document.documentElement).fontSize==='18.4px'&&document.documentElement.scrollWidth<=innerWidth),'a11y: al reabrir sigue «Grande» y no se desborda');
-  await r.page.click('#tabbar [data-tb=cuenta]');await r.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await r.page.click('#cTheme [data-ts-opt=m]');
+  await r.page.click('#avatar');await r.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await r.page.click('#cTheme [data-ts-opt=m]');
   ok(await r.page.evaluate(()=>!document.documentElement.hasAttribute('data-ts')&&localStorage.getItem('cuentas_ts')===null),'a11y: «Normal» vuelve al tamaño original');
   await r.page.click('#btnBack').catch(()=>{});
   ok(r.errs.length===0,'a11y: sin errores de JS');
@@ -968,8 +968,8 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   const L=await r.page.evaluate(()=>[...document.querySelectorAll('[data-hp=pinto] a.pinrow')].map(a=>({t:a.querySelector('b').textContent.trim(),h:a.getAttribute('href'),vis:a.offsetParent!==null,hh:Math.round(a.getBoundingClientRect().height)})));
   ok(L.length===3&&L[0].t==='Cuentas'&&L[1].t==='Juntada'&&L[1].h==='https://boninip.github.io/juntada/'&&L[2].t==='Escapada'&&L[2].h==='https://boninip.github.io/escapada/'&&L.every(x=>x.vis&&x.hh>=44),'Pintó: lista Cuentas, Juntada y Escapada, visibles y de 44 px o más');
   ok((await r.page.getAttribute('#tabbar [data-tb=pinto]','aria-current'))==='page','Pintó: la pestaña queda marcada');
- await r.page.click('#tabbar [data-tb=cuenta]');await r.page.waitForTimeout(250);
- ok(await r.page.evaluate(()=>document.getElementById('drawer')===null&&!document.querySelector('[data-hp=cuenta]').hidden&&document.querySelector('#tabbar [data-tb=cuenta]').getAttribute('aria-current')==='page'),'avatar: lleva al Perfil, sin menú aparte, y marca la pestaña Perfil');
+ await r.page.click('#avatar');await r.page.waitForTimeout(250);
+ ok(await r.page.evaluate(()=>document.getElementById('drawer')===null&&!document.querySelector('[data-hp=cuenta]').hidden),'avatar: lleva al Perfil, sin menú aparte');
  ok(await r.page.evaluate(()=>{const c=document.querySelector('[data-hp=cuenta]');return !!c.querySelector('#dAv')&&document.getElementById('dMail').textContent.includes('@')&&document.getElementById('dName').textContent.length>0&&c.querySelectorAll('[data-theme-opt]').length===3&&document.getElementById('dHelp').hidden&&!!document.getElementById('btnLogout')}),'perfil: identidad arriba, Apariencia a la vista, Ayuda oculta sin destino y Cerrar sesión');
  await r.page.click('[data-hp=cuenta] [data-theme-opt=dark]');await r.page.waitForTimeout(150);
  ok(await r.page.evaluate(()=>document.documentElement.getAttribute('data-theme')==='dark'&&document.querySelector('[data-hp=cuenta] [data-theme-opt=dark]').getAttribute('aria-checked')==='true'),'perfil: Oscuro se aplica y se marca');
@@ -1163,4 +1163,9 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(true,'CUE-QA-ACT-02 actividad: tocar un movimiento abre el grupo');
   t=await mk(b,{});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('#tabbar [data-tb=actividad]');await t.page.waitForTimeout(400);
   ok(await t.page.isHidden('#cRecent'),'CUE-QA-ACT-03 actividad: sin movimientos no se muestra la sección')}
+
+ {t=await mk(b,{fam:true});await t.page.setViewportSize({width:390,height:800});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(300);
+  const v=await t.page.evaluate(()=>({qa:document.querySelectorAll('.qa:not(#vGroup .qa) .qb').length>0?[...document.querySelectorAll('#vHome .qa .qb')].map(x=>x.id).join():'',sech:!!document.querySelector('#vHome .sech #optNew'),tabs:[...document.querySelectorAll('#tabbar [data-tb]')].map(x=>x.dataset.tb).join(),av:!document.getElementById('avatar').hidden&&getComputedStyle(document.getElementById('avatar')).display!=='none'}));
+  ok(v.qa==='btnHomeSettle,btnHomeAna'&&v.sech,'CUE-QA-NAV-01 inicio: «Nuevo grupo» va junto a «Mis grupos» y arriba quedan Saldar deuda y Análisis ('+JSON.stringify(v)+')');
+  ok(v.tabs==='grupos,amigos,actividad,pinto'&&v.av,'CUE-QA-NAV-02 perfil: el avatar queda arriba y la barra tiene 4 pestañas, sin Perfil duplicado')}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
