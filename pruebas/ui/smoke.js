@@ -552,7 +552,11 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(/sin su confirmación/.test(await t2.page.textContent('#msg'))&&(await t2.page.textContent('#sugList [data-gd="paid"]'))==='Confirmar','invitado sin aceptar: pide confirmar y explica que queda sin su confirmación')}}
 {let t2=await mk(b,{guest:true,lk:{canRetire:true}});await t2.page.goto(URL);await t2.page.waitForSelector('[data-g]');await t2.page.click('[data-g]');await t2.page.waitForSelector('#vGroup',{state:'visible'});await t2.page.waitForTimeout(400);
  await t2.page.evaluate(()=>document.getElementById('btnSettle').click());await t2.page.waitForTimeout(300);
- ok(!!(await t2.page.$('#sList [data-gpay]'))&&!/Por ahora no podés saldar nada/.test(await t2.page.textContent('#sList')),'saldar: quien creó el grupo puede registrar el pago al invitado desde «Saldar deuda»')}
+ ok(!!(await t2.page.$('#sList [data-gpay]'))&&!/Por ahora no podés saldar nada/.test(await t2.page.textContent('#sList')),'saldar: quien creó el grupo puede registrar el pago al invitado desde «Saldar deuda»')
+ await t2.page.evaluate(()=>document.querySelector('#sList [data-gpay]').click());await t2.page.waitForTimeout(300);
+ ok(/de nuevo para confirmar/.test(await t2.page.textContent('#sList [data-gpay]'))&&!t2.calls.some(c=>c.startsWith('cuentas_payment_add_guest')),'saldar: el primer toque pide confirmar en el mismo botón y no registra todavía');
+ await t2.page.evaluate(()=>document.querySelector('#sList [data-gpay]').click());await t2.page.waitForTimeout(500);
+ ok(t2.calls.some(c=>c.startsWith('cuentas_payment_add_guest')&&/p_direction":"paid"/.test(c)),'saldar: el segundo toque registra el pago al invitado')}
 {let t2=await mk(b,{guest:true});await t2.page.goto(URL);await t2.page.waitForSelector('[data-g]');await t2.page.click('[data-g]');await t2.page.waitForSelector('#vGroup',{state:'visible'});await t2.page.waitForTimeout(400);
  ok(!(await t2.page.$('#sugList [data-gd="paid"]')),'invitado sin aceptar: quien no creó el grupo no ve «Registrar pago»')}
 {let t2=await mk(b,{guest:true,lk:{guestOwes:true}});await t2.page.goto(URL);await t2.page.waitForSelector('[data-g]');await t2.page.click('[data-g]');await t2.page.waitForSelector('#vGroup',{state:'visible'});await t2.page.waitForTimeout(400);
