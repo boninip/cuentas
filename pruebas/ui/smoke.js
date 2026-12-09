@@ -281,7 +281,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  {const c=t.calls.find(c=>c.startsWith('cuentas_expense_add'));ok(c&&c.includes('"p_currency":"USD"')&&c.includes('"p_fx":1000')&&c.includes('"p_category":"comida"'),'gasto: envía moneda, cotización y categoría');
   ok(c&&c.includes('"p_shares":{')&&c.includes('20000')&&c.includes('10000'),'familia: partes según peso (niño paga la mitad)');}
  ok((await t.page.locator('#moves .cat-av').count())>0&&!/Comida y bebida/.test(await t.page.textContent('#moves')),'lista: la categoría se ve con el ícono, sin repetir el texto');
- ok(await t.page.evaluate(()=>{const g=document.getElementById('vGroup');const ib=[...g.querySelectorAll('.gtop .ib')];return ib.length===2&&ib.every(x=>{const r=x.getBoundingClientRect();return r.width>=44&&r.height>=44})&&!!document.getElementById('btnInvite')&&/persona/.test(document.getElementById('gPeople').textContent)&&document.getElementById('gMeta').hidden}),'grupo simple: volver y ajustes son íconos de 44 px, el chip dice cuántas personas y no se repite «abierto»');
+ ok(await t.page.evaluate(()=>{const g=document.getElementById('vGroup');const ib=[...g.querySelectorAll('.gtop .ib,.gtop .bk')];return ib.length===2&&ib.every(x=>{const r=x.getBoundingClientRect();return r.width>=44&&r.height>=44})&&!!document.getElementById('btnInvite')&&/persona/.test(document.getElementById('gPeople').textContent)&&document.getElementById('gMeta').hidden}),'grupo simple: volver y ajustes miden 44 px, el chip dice cuántas personas y no se repite «abierto»');
  ok(await t.page.evaluate(()=>/Bruno/.test(document.getElementById('gWho').textContent)),'grupo simple: el saldo dice con quién (nombre y monto)');
  ok(await t.page.evaluate(()=>[...document.querySelectorAll('#vGroup .qa .qb')].map(x=>x.textContent.trim()).join('|')==='Saldar deuda|Saldos|Análisis'&&!document.querySelector('#vGroup .cta2')),'grupo simple: una sola fila de 3 accesos');
  ok(await t.page.evaluate(()=>!!document.querySelector('#moves .cat-av svg')),'lista: ícono de categoría');
@@ -1210,4 +1210,12 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  {t=await mk(b,{lk:{many:true}});await t.page.setViewportSize({width:390,height:800});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(300);
   const fs=await t.page.evaluate(()=>{const e=document.getElementById('stSub');e.dataset.h='x';e.innerHTML='<span class="hchips"><span class="hchip"><i></i>A favor <b>$ 343.000</b></span><span class="hchip d"><i></i>Debés <b>$ 881.500</b></span></span>';const bs=[...e.querySelectorAll('b')].map(x=>parseFloat(getComputedStyle(x).fontSize));return {bs,big:parseFloat(getComputedStyle(document.getElementById('stBig')).fontSize),h:e.getBoundingClientRect().height}});
   ok(fs.bs.every(x=>x<=14)&&fs.big>=30&&fs.h<60,'CUE-QA-HERO-01 inicio: los chips «A favor / Debés» son chicos y el monto principal sigue siendo el protagonista ('+JSON.stringify(fs)+')');}
+
+ {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:390,height:800});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(300);
+  ok(await P.evaluate(()=>['btnBackF','btnSettleBack','btnBack','btnExpBack'].every(i=>document.getElementById(i).classList.contains('bk')&&document.querySelector('#'+i+' .bc svg'))&&[...document.querySelectorAll('[data-goto="gastos"],[data-hpgo]')].every(e=>e.classList.contains('bk')&&e.querySelector('.bc svg'))),'CUE-QA-BK-01 volver: todas las pantallas usan el mismo botón (círculo con flecha + destino)');
+  await P.click('#optBal');await P.waitForTimeout(300);
+  const bh=await P.evaluate(()=>{const e=document.querySelector('[data-hp=balance] .bk').getBoundingClientRect();return [e.width,e.height]});
+  ok(bh[1]>=44&&bh[0]>=44,'CUE-QA-BK-02 volver: mide 44 px o más ('+bh+')');
+  await P.click('[data-hp=balance] .bk');await P.waitForTimeout(300);
+  ok(await P.isVisible('#optNew')&&await P.isHidden('[data-hp=balance]'),'CUE-QA-BK-03 volver: desde «Balance» vuelve a Grupos');}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
