@@ -1206,4 +1206,8 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await t.page.isVisible('#btnEditProf'),'CUE-QA-PER-01 perfil: tarjeta de usuario con «Editar perfil»');
   await t.page.click('#btnEditProf');await t.page.waitForTimeout(500);
   ok(await t.page.evaluate(()=>document.getElementById('cProfile').open),'CUE-QA-PER-02 perfil: «Editar perfil» abre la edición del nombre');}
+
+ {t=await mk(b,{lk:{many:true}});await t.page.setViewportSize({width:390,height:800});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(300);
+  const fs=await t.page.evaluate(()=>{const e=document.getElementById('stSub');e.dataset.h='x';e.innerHTML='<span class="hchips"><span class="hchip"><i></i>A favor <b>$ 343.000</b></span><span class="hchip d"><i></i>Debés <b>$ 881.500</b></span></span>';const bs=[...e.querySelectorAll('b')].map(x=>parseFloat(getComputedStyle(x).fontSize));return {bs,big:parseFloat(getComputedStyle(document.getElementById('stBig')).fontSize),h:e.getBoundingClientRect().height}});
+  ok(fs.bs.every(x=>x<=18)&&fs.big>=30&&fs.h<60,'CUE-QA-HERO-01 inicio: los chips «A favor / Debés» son chicos y el monto principal sigue siendo el protagonista ('+JSON.stringify(fs)+')');}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
