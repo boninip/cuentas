@@ -149,8 +149,8 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok((await t.page.getAttribute('#tabbar [data-tb=amigos]','aria-current'))==='page','barra inferior: marca la pestaña activa');
  await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(300);await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});ok(!(await t.page.isVisible('#tabbar')),'barra inferior: oculta dentro del grupo');
  {const n0=t.calls.filter(c=>c.startsWith('cuentas_balances')).length;await t.page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await t.page.waitForTimeout(400);ok(t.calls.filter(c=>c.startsWith('cuentas_balances')).length>n0,'refresco automático al volver a la app');}
- await t.page.click('#btnSaldos');ok(await t.page.isVisible('#balances'),'grupo: saldos');await t.page.click('[data-pane=saldos] [data-goto]');
- await t.page.click('#btnGear');ok(await t.page.isVisible('#mList'),'grupo: ajustes');await t.page.click('[data-pane=mas] [data-goto]');
+ await t.page.click('#btnSaldos');ok(await t.page.isVisible('#balances'),'grupo: saldos');await t.page.evaluate(()=>document.querySelector('[data-pane=saldos] [data-goto]').click());
+ await t.page.click('#btnGear');ok(await t.page.isVisible('#mList'),'grupo: ajustes');await t.page.evaluate(()=>document.querySelector('[data-pane=mas] [data-goto]').click());
  await t.page.click('#btnSettle');await t.page.click('[data-pay]');ok((await t.page.inputValue('#pAmt'))==='2500,00','liquidar: monto prellenado');
  await t.page.click('#btnPay');await t.page.waitForTimeout(300);
  ok(t.calls.some(c=>c.startsWith('cuentas_payment_add')&&c.includes('250000')),'liquidar: registra pago por 250000');
@@ -281,7 +281,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  {const c=t.calls.find(c=>c.startsWith('cuentas_expense_add'));ok(c&&c.includes('"p_currency":"USD"')&&c.includes('"p_fx":1000')&&c.includes('"p_category":"comida"'),'gasto: envía moneda, cotización y categoría');
   ok(c&&c.includes('"p_shares":{')&&c.includes('20000')&&c.includes('10000'),'familia: partes según peso (niño paga la mitad)');}
  ok((await t.page.locator('#moves .cat-av').count())>0&&!/Comida y bebida/.test(await t.page.textContent('#moves')),'lista: la categoría se ve con el ícono, sin repetir el texto');
- ok(await t.page.evaluate(()=>{const g=document.getElementById('vGroup');const ib=[...g.querySelectorAll('.gtop .ib,.gtop .bk')];return ib.length===2&&ib.every(x=>{const r=x.getBoundingClientRect();return r.width>=44&&r.height>=44})&&!!document.getElementById('btnInvite')&&/persona/.test(document.getElementById('gPeople').textContent)&&document.getElementById('gMeta').hidden}),'grupo simple: volver y ajustes miden 44 px, el chip dice cuántas personas y no se repite «abierto»');
+ ok(await t.page.evaluate(()=>{const g=document.getElementById('vGroup');const ib=[...g.querySelectorAll('.gtop .ib'),document.getElementById('hdrBack')];return ib.length===2&&ib.every(x=>{const r=x.getBoundingClientRect();return r.width>=44&&r.height>=44})&&!!document.getElementById('btnInvite')&&/persona/.test(document.getElementById('gPeople').textContent)&&document.getElementById('gMeta').hidden}),'grupo simple: volver y ajustes miden 44 px, el chip dice cuántas personas y no se repite «abierto»');
  ok(await t.page.evaluate(()=>/Bruno/.test(document.getElementById('gWho').textContent)),'grupo simple: el saldo dice con quién (nombre y monto)');
  ok(await t.page.evaluate(()=>[...document.querySelectorAll('#vGroup .qa .qb')].map(x=>x.textContent.trim()).join('|')==='Saldar deuda|Saldos|Análisis'&&!document.querySelector('#vGroup .cta2')),'grupo simple: una sola fila de 3 accesos');
  ok(await t.page.evaluate(()=>!!document.querySelector('#moves .cat-av svg')),'lista: ícono de categoría');
@@ -366,7 +366,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(await t.page.isVisible('#btnRep')&&!(await t.page.isVisible('#ePayer')),'ux: el reparto se ve resumido en una línea');
  await t.page.click('#btnRep');ok(await t.page.isVisible('#ePayer')&&await t.page.isVisible('#eMode'),'ux: tocando el resumen aparecen «Pagó» y «Dividir»');
  ok(/Viaje 1/.test(await t.page.textContent('#eGrp')),'ux: se indica de qué grupo es el gasto');
- await t.page.click('#btnExpBack');await t.page.waitForTimeout(300);
+ await t.page.evaluate(()=>document.getElementById('btnExpBack').click());await t.page.waitForTimeout(300);
  ok(await t.page.isVisible('#gTop')&&await t.page.isVisible('#fab'),'ux: Volver regresa al grupo');
  await t.page.click('#btnSaldos');await t.page.waitForTimeout(300);
  ok(/Quién le paga a quién/.test(await t.page.textContent('#cSug'))&&(await t.page.locator('#cSug [data-sp]').count())===0,'ux: Saldos solo informa quién le paga a quién, sin botones de pago (pagar se hace desde «Saldar deuda»)');
@@ -910,7 +910,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  // abrir grupo rápido: la segunda vez se ve al instante (copia guardada) y se actualiza por detrás
  t=await mk(b,{delay:700});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
  const t0=Date.now();await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});const firstMs=Date.now()-t0;
- await t.page.click('#btnBack');await t.page.waitForSelector('[data-g]');
+ await t.page.evaluate(()=>document.getElementById('btnBack').click());await t.page.waitForSelector('[data-g]');
  const n0=t.calls.length;await t.page.click('[data-g]');
  await t.page.waitForSelector('#btnSettle',{state:'visible',timeout:400}).then(()=>ok(true,'abrir grupo: la segunda vez aparece antes de que llegue la red (la primera tardó '+firstMs+' ms)')).catch(()=>ok(false,'abrir grupo: la segunda vez no apareció al instante'));
  await t.page.waitForTimeout(2500);
@@ -960,7 +960,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await r.page.evaluate(()=>getComputedStyle(document.documentElement).fontSize==='18.4px'&&document.documentElement.scrollWidth<=innerWidth),'a11y: al reabrir sigue «Grande» y no se desborda');
   await r.page.click('#avatar');await r.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await r.page.click('#cTheme [data-ts-opt=m]');
   ok(await r.page.evaluate(()=>!document.documentElement.hasAttribute('data-ts')&&localStorage.getItem('cuentas_ts')===null),'a11y: «Normal» vuelve al tamaño original');
-  await r.page.click('#btnBack').catch(()=>{});
+  await r.page.evaluate(()=>document.getElementById('btnBack').click()).catch(()=>{});
   ok(r.errs.length===0,'a11y: sin errores de JS');
  }
  // pestaña Pintó: Cuentas (acá), Juntada y Escapada; menú del avatar con perfil y salir
@@ -1152,7 +1152,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
 
  // «Saldar deuda» no se pierde si el refresco de fondo termina después del toque
  {t=await mk(b,{delay:350});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.waitForTimeout(600);
-  await t.page.click('#btnBack');await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(300);
+  await t.page.evaluate(()=>document.getElementById('btnBack').click());await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(300);
   await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.click('#btnSettle');await t.page.waitForTimeout(3500);
   ok(await t.page.isVisible('#vSettle')&&await t.page.isHidden('#vGroup'),'CUE-QA-SAL-01 saldar: al tocar «Saldar deuda» entra a la primera y el refresco de fondo no te saca');}
 
@@ -1211,11 +1211,17 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   const fs=await t.page.evaluate(()=>{const e=document.getElementById('stSub');e.dataset.h='x';e.innerHTML='<span class="hchips"><span class="hchip"><i></i>A favor <b>$ 343.000</b></span><span class="hchip d"><i></i>Debés <b>$ 881.500</b></span></span>';const bs=[...e.querySelectorAll('b')].map(x=>parseFloat(getComputedStyle(x).fontSize));return {bs,big:parseFloat(getComputedStyle(document.getElementById('stBig')).fontSize),h:e.getBoundingClientRect().height}});
   ok(fs.bs.every(x=>x<=14)&&fs.big>=30&&fs.h<60,'CUE-QA-HERO-01 inicio: los chips «A favor / Debés» son chicos y el monto principal sigue siendo el protagonista ('+JSON.stringify(fs)+')');}
 
- {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:390,height:800});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(300);
-  ok(await P.evaluate(()=>['btnBackF','btnSettleBack','btnBack','btnExpBack'].every(i=>document.getElementById(i).classList.contains('bk')&&document.querySelector('#'+i+' .bc svg'))&&[...document.querySelectorAll('[data-goto="gastos"],[data-hpgo]')].every(e=>e.classList.contains('bk')&&e.querySelector('.bc svg'))),'CUE-QA-BK-01 volver: todas las pantallas usan el mismo botón (círculo con flecha + destino)');
-  await P.click('#optBal');await P.waitForTimeout(300);
-  const bh=await P.evaluate(()=>{const e=document.querySelector('[data-hp=balance] .bk').getBoundingClientRect();return [e.width,e.height]});
-  ok(bh[1]>=44&&bh[0]>=44,'CUE-QA-BK-02 volver: mide 44 px o más ('+bh+')');
-  await P.click('[data-hp=balance] .bk');await P.waitForTimeout(300);
-  ok(await P.isVisible('#optNew')&&await P.isHidden('[data-hp=balance]'),'CUE-QA-BK-03 volver: desde «Balance» vuelve a Grupos');}
+ {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:390,height:800});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(400);
+  ok(await P.evaluate(()=>document.getElementById('hdrBack').hidden),'CUE-QA-BK-01 volver: en el inicio no hay flecha de volver');
+  await P.click('#optBal');await P.waitForTimeout(400);
+  const bh=await P.evaluate(()=>{const e=document.getElementById('hdrBack');const r=e.getBoundingClientRect();return [e.hidden,r.width,r.height,r.left]});
+  ok(!bh[0]&&bh[1]>=44&&bh[2]>=44&&bh[3]<30,'CUE-QA-BK-02 volver: en Balance la flecha está arriba a la izquierda y mide 44 px o más ('+bh+')');
+  await P.click('#hdrBack');await P.waitForTimeout(400);
+  ok(await P.isVisible('#optNew')&&await P.evaluate(()=>document.getElementById('hdrBack').hidden),'CUE-QA-BK-03 volver: desde «Balance» vuelve al inicio y la flecha desaparece');
+  await P.click('#groups [data-g]');await P.waitForSelector('#vGroup:not([hidden])');await P.waitForTimeout(500);
+  ok(await P.evaluate(()=>!document.getElementById('hdrBack').hidden)&&await P.isVisible('#btnGear'),'CUE-QA-BK-04 volver: en el grupo hay flecha arriba y los ajustes quedan a la derecha');
+  await P.click('#fab');await P.waitForTimeout(400);await P.click('#hdrBack');await P.waitForTimeout(400);
+  ok(await P.isVisible('#gTop')&&await P.isHidden('#eDesc'),'CUE-QA-BK-05 volver: desde «Nuevo gasto» vuelve al grupo');
+  await P.click('#hdrBack');await P.waitForTimeout(1500);
+  ok(await P.isVisible('#optNew'),'CUE-QA-BK-06 volver: desde el grupo vuelve a Grupos');}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
