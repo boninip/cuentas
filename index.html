@@ -239,7 +239,7 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
 [data-hp=cuenta] .srow{min-height:64px}[data-hp=cuenta] #btnLogout{margin-top:22px;background:transparent;color:var(--bad);border:1px solid var(--line);box-shadow:none}
 .bk{display:inline-flex;align-items:center;gap:6px;width:auto;min-height:44px!important;margin:0;padding:0 14px 0 0;background:transparent;color:var(--accent-text);border:0;box-shadow:none;font-weight:700;font-size:.95rem;text-decoration:none;cursor:pointer}.bk .bc{width:40px;height:40px;border-radius:50%;background:var(--tile);display:grid;place-items:center;flex:none}.bk svg{width:22px;height:22px}.bk:active .bc{filter:brightness(.95)}
 .hb{width:44px;height:44px;min-height:0;margin:0 -4px 0 -8px;padding:0;border-radius:50%;background:transparent;color:var(--accent-text);box-shadow:none;border:0;display:grid;place-items:center;flex:none}.hb[hidden]{display:none}.hb:active{background:var(--tile)}.hb svg{width:26px;height:26px}
-button.bk{display:none!important}#vGroup{position:relative}#vGroup>.gtop{position:absolute;right:0;top:0;margin:0;width:auto;z-index:2}#vGroup .ghead h2{padding-right:54px}
+body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open]).hasbar .fab{bottom:calc(18px + env(safe-area-inset-bottom,0px))}button.bk{display:none!important}#vGroup{position:relative}#vGroup>.gtop{position:absolute;right:0;top:0;margin:0;width:auto;z-index:2}#vGroup .ghead h2{padding-right:54px}
 .fab.mini{padding:16px;gap:0}.cta:has(#btnHomeSettle){grid-template-columns:1fr}.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:0 0 12px}.qb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:auto;min-height:60px;margin:0;padding:8px 4px;border-radius:14px;background:var(--tile);color:var(--accent-text);border:0;box-shadow:none;font-size:.8rem;font-weight:800;line-height:1.15;text-align:center}.qb svg{width:22px;height:22px}
 .avprev{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:1.8rem;font-weight:850;background:var(--tile);color:var(--accent-text);margin:6px 0 10px}.avprev svg{width:34px;height:34px}
 .avrow{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.avc{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}.avc[aria-checked=true]{box-shadow:0 0 0 3px var(--fg)}
@@ -629,8 +629,8 @@ $('optNew').onclick=()=>{$('cNew').open=true;$('cNew').scrollIntoView({behavior:
 $('optAct').onclick=()=>{setHp('actividad');window.scrollTo(0,0)};
 
 /* Barra inferior (Grupos · Amigos · Actividad · Perfil) */
-function tabbarSync(v){const on=v==='vHome'&&!!session;const t=$('tabbar');if(t)t.hidden=!on;document.body.classList.toggle('hasbar',on);if(on)tabbarMark()}
-function tabbarMark(){const c=(typeof hp==='string')?hp:'grupos';document.querySelectorAll('#tabbar [data-tb]').forEach(b=>{if(b.dataset.tb===c)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
+function tabbarSync(v){const on=(v==='vHome'||v==='vGroup')&&!!session;const t=$('tabbar');if(t)t.hidden=!on;document.body.classList.toggle('hasbar',on);if(on)tabbarMark(v)}
+function tabbarMark(v){const c=(v||curView)==='vGroup'?'grupos':(typeof hp==='string')?hp:'grupos';document.querySelectorAll('#tabbar [data-tb]').forEach(b=>{if(b.dataset.tb===c)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')})}
 document.querySelectorAll('#tabbar [data-tb]').forEach(b=>b.onclick=()=>{const d=b.dataset.tb;say('');home().then(()=>{setHp(d);if(d==='amigos')loadFriends().catch(e=>say(e.message,true));window.scrollTo(0,0);focusTop()}).catch(e=>say(e.message,true))});
 
 /* Avatar: color + ilustración (o la inicial). Por ahora vive en este celular; la clave es común a las 3 apps (mismo sitio). */
