@@ -147,7 +147,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(/Te deben|Debés/.test(await t.page.textContent('#frTot')),'Amigos: resumen arriba con lo que te deben y lo que debés');
  ok(!/,00/.test(await t.page.textContent('#frBody')),'Amigos: los montos salen sin «,00» igual que en Grupos');
  ok((await t.page.getAttribute('#tabbar [data-tb=amigos]','aria-current'))==='page','barra inferior: marca la pestaña activa');
- await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(300);await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});ok(!(await t.page.isVisible('#tabbar')),'barra inferior: oculta dentro del grupo');
+ await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(300);await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});ok(await t.page.isVisible('#tabbar'),'barra inferior: visible también dentro del grupo');
  {const n0=t.calls.filter(c=>c.startsWith('cuentas_balances')).length;await t.page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await t.page.waitForTimeout(400);ok(t.calls.filter(c=>c.startsWith('cuentas_balances')).length>n0,'refresco automático al volver a la app');}
  await t.page.click('#btnSaldos');ok(await t.page.isVisible('#balances'),'grupo: saldos');await t.page.evaluate(()=>document.querySelector('[data-pane=saldos] [data-goto]').click());
  await t.page.click('#btnGear');ok(await t.page.isVisible('#mList'),'grupo: ajustes');await t.page.evaluate(()=>document.querySelector('[data-pane=mas] [data-goto]').click());
@@ -923,7 +923,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(await t.page.evaluate(()=>/5/.test(document.querySelector('#tabbar [data-tb=actividad]').getAttribute('aria-label'))),'avisos: el lector de pantalla oye la cantidad en la pestaña');
  ok(await t.page.evaluate(()=>getComputedStyle(document.getElementById('bell')).display==='none'),'encabezado: ya no hay campanita arriba (los avisos van en Actividad)');
  await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});
- ok(!(await t.page.isVisible('#tabbar')),'avisos: dentro de un grupo la barra se oculta');
+ ok(await t.page.isVisible('#tabbar')&&(await t.page.getAttribute('#tabbar [data-tb=grupos]','aria-current'))==='page','avisos: dentro de un grupo la barra sigue visible y marca Grupos');
  await t.page.click('header h1');await t.page.waitForTimeout(400);await t.page.click('#tabbar [data-tb=actividad]');await t.page.waitForSelector('#notices .notice',{state:'visible'});
  ok(await t.page.evaluate(()=>!document.getElementById('vHome').hidden&&!document.querySelector('[data-hp="actividad"]').hidden),'avisos: desde un grupo, volviendo al inicio se llega a Actividad');
  ok(t.errs.length===0,'campanilla: sin errores de JS');
@@ -1224,4 +1224,15 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await P.isVisible('#gTop')&&await P.isHidden('#eDesc'),'CUE-QA-BK-05 volver: desde «Nuevo gasto» vuelve al grupo');
   await P.click('#hdrBack');await P.waitForTimeout(1500);
   ok(await P.isVisible('#optNew'),'CUE-QA-BK-06 volver: desde el grupo vuelve a Grupos');}
+
+ {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:390,height:800});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(300);
+  await P.click('#groups [data-g]');await P.waitForSelector('#vGroup:not([hidden])');await P.waitForTimeout(500);
+  const g=await P.evaluate(()=>{const t=document.getElementById('tabbar').getBoundingClientRect(),f=document.getElementById('fab').getBoundingClientRect();return {tb:!document.getElementById('tabbar').hidden,fabAbove:f.bottom<=t.top+1}});
+  ok(g.tb&&g.fabAbove,'CUE-QA-BAR-01 grupo: la barra inferior se ve y «+ Gasto» queda arriba de ella ('+JSON.stringify(g)+')');
+  await P.click('#fab');await P.waitForTimeout(400);
+  ok(await P.isHidden('#tabbar'),'CUE-QA-BAR-02 grupo: al cargar un gasto la barra se oculta para no tapar «Guardar»');
+  await P.click('#hdrBack');await P.waitForTimeout(400);
+  ok(await P.isVisible('#tabbar'),'CUE-QA-BAR-03 grupo: al salir del formulario la barra vuelve');
+  await P.click('#tabbar [data-tb=amigos]');await P.waitForTimeout(700);
+  ok(await P.isVisible('#frBody')&&await P.isVisible('#optNew')===false,'CUE-QA-BAR-04 grupo: tocar Amigos en la barra sale del grupo y abre Amigos');}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
