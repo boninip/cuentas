@@ -1155,8 +1155,8 @@ function paintGroup(id,ran,arr){
  $('mList').innerHTML=active.map(m=>`<div class="item" style="align-items:center"><span class="who"><span class="tile">${esc(name(m.user_id).charAt(0).toUpperCase())}</span><span style="min-width:0">${esc(name(m.user_id))}<div class="tags"><span class="tag">${m.guest?'pendiente':roleEs[m.role]}</span>${m.weight!=null&&isFinite(Number(m.weight))&&Number(m.weight)!==1?`<span class="tag fam">cuenta ${fmtW(Number(m.weight))}</span>`:''}${m.guardian?`<span class="tag fam">unidad de ${esc(name(m.guardian))}</span>`:''}</div></span></span>${canFam?`<button class="sec" style="width:auto;margin:0" data-fam="${m.user_id}">Unidad</button>`:''}${(m.guest||pastFor(m.user_id).length||(isAdmin&&m.user_id!==myId))?`<button class="sec" style="width:auto;margin:0" data-more="${m.user_id}" aria-label="Más opciones de ${esc(name(m.user_id))}">${ic('dots',20)}</button>`:''}</div>`).join('');
  $('mList').querySelectorAll('[data-fam]').forEach(b=>b.onclick=()=>famMenu(b.dataset.fam));
  $('mList').querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>moreMenu(b.dataset.more,b,isAdmin));
- $('btnArchive').hidden=!(isAdmin&&g.status==='closed');
- const canDel=!!(isAdmin&&g.status!=='archived'&&!gsAll.some(x=>x.id===g.id&&x.kind==='personal')&&!(mv||[]).length&&!(props||[]).length&&!(rl||[]).length&&!(links||[]).some(l=>l.status==='active')&&active.every(m=>m.user_id===myId));
+ const canRet=isAdmin&&g.can_retire!==false;$('btnArchive').hidden=!(canRet&&g.status==='closed');$('btnArchive').dataset.blocked=(g.archive_blocks_open_balance!==false&&g.open_balance)?'1':'';
+ const canDel=!!(canRet&&g.status!=='archived'&&!gsAll.some(x=>x.id===g.id&&x.kind==='personal')&&!(mv||[]).length&&!(props||[]).length&&!(rl||[]).length&&!(links||[]).some(l=>l.status==='active')&&active.every(m=>m.user_id===myId));
  $('btnDelGroup').hidden=!canDel;$('delNote').hidden=!canDel;$('btnDelGroup').dataset.armed='';$('btnDelGroup').textContent='Eliminar grupo vacío';
  const dBy={};(dels||[]).forEach(d=>dBy[d.delegate_id]=d);
  const canVoid=!!(me&&(me.role==='admin'||(dBy[myId]&&dBy[myId].scopes.includes('void'))));
@@ -1449,8 +1449,8 @@ async function loadTrash(){
  $('trashList').querySelectorAll('[data-rs]').forEach(b=>b.onclick=busy(b,async()=>{await rpc('cuentas_group_restore',{p_group:b.dataset.rs});await home();say('Grupo restaurado.')}));
 }
 $('btnArchive').onclick=busy($('btnArchive'),async()=>{
- const b=$('btnArchive');if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Confirmar: archivar';say('Archivar oculta el grupo de la lista; el historial se conserva. Tocá de nuevo para confirmar.');return}
- b.dataset.armed='';b.textContent='Archivar grupo';await rpc('cuentas_group_archive',{p_group:gid});await home();say('Grupo archivado.');
+ const b=$('btnArchive');if(b.dataset.blocked==='1'){say('Todavía hay saldos sin saldar. Saldá las deudas desde «Saldos» y después archivalo.',true);return}if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Confirmar: archivar';say('Archivar oculta el grupo de la lista; el historial se conserva. Tocá de nuevo para confirmar.');return}
+ b.dataset.armed='';b.textContent='Archivar grupo';try{await rpc('cuentas_group_archive',{p_group:gid})}catch(e){if(e.code==='CUE_SALDOS_ABIERTOS')throw Error('Todavía hay saldos sin saldar. Saldá las deudas desde «Saldos» y después archivalo.');if(e.code==='CUE_SOLO_CREADOR')throw Error('Solo quien creó el grupo puede archivarlo.');throw e}await home();say('Grupo archivado.');
 });
 
 // ---- Vínculo bilateral (Core): solicitar, aprobar, rechazar, cancelar ----
