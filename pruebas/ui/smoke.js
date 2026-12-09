@@ -928,7 +928,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  {const r=await mk(b,{lk:{newNotices:true}});await r.page.setViewportSize({width:390,height:844});await r.page.goto(URL);await r.page.waitForSelector('[data-g]');
   ok(await r.page.evaluate(()=>{const a=document.querySelector('h1 a#logo');return !!a&&a.getAttribute('aria-label')==='Cuentas, ir al inicio'&&document.querySelector('h1').getAttribute('role')===null}),'a11y: el logo es un enlace dentro del título principal (el título no pierde su rol)');
   await r.page.focus('#avatar');await r.page.keyboard.press('Enter');await r.page.waitForTimeout(150);
-  ok(await r.page.evaluate(()=>(document.activeElement.classList.contains('di')||document.activeElement.classList.contains('did'))&&document.querySelector('header').inert&&document.getElementById('vHome').inert),'a11y: menú abierto: foco adentro y fondo inerte');
+  ok(await r.page.evaluate(()=>document.activeElement.classList.contains('di')&&document.querySelector('header').inert&&document.getElementById('vHome').inert),'a11y: menú abierto: foco adentro y fondo inerte');
   await r.page.keyboard.press('Escape');await r.page.waitForTimeout(150);
   ok(await r.page.evaluate(()=>document.activeElement.id==='avatar'&&!document.querySelector('header').inert&&!document.getElementById('vHome').inert),'a11y: Esc cierra el menú, devuelve el foco al botón y reactiva el fondo');
   await r.page.click('#tabbar [data-tb=actividad]');await r.page.waitForTimeout(500);
