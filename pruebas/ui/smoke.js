@@ -1168,4 +1168,10 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   const v=await t.page.evaluate(()=>({qa:document.querySelectorAll('.qa:not(#vGroup .qa) .qb').length>0?[...document.querySelectorAll('#vHome .qa .qb')].map(x=>x.id).join():'',sech:!!document.querySelector('#vHome .sech #optNew'),tabs:[...document.querySelectorAll('#tabbar [data-tb]')].map(x=>x.dataset.tb).join(),av:!document.getElementById('avatar').hidden&&getComputedStyle(document.getElementById('avatar')).display!=='none'}));
   ok(v.qa==='btnHomeSettle,btnHomeAna'&&v.sech,'CUE-QA-NAV-01 inicio: «Nuevo grupo» va junto a «Mis grupos» y arriba quedan Saldar deuda y Análisis ('+JSON.stringify(v)+')');
   ok(v.tabs==='grupos,amigos,actividad,pinto'&&v.av,'CUE-QA-NAV-02 perfil: el avatar queda arriba y la barra tiene 4 pestañas, sin Perfil duplicado')}
+
+ {t=await mk(b,{fam:true});await t.page.setViewportSize({width:390,height:800});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(400);
+  const f1=await t.page.evaluate(()=>{const f=document.getElementById('fab'),l=f.querySelector('.fl');return {v:!f.hidden,t:l.textContent.trim(),lv:getComputedStyle(l).display!=='none',aria:f.getAttribute('aria-label')}});
+  ok(f1.v&&f1.t==='Gasto'&&f1.lv&&/gasto/i.test(f1.aria),'CUE-QA-FAB-01 flotante: en el inicio dice «+ Gasto» aunque haya grupos ('+JSON.stringify(f1)+')');
+  await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});
+  ok(await t.page.evaluate(()=>{const l=document.querySelector('#fab .fl');return !document.getElementById('fab').hidden&&l.textContent.trim()==='Gasto'&&getComputedStyle(l).display!=='none'}),'CUE-QA-FAB-02 flotante: dentro del grupo también dice «+ Gasto»')}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
