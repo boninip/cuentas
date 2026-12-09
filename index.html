@@ -2131,9 +2131,18 @@ function startPay(x){
 function renderSug(){
  const L=sug.filter(x=>Number(x.amount)>0);
  $('sugList').innerHTML=L.length?L.map((x,k)=>{const mineP=x.from===myId&&!guestIds.has(x.to),wait=x.from===myId&&guestIds.has(x.to);
-  return `<div class="item" style="align-items:center"><span><b>${esc(x.from===myId?'Vos':nm(x.from))} → ${esc(x.to===myId?'Vos':nm(x.to))}</b><div class="muted">${wait?'todavía no aceptó la invitación':'sugerido para dejar todo en cero'}</div></span><span style="display:flex;gap:8px;align-items:center"><b class="${x.from===myId?'bad':''}">${money(x.amount,x.currency)}</b>${mineP?`<button style="width:auto;margin:0" data-sp="${k}">Pagar</button>`:''}${x.to===myId&&!guestIds.has(x.from)?`<button class="sec" style="width:auto;margin:0;display:inline-flex;align-items:center;gap:6px;white-space:nowrap" data-rm="${k}">${ic('chat',18)} Recordar</button>`:''}</span></div>`}).join(''):'<p class="muted">No hay nada para saldar: están todos al día.</p>';
+  return `<div class="item" style="align-items:center"><span><b>${esc(x.from===myId?'Vos':nm(x.from))} → ${esc(x.to===myId?'Vos':nm(x.to))}</b><div class="muted">${wait?'todavía no aceptó la invitación':'sugerido para dejar todo en cero'}</div></span><span style="display:flex;gap:8px;align-items:center"><b class="${x.from===myId?'bad':''}">${money(x.amount,x.currency)}</b>${mineP?`<button style="width:auto;margin:0" data-sp="${k}">Pagar</button>`:''}${(x.to===myId&&guestIds.has(x.from))?`<button class="sec" style="width:auto;margin:0" data-gp="${k}" data-gd="received">Registrar cobro</button>`:''}${(wait&&group.can_retire)?`<button class="sec" style="width:auto;margin:0" data-gp="${k}" data-gd="paid">Registrar pago</button>`:''}${x.to===myId&&!guestIds.has(x.from)?`<button class="sec" style="width:auto;margin:0;display:inline-flex;align-items:center;gap:6px;white-space:nowrap" data-rm="${k}">${ic('chat',18)} Recordar</button>`:''}</span></div>`}).join(''):'<p class="muted">No hay nada para saldar: están todos al día.</p>';
  $('sugList').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{startPay(L[Number(b.dataset.sp)]);show('vSettle');window.scrollTo(0,0)});
+ $('sugList').querySelectorAll('[data-gp]').forEach(b=>b.onclick=busy(b,()=>guestPay(L[Number(b.dataset.gp)],b.dataset.gd,b)));
  $('sugList').querySelectorAll('[data-rm]').forEach(b=>b.onclick=busy(b,()=>remindDebt(L[Number(b.dataset.rm)])));
+}
+async function guestPay(x,dir,b){
+ const gst=dir==='received'?x.from:x.to,who=nm(gst);
+ if(b.dataset.armed!=='1'){b.dataset.armed='1';b.dataset.t=b.textContent;b.textContent='Confirmar';say(dir==='received'?'Vas a registrar que '+who+' te pagó '+money(x.amount,x.currency)+'. '+who+' todavía no tiene cuenta: queda saldado sin su confirmación y a la vista de todos. Tocá de nuevo para confirmar.':'Vas a registrar que le pagaste '+money(x.amount,x.currency)+' a '+who+'. '+who+' todavía no tiene cuenta: queda saldado sin su confirmación y a la vista de todos. Tocá de nuevo para confirmar.');return}
+ b.dataset.armed='';b.textContent=b.dataset.t||'Registrar';
+ try{await rpc('cuentas_payment_add_guest',{p_group:gid,p_guest:gst,p_direction:dir,p_currency:x.currency,p_amount_minor:Number(x.amount),p_description:null,p_occurred_on:null,p_key:uuid4()})}
+ catch(e){if(e.code==='CUE_SOLO_CREADOR')throw Error('Solo quien creó el grupo puede registrar un pago hacia alguien que no aceptó.');if(e.code==='CUE_INVITADO_NO_DISPONIBLE')throw Error(who+' ya aceptó la invitación: el pago lo confirma esa persona.');throw e}
+ await openGroup(gid);say('Registrado. Quedó saldado, sin la confirmación de '+who+'.');
 }
 function openWa(msg){
  try{navigator.clipboard&&navigator.clipboard.writeText(msg).catch(()=>{})}catch(_){}
