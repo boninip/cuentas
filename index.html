@@ -237,6 +237,7 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
 [data-hp=cuenta] .did{flex-direction:column;text-align:center;gap:6px;margin:6px 0 18px;padding:22px 16px 18px;background:var(--card);border:1px solid var(--line);border-radius:20px}[data-hp=cuenta] .did .avatar{width:84px;height:84px;font-size:1.9rem;box-shadow:0 0 0 4px var(--tile)}[data-hp=cuenta] .did b{font-size:1.25rem}[data-hp=cuenta] .did small{font-size:.92rem}
 .dedit{margin:10px auto 0;display:inline-flex;align-items:center;gap:6px;width:auto;min-height:44px;padding:9px 18px;font-size:.92rem}
 [data-hp=cuenta] .srow{min-height:64px}[data-hp=cuenta] #btnLogout{margin-top:22px;background:transparent;color:var(--bad);border:1px solid var(--line);box-shadow:none}
+.bk{display:inline-flex;align-items:center;gap:6px;width:auto;min-height:44px!important;margin:0;padding:0 14px 0 0;background:transparent;color:var(--accent-text);border:0;box-shadow:none;font-weight:700;font-size:.95rem;text-decoration:none;cursor:pointer}.bk .bc{width:40px;height:40px;border-radius:50%;background:var(--tile);display:grid;place-items:center;flex:none}.bk svg{width:22px;height:22px}.bk:active .bc{filter:brightness(.95)}
 .fab.mini{padding:16px;gap:0}.cta:has(#btnHomeSettle){grid-template-columns:1fr}.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:0 0 12px}.qb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:auto;min-height:60px;margin:0;padding:8px 4px;border-radius:14px;background:var(--tile);color:var(--accent-text);border:0;box-shadow:none;font-size:.8rem;font-weight:800;line-height:1.15;text-align:center}.qb svg{width:22px;height:22px}
 .avprev{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:1.8rem;font-weight:850;background:var(--tile);color:var(--accent-text);margin:6px 0 10px}.avprev svg{width:34px;height:34px}
 .avrow{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.avc{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}.avc[aria-checked=true]{box-shadow:0 0 0 3px var(--fg)}
@@ -292,9 +293,11 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
  </details>
 </div>
 <div data-hp="balance" hidden>
+ <button class="bk" data-hpgo="grupos"><span class="bc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><span>Grupos</span></button>
  <h2 class="pg">Saldos por grupo</h2><p class="muted pgsub">Tus saldos en todos los grupos. Tocá uno para ver el detalle.</p><div id="balTot" style="margin:6px 0 14px"></div><div id="balGrp"></div>
 </div>
 <div data-hp="anaglobal" hidden>
+ <button class="bk" data-hpgo="grupos"><span class="bc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><span>Grupos</span></button>
  <h2 class="pg">Análisis</h2><p class="muted pgsub">Tus gastos en todos los grupos.</p><div id="agBody"></div>
 </div>
 <div data-hp="actividad" hidden>
@@ -359,7 +362,7 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
 </section>
 
 <section id="vFormer" hidden>
- <button class="sec" id="btnBackF"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Mis grupos</button>
+ <button class="bk" id="btnBackF"><span class="bc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><span>Mis grupos</span></button>
  <div class="card"><h2 id="fTitle"></h2><p class="muted">Ya no sos parte de este grupo. Solo ves tu propio saldo; tus obligaciones y el historial se mantienen.</p><div id="fBal"></div></div>
  <div class="card" id="fPay" hidden><h2>Saldar mi deuda</h2><p class="muted">Podés registrar pagos a quienes les debés. El pago queda pendiente hasta que lo confirme quien cobra.</p>
   <label for="fTo">Le pagaste a</label><select id="fTo"></select><div id="fAlias" class="muted"></div>
@@ -368,7 +371,7 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
 </section>
 
 <section id="vSettle" hidden>
- <div class="row topbar"><button class="lnk" id="btnSettleBack">‹ Volver al grupo</button></div>
+ <div class="row topbar"><button class="bk" id="btnSettleBack"><span class="bc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><span>Grupo</span></button></div>
  <div id="sPick"><h2 class="pg">Saldar deuda</h2><p class="muted pgsub">¿A quién le pagaste?</p><div id="sList" class="opts"></div></div>
  <div id="sPay" hidden>
   <div class="payhead"><span class="av big" id="sAv" aria-hidden="true"></span><h2 id="sTitle"></h2></div>
@@ -383,7 +386,7 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
  </div>
 </section>
 <section id="vGroup" hidden>
- <div class="row topbar gtop"><button class="ib" id="btnBack" aria-label="Volver a Grupos" title="Grupos"><svg class="icn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ib" id="btnGear" aria-label="Ajustes del grupo" title="Ajustes"><svg class="icn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+ <div class="row topbar gtop"><button class="bk" id="btnBack" aria-label="Volver a Grupos"><span class="bc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><span>Grupos</span></button><button class="ib" id="btnGear" aria-label="Ajustes del grupo" title="Ajustes"><svg class="icn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 0 0 1.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
  <div class="ghead"><h2 id="gTitle"></h2><button type="button" class="pillnew" id="btnInvite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/></svg><span id="gPeople">personas</span></button><div id="gMeta" class="muted" hidden></div><p id="offNote" class="obx off" hidden></p><p id="obxNote" class="obx" hidden></p></div>
  <div id="gBackEv" class="row" hidden></div>
  <div id="gSum" hidden></div><div id="gMembers" hidden></div>
@@ -397,7 +400,7 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
  <div data-pane="gastos">
   <div class="card" id="cEmpty" hidden><h2>Sumá a tu grupo</h2><p class="muted">Cuentas sirve para dividir gastos entre varias personas. Sumalas con un link o por nombre.</p><button id="btnInvite2"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M12 5v14M5 12h14"/></svg>Agregar personas</button></div>
   <details class="card" id="cExpense"><summary>+ Agregar gasto</summary>
-   <button type="button" class="lnk" id="btnExpBack"><svg class="icn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver</button>
+   <button type="button" class="bk" id="btnExpBack"><span class="bc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><span>Grupo</span></button>
    <h2 id="eTitle">Nuevo gasto</h2><div class="muted" id="eGrp"></div>
    <label for="eDesc">Descripción</label><input id="eDesc" maxlength="300" placeholder="Ej. Asado, Nafta, Vinos"><div class="dchips" id="eRecent" role="group" aria-label="Descripciones recientes" hidden style="flex-wrap:wrap;margin-top:8px"></div><div class="dchips" id="eSug" role="group" aria-label="Gastos que se repiten" hidden style="flex-wrap:wrap;margin-top:8px"></div><div class="dchips" id="eTpl" role="group" aria-label="Plantillas de gasto" hidden style="flex-wrap:wrap;margin-top:8px"></div><button type="button" class="lnk" id="btnTplSave" hidden>Guardar como plantilla</button>
    <label for="eAmt">Importe</label><input id="eAmt" inputmode="decimal" placeholder="0,00" style="font-size:1.6rem;font-weight:700"><p class="muted fine" id="eAmtNote" aria-live="polite" style="margin:4px 0 0"></p>
@@ -426,12 +429,12 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
  </div>
 
  <div data-pane="analisis" hidden>
-  <button class="lnk" data-goto="gastos">‹ Volver a gastos</button>
+  <button class="bk" data-goto="gastos"><span class="bc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><span>Gastos</span></button>
   <h2 class="pg">Análisis</h2><p class="muted pgsub" id="anSub"></p>
   <div id="anBody"></div>
  </div>
  <div data-pane="saldos" hidden>
-  <button class="lnk" data-goto="gastos">‹ Volver a gastos</button>
+  <button class="bk" data-goto="gastos"><span class="bc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><span>Gastos</span></button>
   <div class="card" id="cSug"><h2>Quién le paga a quién</h2><div id="sugList"></div><button class="sec" id="btnSum" style="margin-top:10px">Compartir resumen</button></div>
   <div class="card"><h2>Saldos</h2><div id="balances"></div>
   </div>
@@ -439,7 +442,7 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
  </div>
 
  <div data-pane="mas" hidden>
-  <button class="lnk" data-goto="gastos">‹ Volver a gastos</button>
+  <button class="bk" data-goto="gastos"><span class="bc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><span>Gastos</span></button>
   <h2 style="margin:6px 0">Ajustes del grupo</h2>
   <div class="card"><h2>Miembros</h2><div id="mList"></div>
    <button class="sec" id="btnStatus"></button>
@@ -608,6 +611,7 @@ async function rpc(fn,args,retried){
 const toTop=()=>{try{window.scrollTo(0,0)}catch(_){}};
 let curView=null;
 function setTab(t){const chT=t!==tab;if(chT)toTop();tab=t;const f=$('fab');if(f)f.hidden=!(t==='gastos'&&group&&group.status==='open'&&!$('vGroup').hidden);document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==t);if($('gTop'))$('gTop').hidden=t!=='gastos';document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t?'true':'false'));if(chT)fadeIn(document.querySelector('[data-pane="'+t+'"]'))}
+document.querySelectorAll('[data-hpgo]').forEach(b=>b.onclick=()=>{setHp(b.dataset.hpgo);window.scrollTo(0,0)});
 document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>{setTab(b.dataset.goto);window.scrollTo(0,0)});
 
 $('btnSaldos').onclick=()=>{setTab('saldos');window.scrollTo(0,0)};$('btnGear').onclick=()=>{setTab('mas');window.scrollTo(0,0)};
@@ -1212,7 +1216,7 @@ function paintGroup(id,ran,arr){
  $('dUser').innerHTML=active.filter(m=>m.role!=='admin'&&!dBy[m.user_id]).map(m=>`<option value="${m.user_id}">${esc(name(m.user_id))}</option>`).join('');
  $('dList').querySelectorAll('[data-rv]').forEach(b=>b.onclick=busy(b,async()=>{await rpc('cuentas_delegate_revoke',{p_group:gid,p_user:b.dataset.rv});await openGroup(gid);say('Delegación revocada.')}));
  const canLink=isAdmin||(me&&dBy[myId]&&dBy[myId].scopes.includes('link'));
- {const bk=(links||[]).filter(l=>l.status==='active'&&!l.in_trash&&BACK[l.ref_type]);$('gBackEv').innerHTML=bk.map(l=>`<a class="lnk" data-bk="${esc(l.ref_type)}" href="${BACK[l.ref_type].base}" rel="noopener">‹ Volver al ${BACK[l.ref_type].kind}${l.name?': '+esc(l.name):''}</a>`).join('');$('gBackEv').hidden=!bk.length}
+ {const bk=(links||[]).filter(l=>l.status==='active'&&!l.in_trash&&BACK[l.ref_type]);$('gBackEv').innerHTML=bk.map(l=>`<a class="bk" data-bk="${esc(l.ref_type)}" href="${BACK[l.ref_type].base}" rel="noopener"><span class="bc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></span><span>Volver al ${BACK[l.ref_type].kind}${l.name?': '+esc(l.name):''}</span></a>`).join('');$('gBackEv').hidden=!bk.length}
  lCan=!!canLink;lStatus=g.status;renderLinkUI(links||[],lreq||[]);
  $('lList').innerHTML=(links||[]).length?links.map(l=>`<div class="item"><span>${esc(l.name||'(eliminado)')} <span class="tag">${l.ref_type==='juntada'?'evento':'viaje'}</span> <span class="tag">${l.status==='active'?'vinculado':'desvinculado'}</span>${l.in_trash?' <span class="tag">en papelera</span>':''}</span>${l.status==='active'&&canLink?`<button class="sec" style="width:auto;margin:0" data-ul="${l.id}">Desvincular</button>`:''}</div>`).join(''):'<p class="muted">Sin vínculos.</p>';
  $('lList').querySelectorAll('[data-ul]').forEach(b=>b.onclick=busy(b,async()=>{await rpc('core_link_remove',{p_link:b.dataset.ul});await openGroup(gid);say('Desvinculado. Las deudas y el historial se mantienen.')}));
