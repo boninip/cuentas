@@ -28,7 +28,7 @@ async function mk(b,{preview,profile=true,owe=true,guest=false,eqExp=false,fam=f
    case 'core_profile_set':prof={...(prof||{}),display_name:JSON.parse(body).p_name};return J(null);
    case 'core_profile_set_avatar':{const b=JSON.parse(body);prof={...(prof||{}),avatar:b.p_avatar,avatar_path:b.p_path,avatar_updated_at:'2026-12-08T22:00:00Z'};return J(null)}
    case 'cuentas_invite_accept':return J(G);
-   case 'cuentas_my_groups_all':return J([{id:G,name:'Viaje 1',reference_currency:'ARS',status:'open',member_status:lk.former?'former':'active'}].concat(lk.personal?[{id:'33333333-3333-4333-8333-333333333333',name:'Gastos sin grupo',reference_currency:'ARS',status:'open',member_status:'active',kind:'personal'}]:[]));
+   case 'cuentas_my_groups_all':if(lk.many)return J([{id:G,name:'Viaje 1',reference_currency:'ARS',status:'open',member_status:'active'},{id:'a1111111-1111-4111-8111-111111111111',name:'Asado',reference_currency:'ARS',status:'open',member_status:'active'},{id:'b2222222-2222-4222-8222-222222222222',name:'Noche de chicas',reference_currency:'ARS',status:'open',member_status:'active'},{id:'c3333333-3333-4333-8333-333333333333',name:'Más de cuatro',reference_currency:'ARS',status:'open',member_status:'active'},{id:'d4444444-4444-4444-8444-444444444444',name:'Cumple de Álvaro',reference_currency:'ARS',status:'open',member_status:'active'}]);return J([{id:G,name:'Viaje 1',reference_currency:'ARS',status:'open',member_status:lk.former?'former':'active'}].concat(lk.personal?[{id:'33333333-3333-4333-8333-333333333333',name:'Gastos sin grupo',reference_currency:'ARS',status:'open',member_status:'active',kind:'personal'}]:[]));
    case 'cuentas_personal_group':return J(G);
    case 'cuentas_group_get':if(lk.noAccess)return r.fulfill({status:400,contentType:'application/json',body:JSON.stringify({message:'No pertenecés al grupo',details:'CUE_NO_ES_MIEMBRO'})});return J(((o)=>{if(lk.empty)o.members=o.members.filter(m=>m.user_id===ME);if(lk.fx){o.fx_rate_type=lk.fxType;o.fx_auto=true;o.fx_warn_pct=10;o.cross_pay=lk.cross!==false}if(lk.noRetire)o.can_retire=false;if(lk.canRetire)o.can_retire=true;if(lk.openBal){o.open_balance=true;o.archive_blocks_open_balance=true}return o})({id:G,name:'Viaje 1',reference_currency:'ARS',status:lk.status,members:[{user_id:ME,role:lk.member?'member':'admin',status:'active',display_name:'Pau'},{user_id:BR,role:'member',status:'active',display_name:'Bruno',weight:fam?0.5:1,guardian:fam?ME:null}].concat(guest?[{user_id:LU,role:'member',status:'active',display_name:'Lucía',guest:true}]:[])}));
    case 'cuentas_guest_add':return J(LU);
@@ -1174,4 +1174,26 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(f1.v&&f1.t==='Gasto'&&f1.lv&&/gasto/i.test(f1.aria),'CUE-QA-FAB-01 flotante: en el inicio dice «+ Gasto» aunque haya grupos ('+JSON.stringify(f1)+')');
   await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});
   ok(await t.page.evaluate(()=>{const l=document.querySelector('#fab .fl');return !document.getElementById('fab').hidden&&l.textContent.trim()==='Gasto'&&getComputedStyle(l).display!=='none'}),'CUE-QA-FAB-02 flotante: dentro del grupo también dice «+ Gasto»')}
+
+ {t=await mk(b,{lk:{many:true}});await t.page.setViewportSize({width:390,height:800});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(500);
+  ok(await t.page.isVisible('#gTools')&&await t.page.isVisible('#gQ')&&await t.page.isVisible('#btnGF'),'CUE-QA-BUS-01 inicio: con varios grupos aparece la lupa de búsqueda y el filtro');
+  const n0=await t.page.locator('#groups [data-g]').count();
+  await t.page.fill('#gQ','alvaro');await t.page.waitForTimeout(200);
+  const nm=await t.page.$$eval('#groups [data-g]',e=>e.map(x=>x.textContent));
+  ok(nm.length===1&&/Cumple de Álvaro/.test(nm[0]),'CUE-QA-BUS-02 buscar: «alvaro» encuentra «Cumple de Álvaro» sin importar tildes ni mayúsculas ('+nm.length+')');
+  ok(await t.page.isHidden('#btnAllG')&&await t.page.isHidden('#optPersonal'),'CUE-QA-BUS-03 buscar: mientras buscás se muestran todos los resultados y se oculta «Gastos sin grupo»');
+  await t.page.fill('#gQ','zzz');await t.page.waitForTimeout(200);
+  ok(await t.page.isVisible('#gEmpty'),'CUE-QA-BUS-04 buscar: sin resultados dice que no hay grupos que coincidan');
+  await t.page.fill('#gQ','');await t.page.waitForTimeout(200);
+  ok((await t.page.locator('#groups [data-g]').count())===n0&&await t.page.isHidden('#gEmpty'),'CUE-QA-BUS-05 buscar: al borrar vuelve la lista completa');
+  await t.page.click('#btnGF');await t.page.waitForSelector('#pick:not([hidden])');
+  const ops=await t.page.$$eval('#pkL .opt b',e=>e.map(x=>x.textContent));
+  ok(ops.join('|')==='Todos los grupos|Saldos pendientes|Grupos a los que debés|Grupos que te deben','CUE-QA-BUS-06 filtro: ofrece las 4 opciones ('+ops.join('|')+')');
+  await t.page.evaluate(()=>document.querySelectorAll('#pkL .opt')[2].click());await t.page.waitForTimeout(300);
+  const f=await t.page.evaluate(()=>({on:document.getElementById('btnGF').classList.contains('on'),note:document.getElementById('gFiltNote').textContent,n:document.querySelectorAll('#groups [data-g]').length}));
+  ok(f.on&&/a los que debés/.test(f.note)&&f.n>0,'CUE-QA-BUS-07 filtro: «Grupos a los que debés» deja solo los que debés y queda marcado ('+JSON.stringify(f)+')');
+  await t.page.click('#btnGFClear');await t.page.waitForTimeout(200);
+  ok((await t.page.locator('#groups [data-g]').count())===n0&&!(await t.page.evaluate(()=>document.getElementById('btnGF').classList.contains('on'))),'CUE-QA-BUS-08 filtro: «Quitar» vuelve a mostrar todos');
+  t=await mk(b,{});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(300);
+  ok(await t.page.isHidden('#gTools'),'CUE-QA-BUS-09 inicio: con pocos grupos no se muestra la búsqueda');}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
