@@ -2138,8 +2138,8 @@ function renderSug(){
 }
 async function guestPay(x,dir,b){
  const gst=dir==='received'?x.from:x.to,who=nm(gst);
- if(b.dataset.armed!=='1'){b.dataset.armed='1';b.dataset.t=b.textContent;b.textContent='Confirmar';say(dir==='received'?'Vas a registrar que '+who+' te pagó '+money(x.amount,x.currency)+'. '+who+' todavía no tiene cuenta: queda saldado sin su confirmación y a la vista de todos. Tocá de nuevo para confirmar.':'Vas a registrar que le pagaste '+money(x.amount,x.currency)+' a '+who+'. '+who+' todavía no tiene cuenta: queda saldado sin su confirmación y a la vista de todos. Tocá de nuevo para confirmar.');return}
- b.dataset.armed='';b.textContent=b.dataset.t||'Registrar';
+ if(b.dataset.armed!=='1'){b.dataset.armed='1';if(!b.classList.contains('opt')){b.dataset.t=b.textContent;b.textContent='Confirmar'}say(dir==='received'?'Vas a registrar que '+who+' te pagó '+money(x.amount,x.currency)+'. '+who+' todavía no tiene cuenta: queda saldado sin su confirmación y a la vista de todos. Tocá de nuevo para confirmar.':'Vas a registrar que le pagaste '+money(x.amount,x.currency)+' a '+who+'. '+who+' todavía no tiene cuenta: queda saldado sin su confirmación y a la vista de todos. Tocá de nuevo para confirmar.');return}
+ b.dataset.armed='';if(!b.classList.contains('opt'))b.textContent=b.dataset.t||'Registrar';
  try{await rpc('cuentas_payment_add_guest',{p_group:gid,p_guest:gst,p_direction:dir,p_currency:x.currency,p_amount_minor:Number(x.amount),p_description:null,p_occurred_on:null,p_key:uuid4()})}
  catch(e){if(e.code==='CUE_SOLO_CREADOR')throw Error('Solo quien creó el grupo puede registrar un pago hacia alguien que no aceptó.');if(e.code==='CUE_INVITADO_NO_DISPONIBLE')throw Error(who+' ya aceptó la invitación: el pago lo confirma esa persona.');throw e}
  await openGroup(gid);say('Registrado. Quedó saldado, sin la confirmación de '+who+'.');
@@ -2174,8 +2174,10 @@ function openSettle(){
  const pend=sug.filter(x=>x.from===myId&&guestIds.has(x.to));
  const mine=sug.filter(x=>x.from===myId&&!guestIds.has(x.to));
  $('sPay').hidden=true;$('sPick').hidden=false;
- $('sList').innerHTML=mine.length?mine.map((x,k)=>`<button class="opt" data-pay="${k}"><span class="tile ${hue(x.to)}">${esc(nm(x.to).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(nm(x.to))}</b></span><span class="mr"><b class="bad">${money(x.amount,x.currency)}</b><small>debés</small></span><span class="chev">›</span></button>`).join(''):'<p class="muted">'+(pend.length?'Por ahora no podés saldar nada.':'No tenés ningún saldo por liquidar en este grupo.')+'</p>';
- if(pend.length)$('sList').insertAdjacentHTML('beforeend','<p class="muted">'+esc(pend.map(x=>nm(x.to)).join(', '))+(pend.length>1?' todavía no aceptaron':' todavía no aceptó')+' la invitación: cuando lo hagan vas a poder saldarles.</p>');
+ $('sList').innerHTML=mine.length?mine.map((x,k)=>`<button class="opt" data-pay="${k}"><span class="tile ${hue(x.to)}">${esc(nm(x.to).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(nm(x.to))}</b></span><span class="mr"><b class="bad">${money(x.amount,x.currency)}</b><small>debés</small></span><span class="chev">›</span></button>`).join(''):'<p class="muted">'+(pend.length?(group.can_retire?'Elegí a quién le pagaste.':'Por ahora no podés saldar nada.'):'No tenés ningún saldo por liquidar en este grupo.')+'</p>';
+ if(pend.length&&group.can_retire){$('sList').insertAdjacentHTML('beforeend',pend.map((x,k)=>`<button class="opt" data-gpay="${k}"><span class="tile ${hue(x.to)}">${esc(nm(x.to).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(nm(x.to))}</b><small>todavía no aceptó la invitación</small></span><span class="mr"><b class="bad">${money(x.amount,x.currency)}</b><small>debés</small></span><span class="chev">›</span></button>`).join('')+'<p class="muted">Como todavía no tienen cuenta, el pago queda registrado sin su confirmación y a la vista de todos.</p>');
+  $('sList').querySelectorAll('[data-gpay]').forEach(b=>b.onclick=busy(b,()=>guestPay(pend[Number(b.dataset.gpay)],'paid',b)))}
+ else if(pend.length)$('sList').insertAdjacentHTML('beforeend','<p class="muted">'+esc(pend.map(x=>nm(x.to)).join(', '))+(pend.length>1?' todavía no aceptaron':' todavía no aceptó')+' la invitación: cuando lo hagan vas a poder saldarles. Si necesitás registrarlo ya, pedíselo a quien creó el grupo.</p>');
  $('sList').querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>startPay(mine[Number(b.dataset.pay)]));
  show('vSettle');window.scrollTo(0,0);
 }

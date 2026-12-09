@@ -550,6 +550,9 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  const bt=await t2.page.$('#sugList [data-gd="paid"]');ok(!!bt,'invitado sin aceptar: quien creó el grupo ve «Registrar pago»');
  if(bt){await t2.page.evaluate(()=>document.querySelector('#sugList [data-gd="paid"]').click());await t2.page.waitForTimeout(300);
   ok(/sin su confirmación/.test(await t2.page.textContent('#msg'))&&(await t2.page.textContent('#sugList [data-gd="paid"]'))==='Confirmar','invitado sin aceptar: pide confirmar y explica que queda sin su confirmación')}}
+{let t2=await mk(b,{guest:true,lk:{canRetire:true}});await t2.page.goto(URL);await t2.page.waitForSelector('[data-g]');await t2.page.click('[data-g]');await t2.page.waitForSelector('#vGroup',{state:'visible'});await t2.page.waitForTimeout(400);
+ await t2.page.evaluate(()=>document.getElementById('btnSettle').click());await t2.page.waitForTimeout(300);
+ ok(!!(await t2.page.$('#sList [data-gpay]'))&&!/Por ahora no podés saldar nada/.test(await t2.page.textContent('#sList')),'saldar: quien creó el grupo puede registrar el pago al invitado desde «Saldar deuda»')}
 {let t2=await mk(b,{guest:true});await t2.page.goto(URL);await t2.page.waitForSelector('[data-g]');await t2.page.click('[data-g]');await t2.page.waitForSelector('#vGroup',{state:'visible'});await t2.page.waitForTimeout(400);
  ok(!(await t2.page.$('#sugList [data-gd="paid"]')),'invitado sin aceptar: quien no creó el grupo no ve «Registrar pago»')}
 {let t2=await mk(b,{guest:true,lk:{guestOwes:true}});await t2.page.goto(URL);await t2.page.waitForSelector('[data-g]');await t2.page.click('[data-g]');await t2.page.waitForSelector('#vGroup',{state:'visible'});await t2.page.waitForTimeout(400);
@@ -946,6 +949,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   await r.page.click('#cTheme [data-ts-opt=l]');
   ok(await r.page.evaluate(()=>document.documentElement.getAttribute('data-ts')==='l'&&getComputedStyle(document.documentElement).fontSize==='18.4px'&&localStorage.getItem('cuentas_ts')==='l'&&document.querySelector('[data-ts-opt=l]').getAttribute('aria-checked')==='true'),'a11y: tamaño de texto «Grande» agranda todo y queda guardado');
   await r.page.reload();await r.page.waitForSelector('[data-g]');
+  console.log('DIAG grande',JSON.stringify(await r.page.evaluate(()=>({fs:getComputedStyle(document.documentElement).fontSize,sw:document.documentElement.scrollWidth,iw:innerWidth,wide:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&e.offsetParent!==null).slice(0,5).map(e=>e.tagName+'#'+e.id+'.'+String(e.className).slice(0,30)+' '+Math.round(e.getBoundingClientRect().right))}))));
   ok(await r.page.evaluate(()=>getComputedStyle(document.documentElement).fontSize==='18.4px'&&document.documentElement.scrollWidth<=innerWidth),'a11y: al reabrir sigue «Grande» y no se desborda');
   await r.page.click('#avatar');await r.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await r.page.click('#cTheme [data-ts-opt=m]');
   ok(await r.page.evaluate(()=>!document.documentElement.hasAttribute('data-ts')&&localStorage.getItem('cuentas_ts')===null),'a11y: «Normal» vuelve al tamaño original');
