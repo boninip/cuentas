@@ -57,6 +57,7 @@ async function mk(b,{preview,profile=true,owe=true,guest=false,eqExp=false,fam=f
    case 'cuentas_exmember_incoming':return J(lk.fin||[]);
    case 'cuentas_payment_cancel':return J(null);
    case 'cuentas_suggestions':return J(lk.sugs?{source:'rules',items:[{description:'Nafta',times:3,last_on:'2026-11-26',currency:'ARS',last_amount_minor:500000,last_id:'le1',category:null}]}:{source:'rules',items:[]});
+   case 'cuentas_my_activity':return J(lk.recent?[{id:1,group_id:G,group_name:'Viaje 1',action:'payment_added',actor:ME,created_at:'2026-12-09T19:06:00Z',amount_minor:250000,currency:'ARS',description:null},{id:2,group_id:G,group_name:'Viaje 1',action:'expense_added',actor:BR,actor_name:'Bruno',created_at:'2026-12-09T18:00:00Z',amount_minor:500000,currency:'ARS',description:'Nafta'}]:[]);
    case 'cuentas_template_list':return J(lk.tpls||[]);
    case 'cuentas_template_save':return J('tp9');
    case 'cuentas_template_delete':return J(null);
@@ -1154,4 +1155,12 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   await t.page.click('#btnBack');await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(300);
   await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});await t.page.click('#btnSettle');await t.page.waitForTimeout(3500);
   ok(await t.page.isVisible('#vSettle')&&await t.page.isHidden('#vGroup'),'CUE-QA-SAL-01 saldar: al tocar «Saldar deuda» entra a la primera y el refresco de fondo no te saca');}
+
+ {t=await mk(b,{lk:{recent:true}});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('#tabbar [data-tb=actividad]');await t.page.waitForTimeout(500);
+  const tx=await t.page.textContent('#cRecent');
+  ok(await t.page.isVisible('#cRecent')&&/Vos registró un pago/.test(tx)&&/Bruno cargó un gasto/.test(tx)&&/Viaje 1/.test(tx),'CUE-QA-ACT-01 actividad: muestra los movimientos recientes (tus pagos incluidos) ('+tx.slice(0,120)+')');
+  await t.page.evaluate(()=>document.querySelector('#recentAct [data-ra]').click());await t.page.waitForSelector('#vGroup',{state:'visible'});
+  ok(true,'CUE-QA-ACT-02 actividad: tocar un movimiento abre el grupo');
+  t=await mk(b,{});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('#tabbar [data-tb=actividad]');await t.page.waitForTimeout(400);
+  ok(await t.page.isHidden('#cRecent'),'CUE-QA-ACT-03 actividad: sin movimientos no se muestra la sección')}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();

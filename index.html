@@ -291,6 +291,7 @@ details.frp{border-bottom:1px solid var(--line);margin:0;padding:0}.frp summary{
 <div data-hp="actividad" hidden>
  <h2>Actividad</h2>
  <div class="card" id="cPending"><p id="noPending" class="muted" hidden>No tenés nada pendiente.</p><div id="notices"></div><div id="pending"></div></div>
+ <div class="card" id="cRecent" hidden><h2>Movimientos recientes</h2><div id="recentAct"></div></div>
 </div>
 <div data-hp="amigos" hidden>
  <h2 class="pg">Amigos</h2><p class="muted pgsub">Tu saldo con cada persona, sumando todos los grupos.</p>
@@ -875,7 +876,19 @@ async function loadNotices(){
  $('notices').querySelectorAll('[data-ng]').forEach(b=>b.onclick=async()=>{const [g,i]=b.dataset.ng.split('|');try{await rpc('core_notifications_read',{p_id:i})}catch(_){}openGroup(g).catch(e=>say(e.message,true))});
  return un.length;
 }
+async function loadRecentAct(){
+ let l=[];try{l=await rpc('cuentas_my_activity',{p_limit:30})}catch(_){}
+ if(!Array.isArray(l))l=[];
+ $('cRecent').hidden=!l.length;
+ $('recentAct').innerHTML=l.length?'<div class="toplist">'+l.map(x=>{
+  const d=x.created_at?new Date(x.created_at):null,dt=d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):'';
+  const who=x.actor===myId?'Vos':(x.actor_name||'Alguien'),t=ACT_TXT[x.action]||(x.action==='proposal_applied'?'aplicó una propuesta':'hizo un cambio');
+  const extra=[x.group_name,x.description].filter(Boolean).map(esc).join(' · ');
+  return `<button type="button" class="trow" data-ra="${esc(x.group_id)}" style="width:100%;text-align:left;background:none;border:0;padding:10px 0;min-height:44px;color:inherit"><span><b>${esc(who)} ${esc(t)}</b><small>${dt}${extra?' · '+extra:''}</small></span>${x.amount_minor?`<b>${money(x.amount_minor,x.currency||'ARS')}</b>`:''}</button>`}).join('')+'</div>':'';
+ $('recentAct').querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>openGroup(b.dataset.ra).catch(e=>say(e.message,true)));
+}
 async function loadPending(){
+ loadRecentAct();
  const [p,nn]=await Promise.all([rpc('cuentas_my_pending'),loadNotices()]);
  $('noPending').hidden=p.length>0||nn>0;$('optAct').hidden=!p.length&&!nn;$('optActSub').textContent=(p.length?p.length+(p.length===1?' grupo te espera':' grupos te esperan'):'')+(p.length&&nn?' · ':'')+(nn?nn+(nn===1?' aviso':' avisos'):'');$('actDot').hidden=!p.length&&!nn;{const t=p.length+nn;$('actDot').textContent=t>9?'9+':String(t);{const tb=document.querySelector('#tabbar [data-tb=actividad]');if(tb)tb.setAttribute('aria-label',t?'Actividad: '+t+(t===1?' pendiente o aviso':' pendientes y avisos'):'Actividad')}$('bellN').hidden=!t;$('bellN').textContent=t>9?'9+':t;$('bell').setAttribute('aria-label',t?'Avisos y pendientes: '+t:'Avisos y pendientes');try{localStorage.setItem('cuentas_bell_'+myId,String(t))}catch(_){}}
  $('pending').innerHTML=p.map(x=>{const t=[];const n=(c,s,pl)=>{if(Number(c))t.push(c+' '+(Number(c)===1?s:pl))};n(x.payments,'pago por confirmar','pagos por confirmar');n(x.proposals,'propuesta por decidir','propuestas por decidir');n(x.pairs,'solicitud de cuenta compartida','solicitudes de cuenta compartida');
