@@ -107,7 +107,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await t.page.evaluate(()=>{const b=document.querySelector('#tabbar [aria-current=page]');return !!b&&getComputedStyle(b).backgroundColor!=='rgba(0, 0, 0, 0)'}),'barra inferior: la pestaña activa tiene fondo propio');
   ok(await t.page.evaluate(()=>{const d=document.getElementById('actDot');return d.hidden||/^(\d|9\+)/.test(d.textContent)}),'avisos: el indicador de Actividad muestra un número');
   if(process.env.SHOT)await t.page.screenshot({path:process.env.SHOT});}
- await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.waitForTimeout(200);
+ await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
  ok((await t.page.locator('[data-avc]').count())===10&&(await t.page.locator('[data-avi]').count())===13&&(await t.page.locator('[data-avs]').count())===2&&(await t.page.locator('[data-avf]').count())===4,'avatar: 10 colores (4 lisos y 6 degradé), la inicial y 12 dibujos geométricos, 2 formas y 4 letras');
  await t.page.click('[data-avc=k3]');await t.page.click('[data-avi=p3]');await t.page.waitForTimeout(150);
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !!a.querySelector('svg')&&a.style.background.includes('--k3')&&JSON.parse(localStorage.getItem('pinto_avatar')).i==='p3'&&document.querySelector('[data-avi=p3]').getAttribute('aria-checked')==='true'}),'avatar: elegir color e ilustración cambia el avatar de arriba y se guarda');
@@ -120,7 +120,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(await t.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('pinto_avatar'));return !!o.c&&!!o.i&&!!document.getElementById('avatar').querySelector('svg')&&o.s==='r'}),'avatar: «Sorprendeme» elige color y dibujo y respeta la forma');
  await t.page.evaluate(()=>localStorage.setItem('pinto_avatar',JSON.stringify({c:'k3',i:'luna'})));await t.page.click('[data-avs=c]');await t.page.waitForTimeout(150);
  ok(await t.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('pinto_avatar'));const a=document.getElementById('avatar');return o.c==='k3'&&o.i===''&&o.s==='c'&&!a.querySelector('svg')&&a.textContent.trim().length===1}),'avatar: lo guardado con el formato anterior mantiene el color y los dibujos viejos vuelven a la inicial');
- await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.waitForTimeout(200);
+ await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
  await t.page.setInputFiles('#avFile',{name:'a.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64')});await t.page.waitForTimeout(900);
  ok(t.calls.some(c=>/^STORAGE POST .*\/pinto-avatars\/[^/]+\/avatar\.jpg/.test(c))&&t.calls.some(c=>c.startsWith('core_profile_set_avatar')&&c.includes('/avatar.jpg')),'foto de perfil: se sube a su carpeta y se registra en el perfil');
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return a.style.background.includes('data:image')&&!a.textContent.trim()&&!document.getElementById('avDel').hidden&&document.getElementById('avUpLbl').textContent==='Cambiar foto'}),'foto de perfil: el avatar de arriba muestra la foto y aparece «Sacar foto»');
@@ -134,7 +134,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  await t.page.click('#avDel');await t.page.waitForTimeout(500);
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !a.style.background.includes('data:image')&&document.getElementById('avDel').hidden&&!localStorage.getItem('pinto_avatar_photo')}),'foto de perfil: «Sacar foto» vuelve al avatar y borra la copia local');
  ok(t.calls.some(c=>c.startsWith('core_profile_set_avatar')&&c.includes('"p_path":null')),'foto de perfil: «Sacar foto» limpia la ruta en el perfil');
- await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.waitForTimeout(200);
+ await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
  if(process.env.SHOT6){await t.page.setViewportSize({width:390,height:844});await t.page.locator('#cAvatar').scrollIntoViewIfNeeded();await t.page.screenshot({path:process.env.SHOT6,fullPage:true})}
  ok(await t.page.evaluate(()=>[...document.querySelectorAll('.avc,.avi')].every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44})),'avatar: todas las opciones miden 44 px o más');
  await t.page.evaluate(()=>localStorage.removeItem('pinto_avatar'));await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(200);
@@ -453,7 +453,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(/El grupo se cerró/.test(nn),'avisos nuevos: grupo cerrado');
  ok(t.errs.length===0,'avisos nuevos: sin errores de JS');
  t=await mk(b);await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
- await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.waitForTimeout(300);
+ await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(300);
  await t.page.evaluate(()=>{document.getElementById('cPrefs').open=true});await t.page.waitForTimeout(400);
  ok(await t.page.locator('#prefList input[type=checkbox]').count()===8,'preferencias de avisos: lista los 8 tipos');
  ok(await t.page.locator('#prefList input[data-pk="payment_to_confirm"]').isDisabled(),'preferencias de avisos: el esencial no se puede apagar');
@@ -935,14 +935,14 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await r.page.evaluate(()=>document.activeElement.tagName==='H2'&&/Actividad/.test(document.activeElement.textContent)),'a11y: al elegir una pestaña el foco pasa al título de la nueva pantalla');
   await r.page.click('header h1 a');await r.page.waitForTimeout(500);
   ok(await r.page.evaluate(()=>document.activeElement.tagName==='H2'&&/Mis grupos/.test(document.activeElement.textContent)),'a11y: al tocar el logo el foco pasa a «Mis grupos»');
-  await r.page.click('#avatar');await r.page.click('#drawer [data-d=cuenta]');await r.page.waitForTimeout(400);
+  await r.page.click('#avatar');await r.page.click('#drawer [data-d=cuenta]');await r.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await r.page.waitForTimeout(400);
   const sm=await r.page.evaluate(()=>[...document.querySelectorAll('button,summary,a[href]')].filter(e=>e.offsetParent!==null&&Math.min(e.getBoundingClientRect().width,e.getBoundingClientRect().height)<43.5).map(e=>(e.id||e.className||e.tagName)+':'+Math.round(e.getBoundingClientRect().height)));
   ok(sm.length===0,'a11y: en Cuenta todo lo tocable mide al menos 44 px ('+sm.join(', ')+')');
   await r.page.click('#cTheme [data-ts-opt=l]');
   ok(await r.page.evaluate(()=>document.documentElement.getAttribute('data-ts')==='l'&&getComputedStyle(document.documentElement).fontSize==='18.4px'&&localStorage.getItem('cuentas_ts')==='l'&&document.querySelector('[data-ts-opt=l]').getAttribute('aria-checked')==='true'),'a11y: tamaño de texto «Grande» agranda todo y queda guardado');
   await r.page.reload();await r.page.waitForSelector('[data-g]');
   ok(await r.page.evaluate(()=>getComputedStyle(document.documentElement).fontSize==='18.4px'&&document.documentElement.scrollWidth<=innerWidth),'a11y: al reabrir sigue «Grande» y no se desborda');
-  await r.page.click('#avatar');await r.page.click('#drawer [data-d=cuenta]');await r.page.click('#cTheme [data-ts-opt=m]');
+  await r.page.click('#avatar');await r.page.click('#drawer [data-d=cuenta]');await r.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await r.page.click('#cTheme [data-ts-opt=m]');
   ok(await r.page.evaluate(()=>!document.documentElement.hasAttribute('data-ts')&&localStorage.getItem('cuentas_ts')===null),'a11y: «Normal» vuelve al tamaño original');
   await r.page.click('#btnBack').catch(()=>{});
   ok(r.errs.length===0,'a11y: sin errores de JS');
@@ -954,7 +954,12 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok((await r.page.getAttribute('#tabbar [data-tb=pinto]','aria-current'))==='page','Pintó: la pestaña queda marcada');
   await r.page.click('#avatar');await r.page.waitForTimeout(150);
   ok(await r.page.evaluate(()=>[...document.querySelectorAll('#drawer [data-d]')].map(x=>x.dataset.d).join()==='cuenta,salir'),'avatar: el menú solo trae Mi perfil y Cerrar sesión');
-  ok(await r.page.evaluate(()=>{const n=document.querySelector('#drawer nav').getBoundingClientRect();return n.width<=270&&n.height<260&&n.right<=innerWidth&&n.top>40&&getComputedStyle(document.querySelector('#drawer .scrim')).backgroundColor==='rgba(0, 0, 0, 0)'}),'avatar: el menú es un desplegable chico bajo el avatar, no una barra lateral');
+  ok(await r.page.evaluate(()=>{const n=document.querySelector('#drawer nav').getBoundingClientRect();return n.width<=300&&n.height<420&&n.right<=innerWidth&&n.top>40&&getComputedStyle(document.querySelector('#drawer .scrim')).backgroundColor==='rgba(0, 0, 0, 0)'}),'avatar: el menú es un desplegable chico bajo el avatar, no una barra lateral');
+  ok(await r.page.evaluate(()=>{const d=document.getElementById('drawer');return !!d.querySelector('#dAv')&&document.getElementById('dMail').textContent.includes('@')&&document.getElementById('dName').textContent.trim().length>0&&d.querySelectorAll('[data-theme-opt]').length===3&&!document.querySelector('[data-hp=cuenta] [data-theme-opt]')&&document.getElementById('dHelp').hidden}),'menú del avatar: muestra nombre y mail, trae Apariencia (3 opciones) y esa opción ya no está en Mi perfil; Ayuda queda oculta hasta tener destino');
+  await r.page.click('#drawer [data-theme-opt=dark]');await r.page.waitForTimeout(150);
+  ok(await r.page.evaluate(()=>document.documentElement.getAttribute('data-theme')==='dark'&&document.querySelector('#drawer [data-theme-opt=dark]').getAttribute('aria-checked')==='true'&&!document.getElementById('drawer').hidden),'menú del avatar: elegir Oscuro cambia el tema sin cerrar el menú');
+  await r.page.click('#drawer [data-theme-opt=auto]');
+  if(process.env.SHOT8){await r.page.keyboard.press('Escape');await r.page.click('#avatar');await r.page.click('#drawer [data-d=cuenta]');await r.page.evaluate(()=>document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=false));await r.page.setViewportSize({width:390,height:844});await r.page.waitForTimeout(300);await r.page.screenshot({path:process.env.SHOT8,fullPage:true});await r.page.click('#avatar');await r.page.waitForTimeout(200);await r.page.screenshot({path:process.env.SHOT8.replace('.png','b.png')})}
   if(process.env.SHOT7){await r.page.setViewportSize({width:390,height:844});await r.page.waitForTimeout(300);await r.page.screenshot({path:process.env.SHOT7})}
   await r.page.focus('#drawer [data-d=salir]');await r.page.keyboard.press('Tab');
   ok(await r.page.evaluate(()=>document.activeElement.id!=='avatar'&&!document.getElementById('drawer').hidden),'avatar: el teclado sigue dentro del menú');
