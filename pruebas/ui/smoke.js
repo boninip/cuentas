@@ -118,12 +118,19 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar'),o=JSON.parse(localStorage.getItem('pinto_avatar'));return a.style.background.includes('gradient')&&a.style.borderRadius==='28%'&&/Georgia/.test(a.style.fontFamily)&&o.c==='g2'&&o.s==='r'&&o.f==='s'&&document.querySelector('[data-avs=r]').getAttribute('aria-checked')==='true'}),'avatar: degradé, forma y letra se aplican al avatar de arriba y se guardan');
  await t.page.click('#avRand');await t.page.waitForTimeout(150);
  ok(await t.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('pinto_avatar'));return !!o.c&&!!o.i&&!!document.getElementById('avatar').querySelector('svg')&&o.s==='r'}),'avatar: «Sorprendeme» elige color y dibujo y respeta la forma');
- await t.page.evaluate(()=>localStorage.setItem('pinto_avatar',JSON.stringify({c:'k3',i:'luna'})));await t.page.reload();await t.page.waitForSelector('#avatar',{state:'visible'});await t.page.waitForTimeout(600);
- ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return a.style.background.includes('k3')&&!a.querySelector('svg')&&a.textContent.trim().length===1&&a.style.borderRadius===''}),'avatar: lo guardado con el formato anterior mantiene el color y los dibujos viejos vuelven a la inicial');
+ await t.page.evaluate(()=>localStorage.setItem('pinto_avatar',JSON.stringify({c:'k3',i:'luna'})));await t.page.click('[data-avs=c]');await t.page.waitForTimeout(150);
+ ok(await t.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('pinto_avatar'));const a=document.getElementById('avatar');return o.c==='k3'&&o.i===''&&o.s==='c'&&!a.querySelector('svg')&&a.textContent.trim().length===1}),'avatar: lo guardado con el formato anterior mantiene el color y los dibujos viejos vuelven a la inicial');
  await t.page.click('#avatar');await t.page.click('#drawer [data-d=cuenta]');await t.page.waitForTimeout(200);
  await t.page.setInputFiles('#avFile',{name:'a.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64')});await t.page.waitForTimeout(900);
  ok(t.calls.some(c=>/^STORAGE POST .*\/pinto-avatars\/[^/]+\/avatar\.jpg/.test(c))&&t.calls.some(c=>c.startsWith('core_profile_set_avatar')&&c.includes('/avatar.jpg')),'foto de perfil: se sube a su carpeta y se registra en el perfil');
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return a.style.background.includes('data:image')&&!a.textContent.trim()&&!document.getElementById('avDel').hidden&&document.getElementById('avUpLbl').textContent==='Cambiar foto'}),'foto de perfil: el avatar de arriba muestra la foto y aparece «Sacar foto»');
+ await t.page.click('[data-avc=k3]');await t.page.waitForTimeout(150);
+ ok(await t.page.evaluate(()=>!document.getElementById('pick').hidden&&/Ahora se ve tu foto/.test(document.getElementById('pkT').textContent)),'foto de perfil: elegir un color con foto puesta pregunta antes de sacarla');
+ await t.page.click('#pkL [data-k="1"]');await t.page.waitForTimeout(200);
+ ok(await t.page.evaluate(()=>document.getElementById('avatar').style.background.includes('data:image')),'foto de perfil: «Me quedo con la foto» no cambia nada');
+ await t.page.click('[data-avc=k3]');await t.page.click('#pkL [data-k="0"]');await t.page.waitForTimeout(600);
+ ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !a.style.background.includes('data:image')&&a.style.background.includes('k3')&&!localStorage.getItem('pinto_avatar_photo')&&JSON.parse(localStorage.getItem('pinto_avatar')).c==='k3'}),'foto de perfil: «Usar avatar y sacar la foto» pasa al avatar elegido');
+ await t.page.setInputFiles('#avFile',{name:'a.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64')});await t.page.waitForTimeout(900);
  await t.page.click('#avDel');await t.page.waitForTimeout(500);
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !a.style.background.includes('data:image')&&document.getElementById('avDel').hidden&&!localStorage.getItem('pinto_avatar_photo')}),'foto de perfil: «Sacar foto» vuelve al avatar y borra la copia local');
  ok(t.calls.some(c=>c.startsWith('core_profile_set_avatar')&&c.includes('"p_path":null')),'foto de perfil: «Sacar foto» limpia la ruta en el perfil');
@@ -947,6 +954,8 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok((await r.page.getAttribute('#tabbar [data-tb=pinto]','aria-current'))==='page','Pintó: la pestaña queda marcada');
   await r.page.click('#avatar');await r.page.waitForTimeout(150);
   ok(await r.page.evaluate(()=>[...document.querySelectorAll('#drawer [data-d]')].map(x=>x.dataset.d).join()==='cuenta,salir'),'avatar: el menú solo trae Mi perfil y Cerrar sesión');
+  ok(await r.page.evaluate(()=>{const n=document.querySelector('#drawer nav').getBoundingClientRect();return n.width<=270&&n.height<260&&n.right<=innerWidth&&n.top>40&&getComputedStyle(document.querySelector('#drawer .scrim')).backgroundColor==='rgba(0, 0, 0, 0)'}),'avatar: el menú es un desplegable chico bajo el avatar, no una barra lateral');
+  if(process.env.SHOT7){await r.page.setViewportSize({width:390,height:844});await r.page.waitForTimeout(300);await r.page.screenshot({path:process.env.SHOT7})}
   await r.page.focus('#drawer [data-d=salir]');await r.page.keyboard.press('Tab');
   ok(await r.page.evaluate(()=>document.activeElement.id!=='avatar'&&!document.getElementById('drawer').hidden),'avatar: el teclado sigue dentro del menú');
   ok(r.errs.length===0,'menú: sin errores de JS');
