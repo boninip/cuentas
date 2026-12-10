@@ -112,14 +112,14 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await t.page.evaluate(()=>{const d=document.getElementById('actDot');return d.hidden||/^(\d|9\+)/.test(d.textContent)}),'avisos: el indicador de Actividad muestra un número');
   if(process.env.SHOT)await t.page.screenshot({path:process.env.SHOT});}
  await t.page.click('#avatar');await t.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await t.page.waitForTimeout(200);
- ok((await t.page.locator('[data-avc]').count())===10&&(await t.page.locator('[data-avi]').count())===13&&(await t.page.locator('[data-avs]').count())===2&&(await t.page.locator('[data-avf]').count())===4,'avatar: 10 colores (4 lisos y 6 degradé), la inicial y 12 dibujos geométricos, 2 formas y 4 letras');
+ ok((await t.page.locator('[data-avc]').count())===9&&(await t.page.locator('[data-avi]').count())===13&&(await t.page.locator('[data-avs]').count())===2&&(await t.page.locator('[data-avf]').count())===4,'avatar: 9 colores lisos de la paleta, la inicial y 12 dibujos geométricos, 2 formas y 4 letras');
  await t.page.click('[data-avc=k3]');await t.page.click('[data-avi=p3]');await t.page.waitForTimeout(150);
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !!a.querySelector('svg')&&a.style.background.includes('--k3')&&JSON.parse(localStorage.getItem('pinto_avatar')).i==='p3'&&document.querySelector('[data-avi=p3]').getAttribute('aria-checked')==='true'}),'avatar: elegir color e ilustración cambia el avatar de arriba y se guarda');
  if(process.env.SHOT3){await t.page.setViewportSize({width:390,height:844});await t.page.evaluate(()=>window.scrollTo(0,0));await t.page.screenshot({path:process.env.SHOT3})}
  await t.page.click('[data-avi=""]');await t.page.waitForTimeout(150);
  ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar');return !a.querySelector('svg')&&a.textContent.trim().length===1}),'avatar: «Mi inicial» vuelve a la letra');
  await t.page.click('[data-avc=g2]');await t.page.click('[data-avs=r]');await t.page.click('[data-avf=s]');await t.page.waitForTimeout(150);
- ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar'),o=JSON.parse(localStorage.getItem('pinto_avatar'));return a.style.background.includes('gradient')&&a.style.borderRadius==='28%'&&/Georgia/.test(a.style.fontFamily)&&o.c==='g2'&&o.s==='r'&&o.f==='s'&&document.querySelector('[data-avs=r]').getAttribute('aria-checked')==='true'}),'avatar: degradé, forma y letra se aplican al avatar de arriba y se guardan');
+ ok(await t.page.evaluate(()=>{const a=document.getElementById('avatar'),o=JSON.parse(localStorage.getItem('pinto_avatar'));return !a.style.background.includes('gradient')&&a.style.background!==''&&a.style.borderRadius==='28%'&&/Georgia/.test(a.style.fontFamily)&&o.c==='g2'&&o.s==='r'&&o.f==='s'&&document.querySelector('[data-avs=r]').getAttribute('aria-checked')==='true'}),'avatar: color, forma y letra se aplican al avatar de arriba y se guardan');
  await t.page.click('#avRand');await t.page.waitForTimeout(150);
  ok(await t.page.evaluate(()=>{const o=JSON.parse(localStorage.getItem('pinto_avatar'));return !!o.c&&!!o.i&&!!document.getElementById('avatar').querySelector('svg')&&o.s==='r'}),'avatar: «Sorprendeme» elige color y dibujo y respeta la forma');
  await t.page.evaluate(()=>localStorage.setItem('pinto_avatar',JSON.stringify({c:'k3',i:'luna'})));await t.page.click('[data-avs=c]');await t.page.waitForTimeout(150);
@@ -998,6 +998,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   await r.page.setViewportSize({width:390,height:844});
   await r.page.click('#avatar');await r.page.evaluate(()=>{document.querySelectorAll('[data-hp=cuenta] details.card').forEach(d=>d.open=true)});await r.page.waitForTimeout(400);
   const sm=await r.page.evaluate(()=>[...document.querySelectorAll('button,summary,a[href]')].filter(e=>e.offsetParent!==null&&Math.min(e.getBoundingClientRect().width,e.getBoundingClientRect().height)<43.5).map(e=>(e.id||e.className||e.tagName)+':'+Math.round(e.getBoundingClientRect().height)));
+  ok(await r.page.evaluate(()=>{const o=[...document.querySelectorAll('#avCols .avc')];return o.length===9&&o.every(b=>!/gradient/.test(b.getAttribute('style')||''))}),'avatar: los colores a elegir son sólidos de la paleta (sin degradados)');
   ok(/^Versión 1\.0/.test((await r.page.textContent('#dVer'))||''),'QA-M6: Mi perfil muestra la versión de la app');
   ok(sm.length===0,'a11y: en Cuenta todo lo tocable mide al menos 44 px ('+sm.join(', ')+')');
   await r.page.click('#cTheme [data-ts-opt=l]');
