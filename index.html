@@ -252,7 +252,7 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
 [data-hp=grupos] .hero-img{padding-top:96px}[data-hp=grupos] .hero-img .ghero{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:end;margin-top:0}[data-hp=grupos] .hero-img .ghero small,[data-hp=grupos] .hero-img .ghero b{grid-column:1}[data-hp=grupos] .hero-img .ghero #stSub{grid-column:2;grid-row:1 / span 2;align-self:end}[data-hp=grupos] .hero-img .ghero #stSub:empty{display:none}
 [data-hp=grupos] .hero-img .ghero .hchips{flex-direction:column;align-items:flex-end;flex-wrap:nowrap;gap:0;margin:0}[data-hp=grupos] .hero-img .ghero .hchip{background:none;border:0;padding:0;min-height:32px;font-size:.82rem;color:#ffffffe6;white-space:nowrap}[data-hp=grupos] .hero-img .ghero .hchip b{font-size:.92rem}
 @media(max-width:380px){[data-hp=grupos] .hero-img .ghero b{font-size:2rem}[data-hp=grupos] .hero-img .ghero .hchip{font-size:.76rem}}
-.hchip[data-chip]{cursor:pointer}.hchip:not(.hbtn){min-height:36px}.hchips{align-items:center}#groups .mr{flex-direction:row;align-items:center}#groups .mr b+small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}header .avatar{border:1px solid var(--borde);box-shadow:0 0 0 2px var(--fondo),0 0 0 3.5px var(--borde)}
+.opt .mr b,.frp .mr b,[data-hp=grupos] .ghero b,.hchip b{font-variant-numeric:tabular-nums}.hchip[data-chip]{cursor:pointer}.hchip:not(.hbtn){min-height:36px}.hchips{align-items:center}#groups .mr{flex-direction:row;align-items:center}#salList .mr b+small,#balGrp .mr b+small,.frp .mr b+small,#groups .mr b+small{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}header .avatar{border:1px solid var(--borde);box-shadow:0 0 0 2px var(--fondo),0 0 0 3.5px var(--borde)}
 .fab.mini{padding:16px;gap:0}.cta:has(#btnHomeSettle){grid-template-columns:1fr}.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:0 0 12px}.qb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:auto;min-height:60px;margin:0;padding:8px 4px;border-radius:14px;background:var(--tile);color:var(--accent-text);border:0;box-shadow:none;font-size:.8rem;font-weight:800;line-height:1.15;text-align:center}.qb svg{width:22px;height:22px}
 .avprev{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font-size:1.8rem;font-weight:850;background:var(--tile);color:var(--accent-text);margin:6px 0 10px}.avprev svg{width:34px;height:34px}
 .avrow{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.avc{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}.avc[aria-checked=true]{box-shadow:0 0 0 3px var(--fg)}
@@ -745,7 +745,7 @@ async function loadFriends(){
  $('frTot').innerHTML=Object.keys(tot).map(c=>`<span class="good">Te deben ${esc(moneyS(tot[c].pos,c))}</span> · <span class="bad">Debés ${esc(moneyS(tot[c].neg,c))}</span>`).join('<br>');
  $('frNote').hidden=!ks.some(k=>per[k].ids.size>1);
  B.innerHTML=ks.map(k=>{const P=per[k],cs=Object.keys(P.cur).filter(c=>P.cur[c]!==0);
-  const mr=cs.map(c=>P.cur[c]>0?`<b class="good">${esc(moneyS(P.cur[c],c))}</b><small>te debe</small>`:`<b class="bad">${esc(moneyS(-P.cur[c],c))}</b><small>le debés</small>`).join('');
+  const mr=cs.map(c=>P.cur[c]>0?`<b class="good">${esc(moneySg(P.cur[c],c))}</b><small>te debe</small>`:`<b class="bad">${esc(moneySg(P.cur[c],c))}</b><small>le debés</small>`).join('');
   return `<details class="frp"><summary><span class="tile ${hue(k)}">${esc(String(P.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(P.name)}</b></span><span class="mr">${mr}</span><span class="chev">›</span></summary>${P.rows.map(r=>`<div class="fgl"><span>${esc(r.g)}</span><span class="${r.v>0?'good':'bad'}">${r.v>0?'te debe':'le debés'} ${esc(moneyS(Math.abs(r.v),r.cur))}</span></div>`).join('')}</details>`}).join('');
 }
 
@@ -757,7 +757,7 @@ async function loadBalance(){
  $('balTot').innerHTML=cur.length?cur.map(c=>tot[c]>=0?`<div class="good" style="font-size:1.3rem;font-weight:800">Te deben ${money(tot[c],c)}</div>`:`<div class="bad" style="font-size:1.3rem;font-weight:800">Debés ${money(-tot[c],c)}</div>`).join(''):'<div class="good" style="font-size:1.15rem;font-weight:800">Estás al día en todos tus grupos.</div>';
  const withDebt=rows.filter(r=>r.mine.length);
  const mxv=Math.max(1,...withDebt.flatMap(r=>r.mine.map(b=>Math.abs(Number(b.balance_minor)))));
- $('balGrp').innerHTML=withDebt.length?withDebt.map(r=>r.mine.map(b=>{const v=Number(b.balance_minor),pos=v>=0;return `<button class="opt" data-bg="${r.g.id}"><span class="tile">${esc((r.g.name||'?').trim().charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(r.g.name)}</b><span class="btrack" style="margin:6px 0 0"><span class="bfill" style="display:block;width:${Math.max(4,Math.round(Math.abs(v)/mxv*100))}%;background:var(${pos?'--good':'--bad'})"></span></span></span><span class="mr"><b class="${pos?'good':'bad'}">${moneyS(Math.abs(v),b.currency)}</b><small>${pos?'te deben':'debés'}</small></span><span class="chev">›</span></button>`}).join('')).join(''):'<p class="muted">No tenés saldos pendientes.</p>';
+ $('balGrp').innerHTML=withDebt.length?withDebt.map(r=>r.mine.map(b=>{const v=Number(b.balance_minor),pos=v>=0;return `<button class="opt" data-bg="${r.g.id}"><span class="tile">${esc((r.g.name||'?').trim().charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(r.g.name)}</b><span class="btrack" style="margin:6px 0 0"><span class="bfill" style="display:block;width:${Math.max(4,Math.round(Math.abs(v)/mxv*100))}%;background:var(${pos?'--good':'--bad'})"></span></span></span><span class="mr"><b class="${pos?'good':'bad'}">${moneySg(v,b.currency)}</b><small>${pos?'te deben':'debés'}</small></span><span class="chev">›</span></button>`}).join('')).join(''):'<p class="muted">No tenés saldos pendientes.</p>';
  $('balGrp').querySelectorAll('[data-bg]').forEach(b=>b.onclick=()=>openGroup(b.dataset.bg).then(()=>$('btnAna').click()).catch(e=>say(e.message,true)));
 }
 
@@ -802,7 +802,7 @@ $('btnHomeAna').onclick=()=>{setHp('anaglobal');window.scrollTo(0,0);loadGlobalA
 async function openSaldar(){setHp('saldar');window.scrollTo(0,0);const L=$('salList');
  try{if(!rowsBal)rowsBal=await fetchBalances(gsAll)}catch(e){say(e.message,true);return}
  const l=rowsBal.map(r=>({g:r.g,b:r.mine.find(b=>Number(b.balance_minor)<0)})).filter(x=>x.b);
- L.innerHTML=l.length?l.map(x=>`<button class="opt" data-sg="${x.g.id}"><span class="tile ${hue(x.g.id)}">${esc((x.g.name||'?').trim().charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(x.g.name)}</b></span><span class="mr"><b class="bad">${esc(moneyS(-Number(x.b.balance_minor),x.b.currency))}</b><small>debés</small></span><span class="chev">›</span></button>`).join(''):'<div class="card"><h2>Estás al día</h2><p class="muted">No tenés deudas para saldar.</p></div>';
+ L.innerHTML=l.length?l.map(x=>`<button class="opt" data-sg="${x.g.id}"><span class="tile ${hue(x.g.id)}">${esc((x.g.name||'?').trim().charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(x.g.name)}</b></span><span class="mr"><b class="bad">${esc(moneySg(Number(x.b.balance_minor),x.b.currency))}</b><small>debés</small></span><span class="chev">›</span></button>`).join(''):'<div class="card"><h2>Estás al día</h2><p class="muted">No tenés deudas para saldar.</p></div>';
  L.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>openGroup(b.dataset.sg).then(()=>$('btnSettle').click()).catch(e=>say(e.message,true)))}
 $('hSal').onclick=()=>openSaldar().catch(e=>say(e.message,true));$('hAna').onclick=()=>$('btnHomeAna').click();
 $('optBal').onclick=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('[data-chip=owe]')){e.stopPropagation();openSaldar().catch(e=>say(e.message,true));return}setHp('balance');window.scrollTo(0,0);loadBalance().catch(e=>say(e.message,true))};
@@ -814,6 +814,7 @@ function show(v){tabbarSync(v);const ch=v!==curView;if(ch){curView=v;toTop()}if(
 function busy(btn,fn){return async()=>{btn.disabled=true;say('Guardando…');try{await fn()}catch(e){say(e.message,true)}finally{btn.disabled=false}}}
 
 let gsAll=[],rowsBal=null,showAll=false,lastGH='';
+const moneySg=(m,c)=>{m=Number(m);return (m>0?'+':m<0?'−':'')+moneyS(Math.abs(m),c)};
 const moneyS=(m,c)=>{m=Number(m);try{return new Intl.NumberFormat('es-AR',{style:'currency',currency:c,minimumFractionDigits:m%100===0?0:2,maximumFractionDigits:2}).format(m/100)}catch(_){return money(m,c)}};
 async function fetchBalances(gs){
  return Promise.all(gs.filter(g=>g.member_status!=='former').map(async g=>{const bal=await rpcC('cuentas_balances',{p_group:g.id});return {g,mine:(bal||[]).filter(b=>b.user_id===myId&&Number(b.balance_minor)!==0)}}));
@@ -822,7 +823,7 @@ function renderStats(rows){
  const tot={};rows.forEach(r=>r.mine.forEach(b=>{const t=tot[b.currency]=tot[b.currency]||{pos:0,neg:0};const v=Number(b.balance_minor);if(v>0)t.pos+=v;else t.neg+=-v}));
  const cur=tot.ARS?'ARS':Object.keys(tot)[0]||'ARS';const t=tot[cur]||{pos:0,neg:0};const net=t.pos-t.neg;
  const sv=(id,v)=>{if($(id).textContent!==v)$(id).textContent=v};
- sv('stBig',moneyS(Math.abs(net),cur));
+ sv('stBig',moneySg(net,cur));
  sv('stLbl',net>0?'Balance · te deben':net<0?'Balance · debés':'Balance · al día');
  $('optBal').classList.toggle('minus',net<0);$('optBal').classList.toggle('zero',net===0);
  {const h=(t.pos>0||t.neg>0)?`<span class="hchips">${t.pos>0?`<span class="hchip" data-chip="pos"><i></i>A favor <b>${esc(moneyS(t.pos,cur))}</b></span>`:''}${t.neg>0?`<span class="hchip d" data-chip="owe" role="button"><i></i>Debés <b>${esc(moneyS(t.neg,cur))}</b> </span>`:''}</span>`:(net===0?'No tenés saldos pendientes':'');if($('stSub').dataset.h!==h){$('stSub').dataset.h=h;$('stSub').innerHTML=h}}
@@ -851,7 +852,7 @@ function renderGroups(){
   let pill='';
   if(g.member_status==='former')pill='<span class="mr"><small>ex miembro</small></span>';
   else if(rowsBal){const r=rowsBal.find(x=>x.g.id===g.id);const b=r&&r.mine[0];
-   pill=!b?'<span class="mr"><small>Al día</small></span>':(Number(b.balance_minor)>0?`<span class="mr"><b class="good"><span aria-hidden="true">+ </span>${esc(moneyS(b.balance_minor,b.currency))}</b><small>te deben</small></span>`:`<span class="mr"><b class="bad"><span aria-hidden="true">− </span>${esc(moneyS(-Number(b.balance_minor),b.currency))}</b><small>debés</small></span>`)}
+   pill=!b?'<span class="mr"><small>Al día</small></span>':(Number(b.balance_minor)>0?`<span class="mr"><b class="good">${esc(moneySg(b.balance_minor,b.currency))}</b><small>te deben</small></span>`:`<span class="mr"><b class="bad">${esc(moneySg(b.balance_minor,b.currency))}</b><small>debés</small></span>`)}
   return sep+`<button class="opt${isSettled(g)?' settled':''}" data-g="${g.id}"><span class="tile ${hue(g.id)}">${esc((g.name||'?').trim().charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(g.name)}</b></span>${pill}<span class="chev">›</span></button>`}).join('');
  if(html===lastGH&&$('groups').querySelector('[data-g]'))return;lastGH=html;$('groups').innerHTML=html;
  $('groups').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=gsAll.find(x=>x.id===b.dataset.g);b.classList.add('opening');(g.member_status==='former'?openFormer(g):openGroup(g.id)).catch(e=>say(e.message,true)).finally(()=>b.classList.remove('opening'))});
