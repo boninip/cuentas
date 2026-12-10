@@ -1246,4 +1246,10 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await P.evaluate(()=>document.getElementById('actNew').hidden),'CUE-QA-PTO-03 actividad: al abrir la pestaña el puntito se va');
   await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(1200);
   ok(await P.evaluate(()=>document.getElementById('actNew').hidden),'CUE-QA-PTO-04 actividad: lo ya visto no vuelve a marcar el puntito');}
+
+ {t=await mk(b,{lk:{recent:true,noPend:true}});const P=t.page;await P.setViewportSize({width:390,height:800});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(500);
+  await P.click('#tabbar [data-tb=actividad]');await P.waitForTimeout(800);
+  ok(await P.isHidden('#cPending')&&await P.isVisible('#cRecent'),'CUE-QA-ACT-04 actividad: sin pendientes no se muestra la tarjeta vacía y arranca «Movimientos recientes»');
+  t=await mk(b,{lk:{recent:true}});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('#tabbar [data-tb=actividad]');await t.page.waitForTimeout(800);
+  ok(await t.page.isVisible('#cPending')&&await t.page.isVisible('#pending'),'CUE-QA-ACT-05 actividad: con pendientes la tarjeta aparece arriba');}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
