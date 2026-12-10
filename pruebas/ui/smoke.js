@@ -429,8 +429,8 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  // fila Nuevo grupo arriba de la lista
  t=await mk(b,{fam:true});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
  ok(await t.page.evaluate(()=>{const n=document.getElementById('optNew'),g=document.getElementById('groups');return !n.hidden&&!!(n.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING)}),'nuevo grupo: el botón queda junto a «Mis grupos», arriba de la lista');
- ok(await t.page.evaluate(()=>{const a=document.getElementById('hAna').getBoundingClientRect(),q=document.querySelector('[data-hp=grupos] .qa');return a.height>=44&&getComputedStyle(q).display==='none'&&!!document.querySelector('#stSub [data-chip=owe]')}),'inicio: Análisis es un link en el resumen y «Saldar deuda» es el chip «Debés»; ya no hay mosaicos');
- await t.page.click('#hAna');await t.page.waitForTimeout(500);
+ ok(await t.page.evaluate(()=>{const a=document.querySelector('[data-hp=grupos] [data-ht=anaglobal]').getBoundingClientRect(),q=document.querySelector('[data-hp=grupos] .qa');return a.height>=44&&getComputedStyle(q).display==='none'&&!!document.querySelector('#stSub [data-chip=owe]')}),'inicio: Análisis es un link en el resumen y «Saldar deuda» es el chip «Debés»; ya no hay mosaicos');
+ await t.page.click('[data-hp=grupos] [data-ht=anaglobal]');await t.page.waitForTimeout(500);
  ok(await t.page.evaluate(()=>!document.querySelector('[data-hp=anaglobal]').hidden&&/No hay gastos en este período/.test(document.getElementById('agBody').textContent)&&!!document.querySelector('#agBody button[data-agp=todo].sec')),'análisis global: el botón del inicio abre; si el mes no tiene gastos lo dice y ofrece «Ver todo»');
  await t.page.click('#agBody button.sec[data-agp=todo]');await t.page.waitForTimeout(200);
  ok(await t.page.evaluate(()=>/Total gastado/.test(document.getElementById('agBody').textContent)&&/Por grupo/.test(document.getElementById('agBody').textContent)&&/En qué se gasta/.test(document.getElementById('agBody').textContent)),'análisis global: con «Todo» muestra total, por grupo y por categoría');
@@ -935,7 +935,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   await go('Actividad',p=>p.click('#tabbar [data-tb=actividad]'));
   await go('Cuenta',async p=>{await p.click('#avatar')});
   await go('Saldos por grupo',async p=>{await p.click('#optBal')});
-  await go('Análisis general',async p=>{await p.click('#hAna');await p.waitForTimeout(500)});
+  await go('Análisis general',async p=>{await p.click('[data-hp=grupos] [data-ht=anaglobal]');await p.waitForTimeout(500)});
   await go('un grupo (Saldos)',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnSaldos')});
   await go('un grupo (Análisis)',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnAna')});
   await go('liquidar',async p=>{await p.click('[data-g]');await p.waitForSelector('#btnSettle',{state:'visible'});await p.click('#btnSettle');await p.waitForSelector('#vSettle',{state:'visible'})});
@@ -1277,10 +1277,16 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   const g=await P.evaluate(()=>{const ids=['btnGS','btnGF','optNew'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return [Math.round(r.top),Math.round(r.width),Math.round(r.height)]});return ids});
   ok(g.every(x=>x[1]>=44&&x[2]>=44&&x[0]===g[0][0]),'CUE-QA-FIL-01 inicio: lupa, filtro y «+» son tres íconos de 44 px en la misma fila ('+JSON.stringify(g)+')');
   await P.click('#stSub [data-chip=owe]');await P.waitForTimeout(700);
-  ok(await P.evaluate(()=>!document.getElementById('pick').hidden||!document.getElementById('vSettle').hidden||!document.getElementById('vGroup').hidden),'CUE-QA-FIL-02 inicio: tocar el chip «Debés» abre Saldar deuda');
+  ok(await P.evaluate(()=>!document.querySelector('[data-hp=saldar]').hidden),'CUE-QA-FIL-02 inicio: tocar el chip «Debés» abre la pestaña Saldar');
   ok(await P.evaluate(()=>document.querySelector('[data-hp=balance]').hidden),'CUE-QA-FIL-03 inicio: tocar el chip «Debés» no abre Balance');}
  {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:392,height:820});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(800);
-  const z=await P.evaluate(()=>['#hAna','#hSal','#optNew','#btnGS'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]}));
-  ok(z.every(x=>x[0]===44&&x[1]===44),'CUE-QA-ICO-01 inicio: Análisis, Saldar, + y buscar son íconos de 44×44 ('+JSON.stringify(z)+')');
-  ok((await P.textContent('#hAna')).trim()===''&&(await P.getAttribute('#hSal','aria-label'))==='Saldar'&&(await P.getAttribute('#optNew','aria-label'))==='Nuevo grupo','CUE-QA-ICO-02 inicio: los íconos no llevan texto y tienen nombre accesible');}
+  const z=await P.evaluate(()=>['[data-hp=grupos] [data-ht=grupos]','[data-hp=grupos] [data-ht=saldar]','[data-hp=grupos] [data-ht=anaglobal]','#optNew','#btnGS'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]}));
+  ok(z.every(x=>x[1]>=44)&&z[3][0]>44,'CUE-QA-TAB-01 inicio: pestañas Grupos|Saldar|Análisis, «Nuevo» y buscar miden ≥44 de alto ('+JSON.stringify(z)+')');
+  ok((await P.getAttribute('[data-hp=grupos] [data-ht=grupos]','aria-current'))==='page'&&(await P.textContent('#optNew')).trim()==='Nuevo','CUE-QA-TAB-02 inicio: «Grupos» marcada y «+ Nuevo» con texto');
+  await P.click('[data-hp=grupos] [data-ht=saldar]');await P.waitForSelector('[data-hp=saldar]:not([hidden]) [data-sg]',{timeout:8000}).catch(()=>{});
+  ok(await P.isVisible('[data-hp=saldar] [data-sg]')&&(await P.getAttribute('[data-hp=saldar] [data-ht=saldar]','aria-current'))==='page'&&(await P.getAttribute('#tabbar [data-tb=grupos]','aria-current'))==='page','CUE-QA-TAB-03 Saldar: lista de grupos donde debés y pestaña marcada');
+  await P.click('[data-hp=saldar] [data-ht=anaglobal]');await P.waitForTimeout(600);
+  ok(await P.isVisible('[data-hp=anaglobal]')&&await P.isVisible('[data-hp=anaglobal] [data-ht=grupos]'),'CUE-QA-TAB-04 Análisis dentro de las pestañas');
+  await P.click('[data-hp=anaglobal] [data-ht=grupos]');await P.waitForTimeout(400);
+  ok(await P.isVisible('[data-hp=grupos] [data-g]')&&(await P.textContent('[data-g] .mr b')).trim().length>0&&/^[+−]/.test((await P.textContent('[data-g] .mr b')).trim()),'CUE-QA-TAB-05 volver a Grupos; el saldo lleva signo (+/−)');}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
