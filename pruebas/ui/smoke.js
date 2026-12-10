@@ -22,7 +22,7 @@ async function mk(b,{preview,profile=true,owe=true,guest=false,eqExp=false,fam=f
   if(u.includes('/storage/v1/object/')){calls.push('STORAGE '+r.request().method()+' '+u);if(r.request().method()==='POST')return r.fulfill({status:200,contentType:'application/json',body:'{"Key":"x"}'});return r.fulfill({status:200,contentType:'image/jpeg',body:Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=','base64')})}
   if(state.down)return r.abort('failed');const fn=u.split('/rpc/')[1],body=r.request().postData();calls.push(fn+' '+body);const J=v=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(v)});
   switch(fn){
-   case 'cuentas_my_pending':return J([{group_id:G,name:'Viaje 1',payments:1,proposals:0,pairs:0,former:!!lk.former}]);
+   case 'cuentas_my_pending':if(lk.noPend)return J([]);return J([{group_id:G,name:'Viaje 1',payments:1,proposals:0,pairs:0,former:!!lk.former}]);
    case 'cuentas_invite_preview':return J(preview);
    case 'core_profile_get':return J(prof);
    case 'core_profile_set':prof={...(prof||{}),display_name:JSON.parse(body).p_name};return J(null);
@@ -1235,4 +1235,15 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await P.isVisible('#tabbar'),'CUE-QA-BAR-03 grupo: al salir del formulario la barra vuelve');
   await P.click('#tabbar [data-tb=amigos]');await P.waitForTimeout(700);
   ok(await P.isVisible('#frBody')&&await P.isVisible('#optNew')===false,'CUE-QA-BAR-04 grupo: tocar Amigos en la barra sale del grupo y abre Amigos');}
+
+ {t=await mk(b,{lk:{recent:true,noPend:true}});const P=t.page;await P.setViewportSize({width:390,height:800});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(600);
+  ok(await P.evaluate(()=>document.getElementById('actNew').hidden),'CUE-QA-PTO-01 actividad: la primera vez no hay puntito (queda como base)');
+  await P.evaluate(()=>{Object.keys(localStorage).filter(k=>k.startsWith('cuentas_act_seen_')).forEach(k=>localStorage.setItem(k,'1'))});
+  await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(1200);
+  const d1=await P.evaluate(()=>{const e=document.getElementById('actNew');const r=e.getBoundingClientRect();return {hid:e.hidden,w:r.width}});
+  ok(!d1.hid&&d1.w>=8,'CUE-QA-PTO-02 actividad: con movimientos nuevos aparece el puntito rojo en la pestaña ('+JSON.stringify(d1)+')');
+  await P.click('#tabbar [data-tb=actividad]');await P.waitForTimeout(500);
+  ok(await P.evaluate(()=>document.getElementById('actNew').hidden),'CUE-QA-PTO-03 actividad: al abrir la pestaña el puntito se va');
+  await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(1200);
+  ok(await P.evaluate(()=>document.getElementById('actNew').hidden),'CUE-QA-PTO-04 actividad: lo ya visto no vuelve a marcar el puntito');}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
