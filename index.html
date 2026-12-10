@@ -49,7 +49,7 @@ button{background:var(--accent);color:var(--accent-fg);border:0;border-radius:14
 button.warm{background:var(--warm);color:var(--warm-fg)}
 button.sec{background:transparent;color:var(--primario-txt);border:1px solid var(--texto-sec);box-shadow:none}
 button:disabled{opacity:.5}
-.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.grow{display:flex;align-items:center;border-bottom:1px solid var(--line)}.grow .opt{border-bottom:0;flex:1;min-width:0}.grow.on{background:var(--tile)}.gmore{flex:none;width:44px;height:44px;min-height:0;margin:0;padding:0;border-radius:50%;background:transparent;color:var(--muted);box-shadow:none;display:grid;place-items:center}.gck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;color:#fff}.gck.on{background:var(--accent);border-color:var(--accent)}.gbulk{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:0 6px 18px rgb(var(--sombra-rgb)/.18)}.gbulk[hidden]{display:none}.gbulk b{flex:1;font-size:.95rem}.gbulk .sec{width:auto;margin:0;min-height:44px;padding:8px 14px}body.gsel .fab{display:none}.row>*{flex:1;min-width:120px}
 .muted{color:var(--muted);font-size:.9rem}.bad{color:var(--bad)}.good{color:var(--good)}
 .item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .item:first-child{border-top:0}
@@ -293,7 +293,7 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
 
  <button id="btnHomeAdd" hidden aria-hidden="true"></button>
 <div class="sact tbar"><button type="button" class="tp" id="hSal" aria-label="Saldar"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><span>Saldar</span></button><button type="button" class="tp" id="hAna" aria-label="Análisis"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Análisis</span></button><button type="button" class="ib" id="btnGS" aria-label="Buscar grupo" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg></button><button type="button" class="ib" id="btnGF" aria-label="Filtrar grupos" title="Filtrar" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><i class="gdot" aria-hidden="true"></i></button><button type="button" class="ib pri" id="optNew" aria-label="Nuevo grupo" title="Nuevo grupo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.500" cy="8" r="3.500"/><path d="M2 20c0-3.500 2.700-6 6.500-6s6.500 2.500 6.500 6"/><path d="M15.500 4.700a3.500 3.500 0 0 1 0 6.600"/><path d="M20 14v6M17 17h6"/></svg></button></div>
-<div class="sech"><h2>Mis grupos</h2></div>
+<div class="sech"><h2>Mis grupos</h2><button type="button" class="lnk" id="btnGSel" hidden>Seleccionar</button></div>
   <div class="gtools" id="gTools" hidden><label class="gsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="gQ" type="search" placeholder="Buscar grupo" aria-label="Buscar grupo" autocomplete="off" enterkeyhint="search"></label></div>
  <p class="muted" id="gFiltNote" hidden></p>
  <div class="opts" id="groups"></div><p class="muted" id="gEmpty" hidden>No hay grupos que coincidan.</p>
@@ -366,6 +366,7 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
 </div>
 </section>
 
+<div class="gbulk" id="gBulk" role="region" aria-label="Acciones sobre los grupos elegidos" hidden><b id="gBulkN" aria-live="polite"></b><button type="button" class="sec" id="gbArch">Archivar</button><button type="button" class="sec" id="gbDel">Eliminar</button></div>
 <button class="fab" id="fab" hidden aria-label="Agregar gasto"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="fl">Gasto</span></button>
 <input type="file" id="rcptAddIn" accept="image/*" hidden>
 <div id="rcptView" hidden role="dialog" aria-modal="true" aria-label="Comprobante"><img id="rcptImg" alt="Foto del comprobante"><button class="sec" id="rcptClose" style="width:auto">Cerrar</button></div>
@@ -858,6 +859,35 @@ function renderStats(rows){
 let gQ='',gF='all',gSearchOpen=false;
 const GF_TXT={all:'Todos los grupos',pend:'Saldos pendientes',owe:'Grupos a los que debés',owed:'Grupos que te deben'};
 const gNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let gSel=false;const gPick=new Set();
+const isAdminG=g=>!!g&&g.role==='admin'&&g.member_status!=='former'&&g.kind!=='personal';
+const gErr=e=>e.code==='CUE_SALDOS_ABIERTOS'?'tiene saldos sin saldar':e.code==='CUE_SOLO_CREADOR'?'solo lo puede quien lo creó':e.code==='CUE_TOPE_GRUPOS'?'llegaste al máximo de grupos':(e.message||'error');
+function gConfirm(title,sub,yes,fn){pickGroup(title,[{name:yes,sub,icon:'check'},{name:'Cancelar',icon:'close'}],o=>{if(o.icon==='check')fn()},true)}
+function groupMenu(g){
+ if(!g)return;const adm=isAdminG(g),it=[{k:'open',name:'Abrir grupo',icon:'right'},{k:'copy',name:'Copiar este grupo',sub:'Sin personas, gastos ni saldos',icon:'receipt'}];
+ if(adm&&g.status==='open')it.push({k:'close',name:'Cerrar grupo',sub:'No admite gastos nuevos',icon:'check'});
+ if(adm&&g.status==='closed'){it.push({k:'reopen',name:'Reabrir grupo',icon:'check'});it.push({k:'archive',name:'Archivar grupo',sub:'Sale de la lista; el historial se conserva',icon:'download'})}
+ if(adm)it.push({k:'delete',name:'Eliminar grupo vacío',sub:'Va a la papelera 30 días',icon:'close'});
+ const act=async fn=>{try{await fn();await home()}catch(e){say(g.name+': '+gErr(e),true)}};
+ pickGroup(g.name,it,o=>{
+  if(o.k==='open')openGroup(g.id).catch(e=>say(e.message,true));
+  else if(o.k==='copy')gConfirm('¿Copiar «'+g.name+'»?','Se copian nombre, moneda, categorías y plantillas','Sí, copiar',()=>act(async()=>{const nid=await rpc('cuentas_group_copy',{p_source:g.id,p_name:null});await openGroup(nid);say('Listo: copia creada. Sumá a las personas que van a participar.')}));
+  else if(o.k==='close')gConfirm('¿Cerrar «'+g.name+'»?','No admite gastos nuevos; los pagos siguen','Sí, cerrar',()=>act(async()=>{await rpc('cuentas_group_set_status',{p_group:g.id,p_status:'closed'});say('Grupo cerrado.')}));
+  else if(o.k==='reopen')act(async()=>{await rpc('cuentas_group_set_status',{p_group:g.id,p_status:'open'});say('Grupo reabierto.')});
+  else if(o.k==='archive')gConfirm('¿Archivar «'+g.name+'»?','Necesita que no haya saldos sin saldar','Sí, archivar',()=>act(async()=>{await rpc('cuentas_group_archive',{p_group:g.id});say('Grupo archivado.')}));
+  else if(o.k==='delete')gConfirm('¿Eliminar «'+g.name+'»?','Solo si está vacío; va a la papelera 30 días','Sí, eliminar',()=>act(async()=>{await rpc('cuentas_group_delete',{p_group:g.id});say('Grupo en la papelera. Lo podés restaurar durante 30 días.')}));
+ },true);
+}
+async function bulkRun(kind){
+ const gs=[...gPick].map(id=>gsAll.find(x=>x.id===id)).filter(Boolean),ok=[],no=[];
+ for(const g of gs){try{
+  if(kind==='archive'){if(g.status!=='closed'){no.push(g.name+' (está abierto: cerralo primero)');continue}await rpc('cuentas_group_archive',{p_group:g.id})}
+  else await rpc('cuentas_group_delete',{p_group:g.id});
+  ok.push(g.name)}catch(e){no.push(g.name+' ('+gErr(e)+')')}}
+ gSel=false;gPick.clear();lastGH='';await home();
+ const v=kind==='archive'?['archivó','archivaron']:['envió a la papelera','enviaron a la papelera'];
+ say((ok.length?(ok.length===1?'Se '+v[0]+' 1 grupo. ':'Se '+v[1]+' '+ok.length+' grupos. '):'No se hizo ningún cambio. ')+(no.length?'Omitidos: '+no.join('; ')+'.':''),!ok.length);
+}
 function renderGroups(){
  const gl0=gsAll.filter(g=>g.kind!=='personal');
  const bal=g=>{const r=rowsBal&&rowsBal.find(x=>x.g.id===g.id);return r?r.mine:[]};
@@ -880,9 +910,12 @@ function renderGroups(){
   if(g.member_status==='former')pill='<span class="mr"><small>ex miembro</small></span>';
   else if(rowsBal){const r=rowsBal.find(x=>x.g.id===g.id);const b=r&&r.mine[0];
    pill=!b?'<span class="mr"><small>Al día</small></span>':(Number(b.balance_minor)>0?`<span class="mr"><b class="good">${esc(moneySg(b.balance_minor,b.currency))}</b><small>te deben</small></span>`:`<span class="mr"><b class="bad">${esc(moneySg(b.balance_minor,b.currency))}</b><small>debés</small></span>`)}
-  return sep+`<button class="opt${isSettled(g)?' settled':''}" data-g="${g.id}"><span class="tile ${hue(g.id)}">${esc((g.name||'?').trim().charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(g.name)}</b></span>${pill}<span class="chev">›</span></button>`}).join('');
+  const on=gSel&&gPick.has(g.id),canM=g.member_status!=='former';
+  return sep+`<div class="grow${on?' on':''}"><button class="opt${isSettled(g)?' settled':''}" data-g="${g.id}"${gSel?` aria-pressed="${on}"`:''}>${gSel?`<span class="gck${on?' on':''}" aria-hidden="true">${on?ic('check',14):''}</span>`:''}<span class="tile ${hue(g.id)}">${esc((g.name||'?').trim().charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(g.name)}</b></span>${pill}${gSel?'':'<span class="chev">›</span>'}</button>${!gSel&&canM?`<button type="button" class="gmore" data-gm="${g.id}" aria-label="Opciones de ${esc(g.name)}" aria-haspopup="dialog">${ic('dots',20)}</button>`:''}</div>`}).join('');
+ {const adm=gl0.filter(isAdminG).length;$('btnGSel').hidden=!(adm>=1&&gl0.length>=2);$('btnGSel').textContent=gSel?'Listo':'Seleccionar';document.body.classList.toggle('gsel',gSel);$('gBulk').hidden=!gSel;$('gBulkN').textContent=gPick.size?(gPick.size===1?'1 grupo':gPick.size+' grupos'):'Elegí grupos';$('gbArch').disabled=$('gbDel').disabled=!gPick.size}
  if(html===lastGH&&$('groups').querySelector('[data-g]'))return;lastGH=html;$('groups').innerHTML=html;
- $('groups').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=gsAll.find(x=>x.id===b.dataset.g);b.classList.add('opening');(g.member_status==='former'?openFormer(g):openGroup(g.id)).catch(e=>say(e.message,true)).finally(()=>b.classList.remove('opening'))});
+ $('groups').querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>groupMenu(gsAll.find(x=>x.id===b.dataset.gm)));
+ $('groups').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const g=gsAll.find(x=>x.id===b.dataset.g);if(gSel){if(!isAdminG(g)){say('Solo quien administra el grupo puede archivarlo o eliminarlo.',true);return}gPick.has(g.id)?gPick.delete(g.id):gPick.add(g.id);lastGH='';renderGroups();return}b.classList.add('opening');(g.member_status==='former'?openFormer(g):openGroup(g.id)).catch(e=>say(e.message,true)).finally(()=>b.classList.remove('opening'))});
 }
 {let ly=window.scrollY;addEventListener('scroll',()=>{const y=window.scrollY,f=$('fab');if(f.hidden)return;if(y<24||y<ly-6)f.classList.remove('mini');else if(y>ly+6&&y>80)f.classList.add('mini');ly=y},{passive:true})}
 $('btnEditProf').onclick=()=>{const d=$('cProfile');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'});const i=$('pName');if(i)setTimeout(()=>i.focus({preventScroll:true}),250)};
@@ -893,6 +926,9 @@ new MutationObserver(()=>{if(!bt)bt=requestAnimationFrame(syncBack)}).observe(do
 {const paint=()=>{const c=($('eCur')&&$('eCur').value)||(typeof group==='object'&&group&&group.reference_currency)||'ARS';let sy='$';try{sy=new Intl.NumberFormat('es-AR',{style:'currency',currency:c,currencyDisplay:'narrowSymbol'}).formatToParts(0).find(x=>x.type==='currency').value}catch(_){}
  if($('eCurSym').textContent!==sy)$('eCurSym').textContent=sy;if($('eCurCode').textContent!==c)$('eCurCode').textContent=c};
  $('eCur').addEventListener('change',paint);new MutationObserver(paint).observe($('cExpense'),{subtree:true,childList:true,attributes:true,attributeFilter:['open','value']});$('eCur').addEventListener('input',paint)}
+$('btnGSel').onclick=()=>{gSel=!gSel;gPick.clear();lastGH='';renderGroups()};
+$('gbArch').onclick=()=>gConfirm('¿Archivar '+gPick.size+(gPick.size===1?' grupo?':' grupos?'),'Los que estén abiertos o con saldos sin saldar se omiten','Sí, archivar',()=>bulkRun('archive'));
+$('gbDel').onclick=()=>gConfirm('¿Eliminar '+gPick.size+(gPick.size===1?' grupo?':' grupos?'),'Solo se eliminan los vacíos (van a la papelera 30 días); los demás se omiten','Sí, eliminar',()=>bulkRun('delete'));
 $('gQ').oninput=()=>{gQ=$('gQ').value;lastGH='';renderGroups()};
 $('btnGS').onclick=()=>{gSearchOpen=!gSearchOpen;if(!gSearchOpen){gQ='';$('gQ').value='';lastGH=''}renderGroups();if(gSearchOpen)$('gQ').focus()};
 $('btnGF').onclick=()=>pickGroup('Filtrar grupos',Object.keys(GF_TXT).map(k=>({name:GF_TXT[k],sub:k===gF?'Seleccionado':'',icon:k==='all'?'receipt':k==='pend'?'swap':k==='owe'?'right':'check',k})),o=>{gF=o.k;lastGH='';renderGroups()},true);
