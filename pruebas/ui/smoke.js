@@ -1219,8 +1219,8 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:390,height:800});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(400);
   ok(await P.evaluate(()=>document.getElementById('hdrBack').hidden),'CUE-QA-BK-01 volver: en el inicio no hay flecha de volver');
   await P.click('#optBal');await P.waitForTimeout(400);
-  const bh=await P.evaluate(()=>{const e=document.getElementById('hdrBack');const r=e.getBoundingClientRect();return [e.hidden,r.width,r.height,r.left]});
-  ok(!bh[0]&&bh[1]>=44&&bh[2]>=44&&bh[3]<30,'CUE-QA-BK-02 volver: en Balance la flecha está arriba a la izquierda y mide 44 px o más ('+bh+')');
+  const bh=await P.evaluate(()=>{const e=document.getElementById('hdrBack');const r=e.getBoundingClientRect();return [e.hidden,r.width,r.height,r.top]});
+  ok(!bh[0]&&bh[1]>=44&&bh[2]>=44&&bh[3]<30,'CUE-QA-BK-02 volver: en Balance la flecha está en el encabezado (entre el logo y el avatar) y mide 44 px o más ('+bh+')');
   await P.click('#hdrBack');await P.waitForTimeout(400);
   ok(await P.isVisible('#optNew')&&await P.evaluate(()=>document.getElementById('hdrBack').hidden),'CUE-QA-BK-03 volver: desde «Balance» vuelve al inicio y la flecha desaparece');
   await P.click('#groups [data-g]');await P.waitForSelector('#vGroup:not([hidden])');await P.waitForTimeout(500);
@@ -1292,6 +1292,11 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await P.isVisible('[data-hp=anaglobal]'),'CUE-QA-TAB-04 Análisis se abre desde la fila');
   await P.click('#hdrBack');await P.waitForTimeout(500);
   ok(await P.isVisible('[data-hp=grupos] [data-g]')&&/^[+−]/.test((await P.textContent('[data-g] .mr b')).trim()),'CUE-QA-TAB-05 volver a Grupos; el saldo lleva signo (+/−)');}
+ {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:392,height:820});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(800);
+  const pos=()=>P.evaluate(()=>{const r=e=>{const x=document.querySelector(e).getBoundingClientRect();return {l:Math.round(x.left),r:Math.round(x.right),vis:!document.querySelector(e).hidden}};return {logo:r('#logo'),back:r('#hdrBack'),av:r('#avatar')}});
+  const p0=await pos();await P.click('[data-g]');await P.waitForTimeout(900);const p1=await pos();
+  ok(p1.back.vis&&!p0.back.vis&&p0.logo.l===p1.logo.l,'CUE-QA-NAV-02 la flecha de volver no mueve el logo (inicio '+p0.logo.l+' · grupo '+p1.logo.l+')');
+  ok(p1.back.l>=p1.logo.r&&p1.back.r<=p1.av.l,'CUE-QA-NAV-03 la flecha va entre el logo y el avatar (logo '+p1.logo.r+' · flecha '+p1.back.l+'-'+p1.back.r+' · avatar '+p1.av.l+')');}
  {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:392,height:820});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(800);
   const big=(await P.textContent('#stBig')).trim(),r1=(await P.textContent('[data-g] .mr b')).trim();
   const lg=await P.$$eval('#stSub .hchip b',e=>e.map(x=>x.textContent.trim()));
