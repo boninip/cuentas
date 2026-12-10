@@ -1292,6 +1292,18 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await P.isVisible('[data-hp=anaglobal]'),'CUE-QA-TAB-04 Análisis se abre desde la fila');
   await P.click('#hdrBack');await P.waitForTimeout(500);
   ok(await P.isVisible('[data-hp=grupos] [data-g]')&&/^[+−]/.test((await P.textContent('[data-g] .mr b')).trim()),'CUE-QA-TAB-05 volver a Grupos; el saldo lleva signo (+/−)');}
+ {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:392,height:820});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(500);
+  await P.evaluate(()=>{const of=window.fetch;window.__tag='A';window.fetch=(u,o)=>o&&o.method==='HEAD'?Promise.resolve({headers:{get:()=>window.__tag}}):of(u,o)});
+  await P.evaluate(()=>{__upd.reset();document.getElementById('updBar').hidden=true;return __upd.check(true)});await P.evaluate(()=>__upd.check(true));
+  ok(await P.evaluate(()=>document.getElementById('updBar').hidden),'CUE-QA-UPD-01 con la misma versión no aparece el aviso');
+  await P.evaluate(()=>{window.__tag='B'});await P.evaluate(()=>__upd.check(true));
+  ok(await P.evaluate(()=>{const e=document.getElementById('updBar'),r=e.getBoundingClientRect();return !e.hidden&&/versión nueva/.test(e.textContent)&&r.left>=0&&r.right<=innerWidth&&!!document.getElementById('updNow')}),'CUE-QA-UPD-02 si la huella cambia, avisa «Hay una versión nueva» con el botón «Actualizar»');
+  await P.click('#updLater');ok(await P.evaluate(()=>document.getElementById('updBar').hidden),'CUE-QA-UPD-03 «Después» cierra el aviso');
+  await P.evaluate(()=>{__upd.reset();return __upd.check(true)});await P.evaluate(()=>{window.__tag='C';__upd.thr()});await P.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await P.waitForTimeout(300);
+  ok(await P.evaluate(()=>!document.getElementById('updBar').hidden),'CUE-QA-UPD-04 al volver a la app se vuelve a comprobar y reaparece el aviso');
+  if(process.env.SHOT)await P.screenshot({path:'/tmp/upd2.png'});
+  const nav2=P.waitForEvent('framenavigated',{timeout:6000}).then(()=>true).catch(()=>false);await P.click('#updNow');
+  ok(await nav2,'CUE-QA-UPD-05 «Actualizar» recarga la app para traer la versión nueva');}
  {t=await mk(b,{lk:{many:true}});const P=t.page;await P.addInitScript(()=>{const o=window.matchMedia.bind(window);window.matchMedia=q=>/display-mode:\s*standalone/.test(q)?{matches:true,media:q,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}}:o(q)});await P.setViewportSize({width:392,height:820});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(800);
   ok(await P.evaluate(()=>{const u=document.getElementById('dUpdate'),i=document.getElementById('dInstall');return !u.hidden&&/Buscar actualización/.test(u.textContent)&&i.hidden}),'CUE-QA-INS-04 con la app instalada se ve «Buscar actualización» y no «Instalar la app»');
   const nav=P.waitForEvent('framenavigated',{timeout:6000}).then(()=>true).catch(()=>false);await P.evaluate(()=>document.getElementById('dUpdate').click());
