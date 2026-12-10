@@ -28,7 +28,7 @@ async function mk(b,{preview,profile=true,owe=true,guest=false,eqExp=false,fam=f
    case 'core_profile_set':prof={...(prof||{}),display_name:JSON.parse(body).p_name};return J(null);
    case 'core_profile_set_avatar':{const b=JSON.parse(body);prof={...(prof||{}),avatar:b.p_avatar,avatar_path:b.p_path,avatar_updated_at:'2026-12-08T22:00:00Z'};return J(null)}
    case 'cuentas_invite_accept':return J(G);
-   case 'cuentas_my_groups_all':if(lk.many)return J([{id:G,name:'Viaje 1',reference_currency:'ARS',status:'open',member_status:'active'},{id:'a1111111-1111-4111-8111-111111111111',name:'Asado',reference_currency:'ARS',status:'open',member_status:'active'},{id:'b2222222-2222-4222-8222-222222222222',name:'Noche de chicas',reference_currency:'ARS',status:'open',member_status:'active'},{id:'c3333333-3333-4333-8333-333333333333',name:'Más de cuatro',reference_currency:'ARS',status:'open',member_status:'active'},{id:'d4444444-4444-4444-8444-444444444444',name:'Cumple de Álvaro',reference_currency:'ARS',status:'open',member_status:'active'}]);return J([{id:G,name:'Viaje 1',reference_currency:'ARS',status:'open',member_status:lk.former?'former':'active'}].concat(lk.personal?[{id:'33333333-3333-4333-8333-333333333333',name:'Gastos sin grupo',reference_currency:'ARS',status:'open',member_status:'active',kind:'personal'}]:[]));
+   case 'cuentas_my_groups_all':if(lk.many)return J([{id:G,name:'Viaje 1',reference_currency:'ARS',status:'open',member_status:'active',role:'admin'},{id:'a1111111-1111-4111-8111-111111111111',name:'Asado',reference_currency:'ARS',status:'open',member_status:'active',role:'admin'},{id:'b2222222-2222-4222-8222-222222222222',name:'Noche de chicas',reference_currency:'ARS',status:'open',member_status:'active',role:'admin'},{id:'c3333333-3333-4333-8333-333333333333',name:'Más de cuatro',reference_currency:'ARS',status:'open',member_status:'active',role:'admin'},{id:'d4444444-4444-4444-8444-444444444444',name:'Cumple de Álvaro',reference_currency:'ARS',status:'open',member_status:'active',role:'admin'}]);return J([{id:G,name:'Viaje 1',reference_currency:'ARS',status:'open',member_status:lk.former?'former':'active'}].concat(lk.personal?[{id:'33333333-3333-4333-8333-333333333333',name:'Gastos sin grupo',reference_currency:'ARS',status:'open',member_status:'active',kind:'personal'}]:[]));
    case 'cuentas_personal_group':return J(G);
    case 'cuentas_group_get':if(lk.noAccess)return r.fulfill({status:400,contentType:'application/json',body:JSON.stringify({message:'No pertenecés al grupo',details:'CUE_NO_ES_MIEMBRO'})});return J(((o)=>{if(lk.empty)o.members=o.members.filter(m=>m.user_id===ME);if(lk.fx){o.fx_rate_type=lk.fxType;o.fx_auto=true;o.fx_warn_pct=10;o.cross_pay=lk.cross!==false}if(lk.noRetire)o.can_retire=false;if(lk.canRetire)o.can_retire=true;if(lk.openBal){o.open_balance=true;o.archive_blocks_open_balance=true}return o})({id:G,name:'Viaje 1',reference_currency:'ARS',status:lk.status,members:[{user_id:ME,role:lk.member?'member':'admin',status:'active',display_name:'Pau'},{user_id:BR,role:'member',status:'active',display_name:'Bruno',weight:fam?0.5:1,guardian:fam?ME:null}].concat(guest?[{user_id:LU,role:'member',status:'active',display_name:'Lucía',guest:true}]:[])}));
    case 'cuentas_guest_add':return J(LU);
@@ -427,6 +427,30 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  await t.page.evaluate(()=>{document.querySelector('[data-theme-opt="light"]').click()});
  ok(await t.page.evaluate(()=>!document.documentElement.hasAttribute('data-eff')&&getComputedStyle(document.documentElement).getPropertyValue('--primario').trim().toUpperCase()==='#1F5F6B'),'tokens comunes: claro sin data-eff y --primario común');
  await t.page.evaluate(()=>{document.querySelector('[data-theme-opt="auto"]').click()});
+ // menú ⋮ por grupo y selección múltiple
+ t=await mk(b,{lk:{many:true}});await t.page.setViewportSize({width:393,height:830});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
+ ok(await t.page.evaluate(()=>document.querySelectorAll('#groups .gmore').length===4&&[...document.querySelectorAll('#groups .gmore')].every(b=>b.getBoundingClientRect().width>=44&&b.getAttribute('aria-label').startsWith('Opciones de '))),'grupos: cada grupo tiene su botón ⋮ de 44 px con nombre accesible');
+ await t.page.click('#groups .gmore');await t.page.waitForTimeout(200);
+ ok(await t.page.evaluate(()=>{const x=document.getElementById('pkL').textContent;return !document.getElementById('pick').hidden&&/Abrir grupo/.test(x)&&/Copiar este grupo/.test(x)&&/Cerrar grupo/.test(x)&&/Eliminar grupo vacío/.test(x)&&!/Archivar grupo/.test(x)}),'grupos: el ⋮ ofrece abrir, copiar, cerrar y eliminar vacío (archivar solo si está cerrado)');
+ await t.page.click('#pkL [data-k="1"]');await t.page.waitForTimeout(200);
+ ok(await t.page.evaluate(()=>/¿Copiar/.test(document.getElementById('pkT').textContent)),'grupos: copiar pide confirmación');
+ await t.page.click('#pkL [data-k="1"]');await t.page.waitForTimeout(150);
+ ok(!t.calls.some(c=>c.startsWith('cuentas_group_copy')),'grupos: cancelar no copia nada');
+ await t.page.click('#groups .gmore');await t.page.click('#pkL [data-k="1"]');await t.page.click('#pkL [data-k="0"]');await t.page.waitForTimeout(500);
+ ok(t.calls.some(c=>c.startsWith('cuentas_group_copy')),'grupos: confirmar copia el grupo');
+ t=await mk(b,{lk:{many:true}});await t.page.setViewportSize({width:393,height:830});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
+ await t.page.click('#btnGSel');await t.page.waitForTimeout(150);
+ ok(await t.page.evaluate(()=>document.querySelectorAll('#groups .gmore').length===0&&!document.getElementById('gBulk').hidden&&document.getElementById('gbDel').disabled),'grupos: «Seleccionar» muestra la barra de acciones sin ⋮ y sin elegir nada deshabilitada');
+ await t.page.click('#groups [data-g] >> nth=1');await t.page.click('#groups [data-g] >> nth=2');await t.page.waitForTimeout(150);
+ ok(await t.page.evaluate(()=>/2 grupos/.test(document.getElementById('gBulkN').textContent)&&document.querySelectorAll('#groups .gck.on').length===2),'grupos: se eligen varios y la barra cuenta 2');
+ await t.page.click('#gbDel');await t.page.waitForTimeout(150);
+ ok(await t.page.evaluate(()=>/¿Eliminar 2 grupos/.test(document.getElementById('pkT').textContent)),'grupos: eliminar varios pide confirmación con el total');
+ await t.page.click('#pkL [data-k="0"]');await t.page.waitForTimeout(600);
+ ok(t.calls.filter(c=>c.startsWith('cuentas_group_delete')).length===2&&await t.page.evaluate(()=>document.getElementById('gBulk').hidden),'grupos: se eliminan los 2 elegidos y se sale de la selección');
+ ok(t.errs.length===0,'grupos: sin errores de JS');
+ t=await mk(b,{lk:{many:true}});await t.page.setViewportSize({width:393,height:830});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
+ await t.page.click('#btnGSel');await t.page.click('#groups [data-g] >> nth=0');await t.page.click('#gbArch');await t.page.click('#pkL [data-k="0"]');await t.page.waitForTimeout(500);
+ ok(!t.calls.some(c=>c.startsWith('cuentas_group_archive'))&&/Omitidos/.test(await t.page.textContent('#msg')),'grupos: archivar un grupo abierto se omite y se explica');
  // fila Nuevo grupo arriba de la lista
  t=await mk(b,{fam:true});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
  ok(await t.page.evaluate(()=>{const n=document.getElementById('optNew'),g=document.getElementById('groups');return !n.hidden&&!!(n.compareDocumentPosition(g)&Node.DOCUMENT_POSITION_FOLLOWING)}),'nuevo grupo: el botón queda junto a «Mis grupos», arriba de la lista');
