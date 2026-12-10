@@ -1294,7 +1294,9 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await P.isVisible('[data-hp=grupos] [data-g]')&&/^[+−]/.test((await P.textContent('[data-g] .mr b')).trim()),'CUE-QA-TAB-05 volver a Grupos; el saldo lleva signo (+/−)');}
  {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:392,height:820});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(800);
   const big=(await P.textContent('#stBig')).trim(),r1=(await P.textContent('[data-g] .mr b')).trim();
-  ok(/^[−+]\$/.test(big)&&/^[−+]\$/.test(r1),'CUE-QA-SGN-01 el signo va pegado al peso en el hero y en la lista ('+big+' · '+r1+')');
+  const lg=await P.$$eval('#stSub .hchip b',e=>e.map(x=>x.textContent.trim()));
+  ok(/^\$/.test(big)&&/^[−+]\$/.test(r1)&&lg.length>0&&lg.every(x=>/^[−+]\$/.test(x)),'CUE-QA-SGN-01 el balance del hero va sin signo; la leyenda («A favor / Debés») y la lista llevan el signo pegado al peso ('+big+' · '+lg.join(' / ')+' · '+r1+')');
+  ok(await P.evaluate(()=>{const b=document.querySelector('#optBal b'),d=document.querySelector('#stSub .hchip.d i'),o=document.querySelector('#optBal');return !o.classList.contains('minus')||getComputedStyle(b).color===getComputedStyle(d).backgroundColor}),'CUE-QA-SGN-07 en el hero, el rojo del balance y el del punto son el mismo');
   ok(await P.evaluate(()=>getComputedStyle(document.querySelector('[data-g] .mr b')).fontVariantNumeric.includes('tabular-nums')),'CUE-QA-SGN-02 las cifras alinean (tabular-nums)');
   await P.click('#hSal');await P.waitForSelector('[data-hp=saldar]:not([hidden]) [data-sg]',{timeout:8000}).catch(()=>{});
   const sx=await P.$$eval('[data-hp=saldar] [data-sg] .mr b',e=>e.map(x=>x.textContent.trim()));
