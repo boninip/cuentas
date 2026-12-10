@@ -1240,8 +1240,10 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
 
  {t=await mk(b,{lk:{recent:true,noPend:true}});const P=t.page;await P.setViewportSize({width:390,height:800});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(600);
   ok(await P.evaluate(()=>document.getElementById('actNew').hidden),'CUE-QA-PTO-01 actividad: la primera vez no hay puntito (queda como base)');
-  await P.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('cuentas_act_seen_')),null,{timeout:8000}).catch(()=>{});
-  await P.evaluate(()=>{Object.keys(localStorage).filter(k=>k.startsWith('cuentas_act_seen_')).forEach(k=>localStorage.setItem(k,'1'))});
+  await P.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('cuentas_act_seen_')&&!k.endsWith('_null')),null,{timeout:8000}).catch(()=>{});
+  await P.waitForTimeout(600);
+  const aks=await P.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('cuentas_act_seen_')));
+  await P.addInitScript(ks=>{try{if(sessionStorage.getItem('_pto'))return;sessionStorage.setItem('_pto','1');ks.forEach(k=>localStorage.setItem(k,'1'))}catch(_){}},aks);
   await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(1200);
   await P.waitForFunction(()=>!document.getElementById('actNew').hidden,null,{timeout:8000}).catch(()=>{});
   const d1=await P.evaluate(()=>{const e=document.getElementById('actNew');const r=e.getBoundingClientRect();return {hid:e.hidden,w:r.width}});
