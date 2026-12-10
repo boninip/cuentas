@@ -763,7 +763,11 @@ async function loadBalance(){
 }
 
 const AG_PER=[['mes','Este mes'],['3m','3 meses'],['anio','Este año'],['todo','Todo']];
-let agPer=(()=>{try{return localStorage.getItem('cuentas_ag_per')}catch(e){return null}})()||'mes',agCur=null,agData=null;
+let agPer=(()=>{try{return localStorage.getItem('cuentas_ag_per')}catch(e){return null}})()||'mes',agCur=null,agData=null,agSel=null;
+const AG_VIEWS=[['grupos','Grupos'],['tiempo','Tiempo'],['enque','En qué']];
+const AG_SUBS={grupos:[['dona','Dona'],['barras','Barras']],tiempo:[['mes','Mes'],['dia','Día'],['acum','Acumulado'],['sems','Semana'],['sem','Día de la semana']],enque:[['dona','Dona'],['barras','Barras']]};
+let agView=(()=>{try{return localStorage.getItem('cuentas_ag_view')}catch(e){return null}})();if(!AG_VIEWS.some(v=>v[0]===agView))agView='grupos';
+const agSub={grupos:'dona',tiempo:'mes',enque:'dona'};
 if(!AG_PER.some(x=>x[0]===agPer))agPer='mes';
 async function agMovs(id){let rows=[],before=null;for(;;){const pg=await (before==null?rpcC:rpc)('cuentas_movements_page',{p_group:id,p_limit:1000,p_before:before});const a=Array.isArray(pg)?pg:[];rows=a.concat(rows);if(a.length<1000)break;before=a[0].seq}return rows}
 async function loadGlobalAna(){
@@ -783,20 +787,42 @@ function drawGlobalAna(){
  const seg=`<div class="seg" role="tablist" aria-label="Período">${AG_PER.map(([k,l])=>`<button role="tab" aria-selected="${k===agPer}" class="${k===agPer?'on':''}" data-agp="${k}">${esc(l)}</button>`).join('')}</div>`;
  if(!agCur){box.innerHTML=seg+`<div style="text-align:center;padding:24px 0"><div class="tile" style="margin:0 auto 10px;width:56px;height:56px">${ic('chart',28)}</div><b>No hay gastos ${agPer==='todo'?'todavía':'en este período'}</b><p class="muted" style="margin:4px 0 0">${agPer==='todo'?'Cuando cargues gastos, acá vas a ver cómo se reparten.':'Probá con otro período.'}</p>${agPer==='todo'?'':'<button class="sec" data-agp="todo" style="margin-top:10px">Ver todo</button>'}</div>`;return}
  const cur=agCur,mine=rows.filter(x=>x.m.currency===cur),total=mine.reduce((a,x)=>a+Number(x.m.amount_minor),0),myShare=mine.reduce((a,x)=>a+Number((x.m.shares||{})[myId]||0),0);
- const grp=(keyf)=>{const g={};mine.forEach(x=>{const k=keyf(x);const o=g[k.id]||(g[k.id]={label:k.label,ci:k.ci,gid:k.gid,v:0,n:0,otros:!!k.otros});o.v+=Number(x.m.amount_minor);o.n++});return Object.values(g).sort((a,b)=>(a.otros-b.otros)||(b.v-a.v))};
- const byG=grp(x=>({id:x.g.id,label:x.g.name,gid:x.g.id,ci:0})).map((o,i)=>({...o,ci:i}));
- const byK=grp(x=>{const rc=x.m.category?x.cm[x.m.category]:null;if(rc)return {id:'c:'+rc.name,label:rc.name,ci:rc.color};const c=catOf(x.m.description);return c<0?{id:'c:'+CAT_OTROS[0],label:CAT_OTROS[0],ci:CAT_OTROS[1],otros:true}:{id:'c:'+CATS[c][0],label:CATS[c][0],ci:CATS[c][1]}});
- const bars=(it,tap)=>{const mx=Math.max(1,...it.map(i=>i.v));return `<div class="bars">${it.map(x=>`<${tap?'button':'div'} class="brow${tap?' rowbtn':''}" ${tap?`data-agg="${esc(x.gid)}"`:''}><div class="bl"><b>${esc(x.label)}</b><span class="muted">${moneyS(x.v,cur)} · ${Math.round(x.v/total*100)}%</span></div><div class="btrack"><div class="bfill" style="width:${Math.max(2,Math.round(x.v/mx*100))}%;background:${KCOL(x.ci)}"></div></div></${tap?'button':'div'}>`).join('')}</div>`};
+ const exp=mine.map(x=>({...x.m,_g:x.g.name,_gid:x.g.id,_cm:x.cm})),ids=exp.map((_,i)=>i),sum=a=>a.reduce((t,i)=>t+Number(exp[i].amount_minor),0);
+ let d;
+ if(agView==='tiempo')d=anItems(exp,cur,'tiempo',agSub.tiempo);
+ else{
+  const g={};
+  ids.forEach(i=>{const m=exp[i];let k,l,ci=0,otros=false,gid=null;
+   if(agView==='grupos'){k=m._gid;l=m._g;gid=m._gid}
+   else{const rc=m.category?m._cm[m.category]:null;if(rc){k='c:'+rc.name;l=rc.name;ci=rc.color}else{const c=catOf(m.description);if(c<0){k='c:'+CAT_OTROS[0];l=CAT_OTROS[0];ci=CAT_OTROS[1];otros=true}else{k='c:'+CATS[c][0];l=CATS[c][0];ci=CATS[c][1]}}}
+   const o=g[k]||(g[k]={label:l,ci,gid,otros,ids:[]});o.ids.push(i)});
+  let it=Object.values(g).map(o=>({...o,v:sum(o.ids)})).sort((a,b)=>(a.otros-b.otros)||(b.v-a.v));
+  if(agView==='grupos')it=it.map((o,i)=>({...o,ci:i}));
+  d={kind:agSub[agView]==='dona'?'donut':'hbars',items:it,note:agView==='grupos'?'Cuánto se gastó en cada grupo. Tocá uno para ver sus gastos.':'Por categoría de cada gasto; si no tiene, se estima por la descripción.'};
+ }
+ if(agSel!=null&&!d.items[agSel])agSel=null;anSel=agSel;
+ const row=m=>`<div class="trow"><span><b>${esc(m.description||'Gasto')}</b><small>${esc(m._g)} · ${fmtD(m.occurred_on)}</small></span><b>${money(m.amount_minor,cur)}</b></div>`;
+ const big=a=>a.slice().sort((x,y)=>Number(exp[y].amount_minor)-Number(exp[x].amount_minor));
+ const sel=agSel!=null?d.items[agSel]:null;
+ const detail=!sel?'<p class="muted an-hint">Tocá un elemento del gráfico para ver los gastos que lo forman.</p>':`<div class="an-det"><div class="dh"><b>${esc(sel.label)}</b><span>${moneyS(sel.v,cur)} · ${sel.ids.length} gasto${sel.ids.length===1?'':'s'}</span></div><div class="toplist">${big(sel.ids).slice(0,8).map(i=>row(exp[i])).join('')}</div>${sel.ids.length>8?`<p class="muted" style="margin:6px 0 0">y ${sel.ids.length-8} más</p>`:''}${sel.gid?`<button type="button" class="sec" data-agg="${esc(sel.gid)}" style="margin-top:8px">Ver análisis completo del grupo</button>`:''}</div>`;
+ const segV=`<div class="seg" role="tablist" aria-label="Vista del análisis">${AG_VIEWS.map(([k,l])=>`<button role="tab" aria-selected="${k===agView}" class="${k===agView?'on':''}" data-agv="${k}">${esc(l)}</button>`).join('')}</div>`;
+ const segS=`<div class="seg sm" role="tablist" aria-label="Tipo de gráfico">${AG_SUBS[agView].map(([k,l])=>`<button role="tab" aria-selected="${k===agSub[agView]}" class="${k===agSub[agView]?'on':''}" data-ags="${k}">${esc(l)}</button>`).join('')}</div>`;
+ const topL=big(ids).slice(0,3).map(i=>row(exp[i])).join('');
  const curSeg=curs.length>1?`<div class="seg sm" role="tablist" aria-label="Moneda">${curs.map(c=>`<button role="tab" aria-selected="${c===cur}" class="${c===cur?'on':''}" data-agc="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:'';
- box.innerHTML=seg+curSeg+`<div class="an-kpis"><div class="an-kpi"><small>Total gastado</small><b>${moneyS(total,cur)}</b></div><div class="an-kpi"><small>Tu parte</small><b>${moneyS(myShare,cur)}</b></div><div class="an-kpi"><small>Gastos cargados</small><b>${mine.length}</b></div><div class="an-kpi"><small>Grupos con gastos</small><b>${byG.length}</b></div></div>
- <div class="an-sec"><h3>Por grupo</h3><p class="muted an-note">Tocá un grupo para ver su análisis completo.</p>${bars(byG,true)}</div>
- <div class="an-sec"><h3>En qué se gasta</h3>${bars(byK,false)}</div>
+ box.innerHTML=seg+curSeg+`<div class="an-kpis"><div class="an-kpi"><small>Total gastado</small><b>${moneyS(total,cur)}</b></div><div class="an-kpi"><small>Tu parte</small><b>${moneyS(myShare,cur)}</b></div><div class="an-kpi"><small>Gastos cargados</small><b>${mine.length}</b></div><div class="an-kpi"><small>Grupos con gastos</small><b>${new Set(mine.map(x=>x.g.id)).size}</b></div></div>
+ ${segV}${segS}
+ <div class="an-sec" id="agChart"><p class="muted an-note">${esc(d.note||'')}</p>${anChart(d,cur,total)}${detail}</div>
+ <div class="an-sec"><h3>Los gastos más grandes</h3><div class="toplist">${topL}</div></div>
  ${curs.length>1?`<p class="muted">Las monedas no se suman entre sí: elegí una arriba para verla.</p>`:''}`;
 }
 $('agBody').addEventListener('click',e=>{
  const p=e.target.closest('[data-agp]'),c=e.target.closest('[data-agc]'),g=e.target.closest('[data-agg]');
- if(p){agPer=p.dataset.agp;try{localStorage.setItem('cuentas_ag_per',agPer)}catch(_){}drawGlobalAna();return}
- if(c){agCur=c.dataset.agc;drawGlobalAna();return}
+ const av=e.target.closest('[data-agv]'),as=e.target.closest('[data-ags]'),sl=e.target.closest('[data-sel]');
+ if(p){agPer=p.dataset.agp;agSel=null;try{localStorage.setItem('cuentas_ag_per',agPer)}catch(_){}drawGlobalAna();return}
+ if(c){agCur=c.dataset.agc;agSel=null;drawGlobalAna();return}
+ if(av){agView=av.dataset.agv;agSel=null;try{localStorage.setItem('cuentas_ag_view',agView)}catch(_){}drawGlobalAna();return}
+ if(as){agSub[agView]=as.dataset.ags;agSel=null;drawGlobalAna();return}
+ if(sl){const k=Number(sl.dataset.sel);agSel=agSel===k?null:k;drawGlobalAna();return}
  if(g)openGroup(g.dataset.agg).then(()=>$('btnAna').click()).catch(er=>say(er.message,true));
 });
 $('btnHomeAna').onclick=()=>{setHp('anaglobal');window.scrollTo(0,0);loadGlobalAna().catch(e=>say(e.message,true))};
@@ -2061,8 +2087,8 @@ function anDetail(it,exp,cur){
  const tot=it.ids.reduce((a,i)=>a+Number(exp[i].amount_minor),0);
  return `<div class="an-det"><div class="dh"><b>${esc(it.label)}</b><span>${moneyS(it.v,cur)} · ${it.ids.length} gasto${it.ids.length===1?'':'s'}</span></div>${it.ids.length?anList(exp,it.ids,cur):''}</div>`;
 }
-function anItems(exp,cur){
- const v=anView,s=anSub[v],ids=exp.map((_,i)=>i);
+function anItems(exp,cur,v=anView,s=anSub[v]){
+ const ids=exp.map((_,i)=>i);
  const sum=a=>a.reduce((t,i)=>t+Number(exp[i].amount_minor),0);
  if(v==='personas'){
   const users=[...new Set(exp.flatMap(m=>[m.from_user,...Object.keys(m.shares||{})]))];

@@ -434,9 +434,24 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  await t.page.click('#hAna');await t.page.waitForTimeout(500);
  ok(await t.page.evaluate(()=>!document.querySelector('[data-hp=anaglobal]').hidden&&/No hay gastos en este período/.test(document.getElementById('agBody').textContent)&&!!document.querySelector('#agBody button[data-agp=todo].sec')),'análisis global: el botón del inicio abre; si el mes no tiene gastos lo dice y ofrece «Ver todo»');
  await t.page.click('#agBody button.sec[data-agp=todo]');await t.page.waitForTimeout(200);
- ok(await t.page.evaluate(()=>/Total gastado/.test(document.getElementById('agBody').textContent)&&/Por grupo/.test(document.getElementById('agBody').textContent)&&/En qué se gasta/.test(document.getElementById('agBody').textContent)),'análisis global: con «Todo» muestra total, por grupo y por categoría');
+ ok(await t.page.evaluate(()=>/Total gastado/.test(document.getElementById('agBody').textContent)&&document.querySelectorAll('#agBody [data-agv]').length===3&&/Los gastos más grandes/.test(document.getElementById('agBody').textContent)&&!!document.querySelector('#agBody .donut')),'análisis global: con «Todo» muestra total, pestañas Grupos/Tiempo/En qué, dona y los gastos más grandes');
  if(process.env.SHOT5){await t.page.setViewportSize({width:390,height:844});await t.page.waitForTimeout(400);await t.page.screenshot({path:process.env.SHOT5,fullPage:true})}
- ok(await t.page.evaluate(()=>document.querySelector('[data-agp=todo]').getAttribute('aria-selected')==='true'&&document.querySelectorAll('#agBody [data-agg]').length>0),'análisis global: se puede cambiar el período y aparecen los grupos');
+ ok(await t.page.evaluate(()=>document.querySelector('[data-agp=todo]').getAttribute('aria-selected')==='true'&&document.querySelectorAll('#agBody .lrow').length>0),'análisis global: se puede cambiar el período y aparecen los grupos');
+ // pestañas del análisis general: Tiempo y En qué
+ await t.page.click('#agBody [data-agv=tiempo]');await t.page.waitForTimeout(200);
+ ok(await t.page.evaluate(()=>document.querySelectorAll('#agBody .cols .col').length>0&&document.querySelectorAll('#agBody [data-ags]').length===5),'análisis global: «Tiempo» muestra columnas por mes y 5 tipos de gráfico');
+ await t.page.click('#agBody [data-ags=acum]');await t.page.waitForTimeout(200);
+ ok(await t.page.evaluate(()=>!!document.querySelector('#agBody svg.line')),'análisis global: «Acumulado» dibuja la línea');
+ await t.page.click('#agBody [data-agv=enque]');await t.page.waitForTimeout(200);
+ ok(await t.page.evaluate(()=>!!document.querySelector('#agBody .donut')),'análisis global: «En qué» muestra la dona por categoría');
+ await t.page.click('#agBody [data-ags=barras]');await t.page.waitForTimeout(200);
+ ok(await t.page.evaluate(()=>document.querySelectorAll('#agBody .brow.rowbtn').length>0),'análisis global: «En qué» en barras');
+ await t.page.click('#agBody .brow.rowbtn');await t.page.waitForTimeout(200);
+ ok(await t.page.evaluate(()=>!!document.querySelector('#agBody .an-det')&&!document.querySelector('#agBody .an-det [data-agg]')),'análisis global: al elegir una categoría se ven sus gastos (sin acceso a grupo)');
+ ok(t.errs.length===0,'análisis global: sin errores de JS');
+ await t.page.click('#agBody [data-agv=grupos]');await t.page.waitForTimeout(200);
+ await t.page.click('#agBody .lrow');await t.page.waitForTimeout(200);
+ ok(await t.page.evaluate(()=>!!document.querySelector('#agBody .an-det [data-agg]')),'análisis global: al elegir un grupo del gráfico se ven sus gastos y el acceso a su análisis');
  await t.page.click('#agBody [data-agg]');await t.page.waitForTimeout(600);
  ok(await t.page.evaluate(()=>!document.getElementById('vGroup').hidden&&/Total gastado/.test(document.body.textContent)),'análisis global: tocar un grupo abre su análisis');
  await t.page.goto(URL);await t.page.waitForSelector('[data-g]');
