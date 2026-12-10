@@ -1288,4 +1288,15 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   await P.click('#hdrBack');await P.waitForTimeout(500);await P.click('#hAna');await P.waitForTimeout(600);
   ok(await P.isVisible('[data-hp=anaglobal]'),'CUE-QA-TAB-04 Análisis se abre desde la fila');
   await P.click('#hdrBack');await P.waitForTimeout(500);
-  ok(await P.isVisible('[data-hp=grupos] [data-g]')&&/^[+−]/.test((await P.textContent('[data-g] .mr b')).trim()),'CUE-QA-TAB-05 volver a Grupos; el saldo lleva signo (+/−)');}await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
+  ok(await P.isVisible('[data-hp=grupos] [data-g]')&&/^[+−]/.test((await P.textContent('[data-g] .mr b')).trim()),'CUE-QA-TAB-05 volver a Grupos; el saldo lleva signo (+/−)');}
+ {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:392,height:820});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(800);
+  const big=(await P.textContent('#stBig')).trim(),r1=(await P.textContent('[data-g] .mr b')).trim();
+  ok(/^[−+]\$/.test(big)&&/^[−+]\$/.test(r1),'CUE-QA-SGN-01 el signo va pegado al peso en el hero y en la lista ('+big+' · '+r1+')');
+  ok(await P.evaluate(()=>getComputedStyle(document.querySelector('[data-g] .mr b')).fontVariantNumeric.includes('tabular-nums')),'CUE-QA-SGN-02 las cifras alinean (tabular-nums)');
+  await P.click('#hSal');await P.waitForSelector('[data-hp=saldar]:not([hidden]) [data-sg]',{timeout:8000}).catch(()=>{});
+  const sx=await P.$$eval('[data-hp=saldar] [data-sg] .mr b',e=>e.map(x=>x.textContent.trim()));
+  ok(sx.length>0&&sx.every(x=>/^−\$/.test(x)),'CUE-QA-SGN-03 Saldar: todas las cifras llevan − ('+sx.slice(0,2).join(',')+')');
+  await P.click('#hdrBack');await P.waitForTimeout(400);await P.click('#optBal');await P.waitForTimeout(900);
+  const bx=await P.$$eval('#balGrp .mr b',e=>e.map(x=>x.textContent.trim()));
+  ok(bx.length>0&&bx.every(x=>/^[−+]\$/.test(x)),'CUE-QA-SGN-04 Balance por grupo: cifras con signo ('+bx.slice(0,2).join(',')+')');}
+ await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
