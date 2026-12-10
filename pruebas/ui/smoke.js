@@ -1211,7 +1211,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
 
  {t=await mk(b,{lk:{many:true}});await t.page.setViewportSize({width:390,height:800});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.waitForTimeout(300);
   const fs=await t.page.evaluate(()=>{const e=document.getElementById('stSub');e.dataset.h='x';e.innerHTML='<span class="hchips"><span class="hchip"><i></i>A favor <b>$ 343.000</b></span><span class="hchip d"><i></i>Debés <b>$ 881.500</b></span></span>';const bs=[...e.querySelectorAll('b')].map(x=>parseFloat(getComputedStyle(x).fontSize));return {bs,big:parseFloat(getComputedStyle(document.getElementById('stBig')).fontSize),h:e.getBoundingClientRect().height}});
-  ok(fs.bs.every(x=>x<=14)&&fs.big>=30&&fs.h<60,'CUE-QA-HERO-01 inicio: los chips «A favor / Debés» son chicos y el monto principal sigue siendo el protagonista ('+JSON.stringify(fs)+')');}
+  ok(fs.bs.every(x=>x<=16)&&fs.big>=30&&fs.big>fs.bs[0]*2&&fs.h<80,'CUE-QA-HERO-01 inicio: «A favor / Debés» van como leyenda a la derecha y el monto principal sigue siendo el protagonista ('+JSON.stringify(fs)+')');}
 
  {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:390,height:800});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(400);
   ok(await P.evaluate(()=>document.getElementById('hdrBack').hidden),'CUE-QA-BK-01 volver: en el inicio no hay flecha de volver');
