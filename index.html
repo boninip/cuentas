@@ -359,7 +359,7 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
 <h3 class="seth">Preferencias</h3>
  <details class="card" id="cPrefs"><summary class="srow"><span class="tile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></span><span class="ot"><b>Avisos</b><small>Qué querés recibir</small></span><span class="chev">›</span></summary><p class="muted">Elegí qué avisos querés recibir. Los esenciales no se pueden apagar.</p><div id="prefList"></div></details>
  <details class="card" id="cTheme"><summary class="srow"><span class="tile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19l5-14 5 14M6 14h6M17 9h4M19 7v4"/></svg></span><span class="ot"><b>Tamaño del texto</b><small>Normal, grande o muy grande</small></span><span class="chev">›</span></summary><div class="chips" role="radiogroup" aria-label="Tamaño del texto"><button type="button" class="chip" role="radio" data-ts-opt="m">Normal</button><button type="button" class="chip" role="radio" data-ts-opt="l">Grande</button><button type="button" class="chip" role="radio" data-ts-opt="xl">Muy grande</button></div></details>
- <button type="button" class="sec" id="dInstall" hidden></button>
+ <button type="button" class="sec" id="dInstall" hidden></button><button type="button" class="sec" id="dUpdate" hidden></button><p class="muted" id="dInstallHint" hidden>En Chrome: tocá ⋮ y elegí «Instalar app». En iPhone (Safari): Compartir y «Agregar a inicio».</p>
 <a class="sec" id="dHelp" hidden target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 17h.01"/></svg>Ayuda y contacto</a>
 <button class="sec" id="btnLogout">Cerrar sesión</button>
 </div>
@@ -1986,9 +1986,13 @@ window.addEventListener('online',()=>obxFlush());
 setTimeout(()=>obxFlush(),1500);
 /* ===== App instalable ===== */
 let instEv=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;const b=$('dInstall');b.hidden=false;b.innerHTML=ic('download',20)+' Instalar la app'});
-window.addEventListener('appinstalled',()=>{instEv=null;$('dInstall').hidden=true});
-$('dInstall').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('dInstall').hidden=true};
+const isInstalled=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(_){return false}};
+const showInst=()=>{const b=$('dInstall'),u=$('dUpdate');if(isInstalled()){b.hidden=true;$('dInstallHint').hidden=true;u.hidden=false;u.innerHTML=ic('swap',20)+' Buscar actualización';return}u.hidden=true;b.hidden=false;b.innerHTML=ic('download',20)+' Instalar la app'};
+showInst();
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;showInst()});
+window.addEventListener('appinstalled',()=>{instEv=null;$('dInstall').hidden=true;$('dInstallHint').hidden=true});
+$('dUpdate').onclick=async()=>{const u=$('dUpdate');u.disabled=true;u.textContent='Actualizando…';try{const r=await navigator.serviceWorker.getRegistration();if(r)await r.update();const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}location.reload()};
+$('dInstall').onclick=async()=>{if(!instEv){$('dInstallHint').hidden=!$('dInstallHint').hidden;return}instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;showInst()};
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
 /* ===== Buscar y exportar ===== */
 $('mvQ').addEventListener('input',()=>{
