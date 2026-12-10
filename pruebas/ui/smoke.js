@@ -783,7 +783,22 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   const mt=await t.page.textContent('#moves');ok(/te toca/.test(mt)&&/te deben/.test(mt),'ux2: cada gasto dice «te toca» o «te deben»');
   {const rs=await t.page.$$eval('#moves .mr',els=>els.map(e=>e.textContent.replace(/\s+/g,' ').trim()));const tt=rs.filter(x=>/te toca/.test(x)),td=rs.filter(x=>/te deben/.test(x));
    ok(tt.length>0&&td.length>0&&tt.every(x=>/^−(US)?\$/.test(x))&&td.every(x=>/^\+(US)?\$/.test(x)),'CUE-QA-SGN-05 en cada gasto, «te toca» lleva − y «te deben» lleva + pegado al peso ('+rs.join(' | ')+')');}
-  ok(!(await t.page.isVisible('#moves [data-edit]'))&&!(await t.page.isVisible('#moves [data-bv]'))&&(await t.page.locator('#moves .mvmore').count())===0,'ux2: la fila no tiene Editar ni Anular ni el menú ⋯; están dentro del detalle');
+  ok(!(await t.page.isVisible('#moves [data-edit]'))&&!(await t.page.isVisible('#moves [data-bv]'))&&!(await t.page.isVisible('#moves .mvhid')),'ux2: la fila no muestra Editar ni Anular sueltos; están en el ⋮ o dentro del detalle');
+  {const n=await t.page.locator('#moves .mvmore').count(),vis=await t.page.$$eval('#moves .mvmore',els=>els.every(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44&&r.right<=window.innerWidth&&/Opciones de/.test(e.getAttribute('aria-label'))}));
+   ok(n>0&&vis,'gastos: cada fila tiene un ⋮ vertical a la derecha de 44 px con nombre accesible ('+n+')');
+   await t.page.click('#moves .mvmore >> nth=0');await t.page.waitForTimeout(200);
+   ok(/Ver detalle/.test(await t.page.textContent('#pkL')),'gastos: el ⋮ abre un menú con «Ver detalle»');
+   await t.page.keyboard.press('Escape');await t.page.evaluate(()=>{const p=document.getElementById('pick');if(p&&p.close)try{p.close()}catch(_){}});await t.page.waitForTimeout(150);
+   await t.page.click('#btnMvSel');await t.page.waitForTimeout(250);
+   ok(await t.page.evaluate(()=>document.querySelectorAll('#moves .mvmore').length===0&&!document.getElementById('mvBulk').hidden&&document.getElementById('mbVoid').disabled),'gastos: «Seleccionar» oculta los ⋮ y muestra la barra con Anular desactivado');
+   const nOk=await t.page.locator('#moves .mvw[data-ms="1"]').count();
+   if(nOk>0){await t.page.click('#moves .mvw[data-ms="1"] >> nth=0');await t.page.waitForTimeout(250);
+    ok(await t.page.evaluate(()=>!document.getElementById('mbVoid').disabled&&/1 gasto/.test(document.getElementById('mvBulkN').textContent)),'gastos: elegir un gasto lo cuenta y habilita Anular');
+    await t.page.click('#mbVoid');await t.page.waitForTimeout(200);
+    ok(/Sí, anular/.test(await t.page.textContent('#pkL'))&&!t.calls.some(c=>c.startsWith('cuentas_expense_void')),'gastos: anular en lote pide confirmación y no hace nada antes');
+    await t.page.click('#pkL [data-k="1"]').catch(()=>{});await t.page.waitForTimeout(200)}
+   await t.page.click('#btnMvSel');await t.page.waitForTimeout(250);
+   ok(await t.page.evaluate(()=>document.querySelectorAll('#moves .mvmore').length>0&&document.getElementById('mvBulk').hidden),'gastos: «Listo» vuelve a mostrar los ⋮');}
   if(process.env.SHOT)await t.page.screenshot({path:'/tmp/list1.png'});
   await t.page.click('#moves details.mv:has([data-be="e2"]) summary');await t.page.waitForTimeout(200);
   if(process.env.SHOT)await t.page.screenshot({path:'/tmp/list2.png'});
@@ -904,7 +919,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(await nRows()===250&&!(await t.page.isVisible('#btnMore')),'paginado: al llegar al final desaparece «Ver más» (250)');
  t=await mk(b,{lk:{many:true}});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#moves details.mv');
  await t.page.fill('#mvQ','Gasto 7');await t.page.waitForFunction(()=>document.querySelectorAll('#moves details.mv').length===250,null,{timeout:4000}).catch(()=>{});
- ok(await t.page.evaluate(()=>[...document.querySelectorAll('#moves details.mv')].filter(e=>!e.hidden).length)===11,'paginado: buscar trae todo y filtra también lo viejo (Gasto 7, 70–79, 7 → 11)');
+ ok(await t.page.evaluate(()=>[...document.querySelectorAll('#moves .mvw')].filter(e=>!e.hidden).length)===11,'paginado: buscar trae todo y filtra también lo viejo (Gasto 7, 70–79, 7 → 11)');
 
  // gobierno visible: cada movimiento muestra quién lo cargó, anuló, editó o confirmó
  t=await mk(b,{lk:{gov:true}});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#moves details.mv');
