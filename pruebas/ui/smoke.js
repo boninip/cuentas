@@ -646,7 +646,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  {const c=t.calls.find(c=>c.startsWith('cuentas_expense_add'));ok(c&&!c.includes('p_notes')&&new RegExp('"p_occurred_on":"'+new Date().getFullYear()).test(c),'formulario: sin fecha ni nota usa hoy y no manda notas');}
  t=await mk(b);await openExp(t);await t.page.click('#btnDate');await t.page.fill('#eDate','2026-12-01');await t.page.selectOption('#eRep','monthly');
  ok(/↻/.test(await t.page.textContent('#eDateLbl')),'formulario: avisa en el botón que se repite');
- {const bx=await t.page.evaluate(()=>[...document.querySelectorAll('.xbtns .sec')].map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.top),Math.round(r.width)]}));ok(bx.length===3&&bx.every(x=>x[0]===bx[0][0])&&Math.max(...bx.map(x=>x[1]))-Math.min(...bx.map(x=>x[1]))<=1,'formulario: los tres botones (fecha, notas, foto) van en una fila y del mismo ancho')}
+ {const bx=await t.page.evaluate(()=>[...document.querySelectorAll('.xbtns .sec')].filter(b=>b.offsetParent).map(b=>{const r=b.getBoundingClientRect();return [Math.round(r.top),Math.round(r.width)]}));ok(bx.length>=3&&bx.every(x=>x[0]===bx[0][0])&&Math.max(...bx.map(x=>x[1]))-Math.min(...bx.map(x=>x[1]))<=1,'formulario: los botones (fecha, notas, foto y ticket) van en una fila y del mismo ancho')}
  await t.page.fill('#eDesc','Expensas');await t.page.fill('#eAmt','1000');await t.page.click('#btnExpense');await t.page.waitForTimeout(400);
  ok(t.calls.some(c=>c.startsWith('cuentas_recurring_save')&&c.includes('"p_start":"2026-12-01"')),'formulario: el gasto repetido arranca en la fecha elegida');
  t=await mk(b,{lk:{notes:true}});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});
@@ -1240,9 +1240,10 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await P.evaluate(()=>document.getElementById('actNew').hidden),'CUE-QA-PTO-01 actividad: la primera vez no hay puntito (queda como base)');
   await P.evaluate(()=>{Object.keys(localStorage).filter(k=>k.startsWith('cuentas_act_seen_')).forEach(k=>localStorage.setItem(k,'1'))});
   await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(1200);
+  await P.waitForFunction(()=>!document.getElementById('actNew').hidden,null,{timeout:8000}).catch(()=>{});
   const d1=await P.evaluate(()=>{const e=document.getElementById('actNew');const r=e.getBoundingClientRect();return {hid:e.hidden,w:r.width}});
   ok(!d1.hid&&d1.w>=8,'CUE-QA-PTO-02 actividad: con movimientos nuevos aparece el puntito rojo en la pestaña ('+JSON.stringify(d1)+')');
-  await P.click('#tabbar [data-tb=actividad]');await P.waitForTimeout(500);
+  await P.click('#tabbar [data-tb=actividad]');await P.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('cuentas_act_seen_')&&localStorage.getItem(k)!=='1'),null,{timeout:8000}).catch(()=>{});await P.waitForTimeout(300);
   ok(await P.evaluate(()=>document.getElementById('actNew').hidden),'CUE-QA-PTO-03 actividad: al abrir la pestaña el puntito se va');
   await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(1200);
   ok(await P.evaluate(()=>document.getElementById('actNew').hidden),'CUE-QA-PTO-04 actividad: lo ya visto no vuelve a marcar el puntito');}
@@ -1252,4 +1253,13 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await P.isHidden('#cPending')&&await P.isVisible('#cRecent'),'CUE-QA-ACT-04 actividad: sin pendientes no se muestra la tarjeta vacía y arranca «Movimientos recientes»');
   t=await mk(b,{lk:{recent:true}});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('#tabbar [data-tb=actividad]');await t.page.waitForTimeout(800);
   ok(await t.page.isVisible('#cPending')&&await t.page.isVisible('#pending'),'CUE-QA-ACT-05 actividad: con pendientes la tarjeta aparece arriba');}
+ {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:390,height:800});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(300);
+  await P.click('#groups [data-g]');await P.waitForSelector('#vGroup:not([hidden])');await P.waitForTimeout(500);await P.click('#fab');await P.waitForTimeout(700);
+  const f=await P.evaluate(()=>{const r=id=>document.getElementById(id).getBoundingClientRect();const xs=[...document.querySelectorAll('.xbtns > button')].filter(b=>b.offsetParent).map(b=>Math.round(b.getBoundingClientRect().top));return {sym:document.getElementById('eCurSym').textContent,code:document.getElementById('eCurCode').textContent,xs,recH:r('eRecent').height,amtTop:r('eAmt').top,close:getComputedStyle(document.getElementById('btnExpClose')).display}});
+  ok(f.sym==='$'&&f.code==='ARS','CUE-QA-NG-01 nuevo gasto: el importe muestra el símbolo y la moneda ('+f.sym+' '+f.code+')');
+  ok(f.xs.length===4&&new Set(f.xs).size===1,'CUE-QA-NG-02 nuevo gasto: Hoy, Notas, Foto y Ticket van en una sola fila ('+f.xs+')');
+  ok(f.recH<=50,'CUE-QA-NG-03 nuevo gasto: los recientes van en una sola fila deslizable y no empujan el importe ('+f.recH+')');
+  ok(f.close==='none','CUE-QA-NG-04 nuevo gasto: no hay «Cancelar» repetido abajo (queda la flecha de volver)');
+  await P.click('#hdrBack');await P.waitForTimeout(400);
+  ok(await P.isVisible('#gTop')&&await P.isHidden('#eAmt'),'CUE-QA-NG-05 nuevo gasto: la flecha de volver cierra el formulario');}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
