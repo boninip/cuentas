@@ -1051,7 +1051,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   // 8) gasto rápido por defecto: monto con foco, «Pagué yo» + «entre todos», 1 toque al botón
   t=await mk(b,{});await t.page.goto(URL);await t.page.waitForSelector('[data-g]',{timeout:90000});await t.page.click('[data-g]');await t.page.waitForSelector('#fab:not([hidden])',{timeout:30000});
   await t.page.click('#fab');await t.page.waitForTimeout(300);
-  ok(await t.page.evaluate(()=>document.activeElement&&document.activeElement.id==='eAmt'),'CUE-QA-108 gasto rápido: al abrir queda el foco en el importe');
+  ok(await t.page.evaluate(()=>document.activeElement&&['eDesc','eAmt'].includes(document.activeElement.id)),'CUE-QA-108 gasto rápido: al abrir queda el foco en el primer campo vacío (descripción, o importe si ya hay descripción)');
   ok(/Pagaste vos/.test(await t.page.textContent('#btnRep'))&&/entre todos/.test(await t.page.textContent('#btnRep')),'CUE-QA-108 gasto rápido: por defecto «Pagaste vos · entre todos»');
   await t.page.fill('#eAmt','1500');await t.page.click('#btnExpense');await t.page.waitForTimeout(600);
   ok(t.calls.some(c=>c.startsWith('cuentas_expense_add')&&c.includes('150000')),'CUE-QA-109 gasto rápido: monto → Guardar llama cuentas_expense_add con el importe');
@@ -1238,6 +1238,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
 
  {t=await mk(b,{lk:{recent:true,noPend:true}});const P=t.page;await P.setViewportSize({width:390,height:800});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(600);
   ok(await P.evaluate(()=>document.getElementById('actNew').hidden),'CUE-QA-PTO-01 actividad: la primera vez no hay puntito (queda como base)');
+  await P.waitForFunction(()=>Object.keys(localStorage).some(k=>k.startsWith('cuentas_act_seen_')),null,{timeout:8000}).catch(()=>{});
   await P.evaluate(()=>{Object.keys(localStorage).filter(k=>k.startsWith('cuentas_act_seen_')).forEach(k=>localStorage.setItem(k,'1'))});
   await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(1200);
   await P.waitForFunction(()=>!document.getElementById('actNew').hidden,null,{timeout:8000}).catch(()=>{});
@@ -1262,4 +1263,10 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(f.close==='none','CUE-QA-NG-04 nuevo gasto: no hay «Cancelar» repetido abajo (queda la flecha de volver)');
   await P.click('#hdrBack');await P.waitForTimeout(400);
   ok(await P.isVisible('#gTop')&&await P.isHidden('#eAmt'),'CUE-QA-NG-05 nuevo gasto: la flecha de volver cierra el formulario');}
+
+ {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:390,height:800});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(300);
+  await P.click('#groups [data-g]');await P.waitForSelector('#vGroup:not([hidden])');await P.waitForTimeout(500);await P.click('#fab');await P.waitForTimeout(700);
+  ok(await P.evaluate(()=>document.activeElement.id==='eDesc'),'CUE-QA-FOC-01 nuevo gasto: el cursor arranca en la descripción, que es el primer campo');
+  await P.keyboard.type('Pizzas');await P.keyboard.press('Enter');await P.waitForTimeout(200);
+  ok(await P.evaluate(()=>document.activeElement.id==='eAmt'),'CUE-QA-FOC-02 nuevo gasto: Enter en la descripción pasa al importe');}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
