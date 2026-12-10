@@ -283,6 +283,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok((await t.page.locator('#moves .cat-av').count())>0&&!/Comida y bebida/.test(await t.page.textContent('#moves')),'lista: la categoría se ve con el ícono, sin repetir el texto');
  ok(await t.page.evaluate(()=>{const g=document.getElementById('vGroup');const ib=[...g.querySelectorAll('.gtop .ib'),document.getElementById('hdrBack')];return ib.length===2&&ib.every(x=>{const r=x.getBoundingClientRect();return r.width>=44&&r.height>=44})&&!!document.getElementById('btnInvite')&&/persona/.test(document.getElementById('gPeople').textContent)&&document.getElementById('gMeta').hidden}),'grupo simple: volver y ajustes miden 44 px, el chip dice cuántas personas y no se repite «abierto»');
  ok(await t.page.evaluate(()=>/Bruno/.test(document.getElementById('gWho').textContent)),'grupo simple: el saldo dice con quién (nombre y monto)');
+ ok(await t.page.evaluate(()=>/[−+]\$/.test(document.getElementById('gWho').textContent)),'CUE-QA-SGN-06 el resumen del grupo muestra el monto con signo');
  ok(await t.page.evaluate(()=>[...document.querySelectorAll('#vGroup .qa .qb')].map(x=>x.textContent.trim()).join('|')==='Saldar deuda|Saldos|Análisis'&&!document.querySelector('#vGroup .cta2')),'grupo simple: una sola fila de 3 accesos');
  ok(await t.page.evaluate(()=>!!document.querySelector('#moves .cat-av svg')),'lista: ícono de categoría');
  await t.page.click('#btnAna');await t.page.waitForTimeout(200);
@@ -741,6 +742,8 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   const heads=await t.page.$$eval('#moves .mon',els=>els.map(e=>e.textContent));
   ok(heads.length===2&&/10 sep/.test(heads[0])&&/9 sep/.test(heads[1])&&(await t.page.$$('#moves .mon .dtot')).length===2,'ux2: la lista va agrupada por día (lo más nuevo arriba) con el total de cada día ('+heads.join(' | ')+')');
   const mt=await t.page.textContent('#moves');ok(/te toca/.test(mt)&&/te deben/.test(mt),'ux2: cada gasto dice «te toca» o «te deben»');
+  {const rs=await t.page.$$eval('#moves .mr',els=>els.map(e=>e.textContent.replace(/\s+/g,' ').trim()));const tt=rs.filter(x=>/te toca/.test(x)),td=rs.filter(x=>/te deben/.test(x));
+   ok(tt.length>0&&td.length>0&&tt.every(x=>/^−(US)?\$/.test(x))&&td.every(x=>/^\+(US)?\$/.test(x)),'CUE-QA-SGN-05 en cada gasto, «te toca» lleva − y «te deben» lleva + pegado al peso ('+rs.join(' | ')+')');}
   ok(!(await t.page.isVisible('#moves [data-edit]'))&&!(await t.page.isVisible('#moves [data-bv]'))&&(await t.page.locator('#moves .mvmore').count())===0,'ux2: la fila no tiene Editar ni Anular ni el menú ⋯; están dentro del detalle');
   if(process.env.SHOT)await t.page.screenshot({path:'/tmp/list1.png'});
   await t.page.click('#moves details.mv:has([data-be="e2"]) summary');await t.page.waitForTimeout(200);
