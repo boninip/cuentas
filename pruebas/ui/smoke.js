@@ -1279,4 +1279,8 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   await P.click('#stSub [data-chip=owe]');await P.waitForTimeout(700);
   ok(await P.evaluate(()=>!document.getElementById('pick').hidden||!document.getElementById('vSettle').hidden||!document.getElementById('vGroup').hidden),'CUE-QA-FIL-02 inicio: tocar el chip «Debés» abre Saldar deuda');
   ok(await P.evaluate(()=>document.querySelector('[data-hp=balance]').hidden),'CUE-QA-FIL-03 inicio: tocar el chip «Debés» no abre Balance');}
+ {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:392,height:820});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(800);
+  const z=await P.evaluate(()=>['#hAna','.hchip.hbtn','#optNew','#btnGS'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [Math.round(r.width),Math.round(r.height)]}));
+  ok(z.every(x=>x[0]===44&&x[1]===44),'CUE-QA-ICO-01 inicio: Análisis, Saldar, + y buscar son íconos de 44×44 ('+JSON.stringify(z)+')');
+  ok((await P.textContent('#hAna')).trim()===''&&(await P.getAttribute('.hchip.hbtn','aria-label'))==='Saldar'&&(await P.getAttribute('#optNew','aria-label'))==='Nuevo grupo','CUE-QA-ICO-02 inicio: los íconos no llevan texto y tienen nombre accesible');}
 await b.close();console.log(fails?fails+' fallas':'todo ok');process.exit(fails?1:0)})();
