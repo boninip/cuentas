@@ -49,7 +49,7 @@ button{background:var(--accent);color:var(--accent-fg);border:0;border-radius:14
 button.warm{background:var(--warm);color:var(--warm-fg)}
 button.sec{background:transparent;color:var(--primario-txt);border:1px solid var(--texto-sec);box-shadow:none}
 button:disabled{opacity:.5}
-.row{display:flex;gap:8px;flex-wrap:wrap}.gacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.gacts .sec{min-height:44px;padding:8px 6px!important;font-size:.9rem;line-height:1.15;white-space:normal;margin:0;width:100%}.gacts .sec[hidden]{display:none}.row>*{flex:1;min-width:120px}.grow{display:flex;align-items:center;border-bottom:1px solid var(--line)}.grow .opt{border-bottom:0;flex:1;min-width:0}.grow.on{background:var(--tile)}.gmore{flex:none;width:44px;height:44px;min-height:0;margin:0 -10px 0 0;padding:0;border-radius:50%;background:transparent;color:var(--muted);box-shadow:none;display:grid;place-items:center}.gck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;color:#fff}.gck.on{background:var(--accent);border-color:var(--accent)}.gbulk{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:0 6px 18px rgb(var(--sombra-rgb)/.18)}.gbulk[hidden]{display:none}.gbulk b{flex:1;font-size:.95rem}.gbulk .sec{width:auto;margin:0;min-height:44px;padding:8px 14px}body.gsel .fab{display:none}.row>*{flex:1;min-width:120px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.gacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.gacts .sec{min-height:44px;padding:8px 6px!important;font-size:.9rem;line-height:1.15;white-space:normal;margin:0;width:100%}.gacts .sec[hidden]{display:none}.row>*{flex:1;min-width:120px}.grow{display:flex;align-items:center;border-bottom:1px solid var(--line)}.grow .opt{border-bottom:0;flex:1;min-width:0}.grow.on{background:var(--tile)}.gmore{flex:none;width:44px;height:44px;min-height:0;margin:0 -10px 0 0;padding:0;border-radius:50%;background:transparent;color:var(--muted);box-shadow:none;display:grid;place-items:center}.gck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;color:#fff}.gck.on{background:var(--accent);border-color:var(--accent)}.gbulk{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:0 6px 18px rgb(var(--sombra-rgb)/.18)}.gbulk[hidden]{display:none}.gbulk b{flex:1;font-size:.95rem}.gbulk .sec{width:auto;margin:0;min-height:44px;padding:8px 14px}body.gsel .fab{display:none}body.msel .fab{display:none}.mvw{position:relative}.mvw>details.mv>summary{padding-right:36px}.mvmore{position:absolute;right:0;top:8px}.mvw.msel{padding-left:34px}.mvw.msel.on{background:var(--tile)}.mvck{position:absolute;left:0;top:22px}.row>*{flex:1;min-width:120px}
 .muted{color:var(--muted);font-size:.9rem}.bad{color:var(--bad)}.good{color:var(--good)}
 .item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .item:first-child{border-top:0}
@@ -366,6 +366,7 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
 </div>
 </section>
 
+<div class="gbulk" id="mvBulk" role="region" aria-label="Acciones sobre los gastos elegidos" hidden><b id="mvBulkN" aria-live="polite"></b><button type="button" class="sec" id="mbVoid">Anular</button></div>
 <div class="gbulk" id="gBulk" role="region" aria-label="Acciones sobre los grupos elegidos" hidden><b id="gBulkN" aria-live="polite"></b><button type="button" class="sec" id="gbArch">Archivar</button><button type="button" class="sec" id="gbDel">Eliminar</button></div>
 <button class="fab" id="fab" hidden aria-label="Agregar gasto"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="fl">Gasto</span></button>
 <input type="file" id="rcptAddIn" accept="image/*" hidden>
@@ -447,7 +448,7 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
    <div class="savebar"><button id="btnExpense">Guardar gasto</button><div class="sb2"><button class="lnk" id="btnEditCancel" hidden>Cancelar edición</button><button class="lnk" id="btnExpClose">Cancelar</button></div></div>
   </details>
   <div class="card" id="cProps" hidden><h2>Propuestas pendientes</h2><p class="muted">Leer no es consentir: tu decisión queda ligada a esta versión exacta de la propuesta.</p><div id="props"></div></div>
-  <div class="feed"><h2>Gastos</h2><div class="search" id="mvSearch" hidden><span class="si" aria-hidden="true"></span><input id="mvQ" type="search" placeholder="Buscar por descripción, persona o categoría" aria-label="Buscar movimientos" autocomplete="off"></div><p id="mvNone" class="muted" hidden>No encontré movimientos con eso.</p><div id="moves"></div><button class="lnk" id="btnMore" hidden></button><button class="lnk" id="btnVoided" hidden></button></div>
+  <div class="feed"><div class="sech"><h2>Gastos</h2><button type="button" class="lnk" id="btnMvSel" hidden>Seleccionar</button></div><div class="search" id="mvSearch" hidden><span class="si" aria-hidden="true"></span><input id="mvQ" type="search" placeholder="Buscar por descripción, persona o categoría" aria-label="Buscar movimientos" autocomplete="off"></div><p id="mvNone" class="muted" hidden>No encontré movimientos con eso.</p><div id="moves"></div><button class="lnk" id="btnMore" hidden></button><button class="lnk" id="btnVoided" hidden></button></div>
  </div>
 
  <div data-pane="analisis" hidden>
@@ -1409,6 +1410,13 @@ function paintGroup(id,ran,arr){
  {const bm=$('btnMore');bm.hidden=!mvMore;bm.textContent='Ver movimientos anteriores (mostrando los últimos '+mv.length+')'}
  {const vb=$('btnVoided');vb.hidden=!nVoid;vb.textContent=showVoided?'Ocultar anulados':'Ver anulados ('+nVoid+')'}
  let lastYm=null,lastDay=null;
+ if(mvGidSel!==gid){mvGidSel=gid;mvSelMode=false;mvPick.clear()}
+ const canSelM=m=>m.kind==='expense'&&!m.voided&&(m.created_by===myId||(me&&me.role==='admin'));
+ const mvWrap=(m,h)=>{const on=mvSelMode&&mvPick.has(m.id),sel=mvSelMode&&canSelM(m);
+  const mm=(!mvSelMode&&!m.voided)?`<button type="button" class="gmore mvmore" data-mm="${m.id}" aria-label="Opciones de ${esc(m.description||(m.kind==='expense'?'este gasto':'este movimiento'))}" aria-haspopup="dialog">${ic('dotsv',20)}</button>`:'';
+  const ck=sel?`<span class="gck mvck${on?' on':''}" aria-hidden="true">${on?ic('check',14):''}</span>`:'';
+  return `<div class="mvw${mvSelMode?' msel':''}${on?' on':''}" data-mid="${m.id}"${mvSelMode?` data-ms="${sel?1:0}"`:''}>${ck}${h}${mm}</div>`};
+ {const any=rows.some(canSelM);$('btnMvSel').hidden=!any&&!mvSelMode;$('btnMvSel').textContent=mvSelMode?'Listo':'Seleccionar';document.body.classList.toggle('msel',mvSelMode);$('mvBulk').hidden=!mvSelMode;$('mvBulkN').textContent=mvPick.size?(mvPick.size===1?'1 gasto':mvPick.size+' gastos'):'Elegí gastos';$('mbVoid').disabled=!mvPick.size}
  $('moves').innerHTML=rows.length?rows.map(m=>{
   const isE=m.kind==='expense';
   const isC=m.kind==='compensation';
@@ -1431,7 +1439,7 @@ function paintGroup(id,ran,arr){
    let pinfo='';
    if(m.paid_currency){const d=payDir(m.paid_currency,m.currency),r=Number(m.fx_rate),shown=d.inv?1/r:r;
     pinfo=`<div class="muted" style="flex-basis:100%">Pagó ${money(m.paid_amount_minor,m.paid_currency)} · cotización 1 ${esc(d.strong)} = ${fxStr(shown)} ${esc(d.weak)}${m.fx_source?' ('+esc(m.fx_source)+')':''}. Baja la deuda ${money(m.amount_minor,m.currency)}.${!m.confirmed&&!m.reversed&&m.to_user===myId?' Al confirmar aceptás el pago y esta cotización.':''}</div>`}
-   return hd+`<details class="mv"><summary><span class="av" aria-hidden="true">${ic('swap',20)}</span><span class="mb"><b>${who2}</b><small>${st}${m.paid_currency?(st?' · ':'')+'pagó '+money(m.paid_amount_minor,m.paid_currency):''}</small></span><span class="mr"><b>${money(m.amount_minor,m.currency)}</b></span></summary><div class="mvbody">${pinfo}${govHtml(m)}${act}</div></details>`;
+   return hd+mvWrap(m,`<details class="mv"><summary><span class="av" aria-hidden="true">${ic('swap',20)}</span><span class="mb"><b>${who2}</b><small>${st}${m.paid_currency?(st?' · ':'')+'pagó '+money(m.paid_amount_minor,m.paid_currency):''}</small></span><span class="mr"><b>${money(m.amount_minor,m.currency)}</b></span></summary><div class="mvbody">${pinfo}${govHtml(m)}${act}</div></details>`);
   }
   let mineTxt='';
   if(isE&&!m.voided&&m.shares){const sh=Number(m.shares[myId]||0);
@@ -1441,7 +1449,7 @@ function paintGroup(id,ran,arr){
   const rcBtn=isE?(rcpts[m.id]?`<div style="flex-basis:100%"><button class="sec" style="width:auto;margin:0" data-rv="${m.id}">${ic('receipt',18)} Ver comprobante</button></div>`:(!m.voided?`<div style="flex-basis:100%"><button class="sec" style="width:auto;margin:0" data-ra="${m.id}">${ic('camera',18)} Agregar foto del ticket</button></div>`:'')):'';
   const noteT=m.notes?`<div class="muted" style="flex-basis:100%">Nota: ${esc(m.notes)}</div>`:'';
   const cg=isE&&m.category?catBy(m.category):null;const fxT=isE&&m.fx_rate?`<div class="muted" style="flex-basis:100%">Cotización: 1 ${esc(m.currency)} = ${money(Math.round(Number(m.fx_rate)*100),cur)} (≈ ${money(Math.round(Number(m.amount_minor)*Number(m.fx_rate)),cur)})</div>`:'';
-  return hd+`<details class="mv"><summary><span class="av ${cg?'cat-av':isE?hue(m.from_user):''}" ${cg?`style="--ck:${KCOL(cg.color)}"`:''} aria-hidden="true">${cg?ic(cg.icon,20):isE?esc(name(m.from_user).charAt(0).toUpperCase()):ic('swap',20)}</span><span class="mb"><b>${esc(m.description||(isE?'Gasto':'Compensación'))}</b><small>${who}${isE?' · '+moneyS(m.amount_minor,m.currency):''}${st?' · ':''}${st}</small></span><span class="mr">${mineTxt||`<b>${money(m.amount_minor,m.currency)}</b>`}</span></summary><div class="mvbody">${rep}${noteT}${fxT}${govHtml(m)}${rcBtn}${isE&&!m.voided&&group&&group.status==='open'?`<div class="mvact"><button class="sec" data-rp="${m.id}">Repetir este gasto</button></div>`:''}${isE&&!m.voided&&act.includes('data-edit')?`<div class="mvact"><button class="sec" data-be="${m.id}">Editar</button><button class="sec" data-bv="${m.id}">Anular</button></div>`:''}${act}</div></details>`}).join(''):'<div style="text-align:center;padding:18px 0"><div class="tile" style="margin:0 auto 10px;width:56px;height:56px">'+ic('receipt',28)+'</div><b>Todavía no hay gastos</b><p class="muted" style="margin:4px 0 0">Tocá «Agregar gasto» para cargar el primero.</p></div>';
+  return hd+mvWrap(m,`<details class="mv"><summary><span class="av ${cg?'cat-av':isE?hue(m.from_user):''}" ${cg?`style="--ck:${KCOL(cg.color)}"`:''} aria-hidden="true">${cg?ic(cg.icon,20):isE?esc(name(m.from_user).charAt(0).toUpperCase()):ic('swap',20)}</span><span class="mb"><b>${esc(m.description||(isE?'Gasto':'Compensación'))}</b><small>${who}${isE?' · '+moneyS(m.amount_minor,m.currency):''}${st?' · ':''}${st}</small></span><span class="mr">${mineTxt||`<b>${money(m.amount_minor,m.currency)}</b>`}</span></summary><div class="mvbody">${rep}${noteT}${fxT}${govHtml(m)}${rcBtn}${isE&&!m.voided&&group&&group.status==='open'?`<div class="mvact"><button class="sec" data-rp="${m.id}">Repetir este gasto</button></div>`:''}${isE&&!m.voided&&act.includes('data-edit')?`<div class="mvact"><button class="sec" data-be="${m.id}">Editar</button><button class="sec" data-bv="${m.id}">Anular</button></div>`:''}${act}</div></details>`)}).join(''):'<div style="text-align:center;padding:18px 0"><div class="tile" style="margin:0 auto 10px;width:56px;height:56px">'+ic('receipt',28)+'</div><b>Todavía no hay gastos</b><p class="muted" style="margin:4px 0 0">Tocá «Agregar gasto» para cargar el primero.</p></div>';
  $('moves').querySelectorAll('[data-be]').forEach(b=>b.onclick=()=>{const q=document.querySelector('[data-edit="'+b.dataset.be+'"]');if(q)q.click()});
  $('moves').querySelectorAll('[data-bv]').forEach(b=>b.onclick=()=>{const id=b.dataset.bv,m=mv.find(x=>x.id===id),q=document.querySelector('[data-void="'+id+'"]');if(!m||!q)return;pickGroup('¿Anular este gasto?',[{icon:'close',name:'Sí, anular',sub:(m.description||'Gasto')+' · '+moneyS(m.amount_minor,m.currency),f:()=>q.click()},{icon:'back',name:'No, volver',f:()=>{}}],x=>x.f())});
  $('moves').querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>showReceipt(b.dataset.rv));
@@ -2069,7 +2077,7 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.add
 $('mvQ').addEventListener('input',()=>{
  const q=anNorm($('mvQ').value.trim());let n=0;
  if(q&&mvMore&&!mvQBusy){mvQBusy=true;loadAllMovs().then(()=>{mvQBusy=false;$('mvQ').dispatchEvent(new Event('input'))}).catch(e=>{mvQBusy=false;say(e.message,true)});return}
- [...$('moves').children].forEach(el=>{if(el.tagName==='DETAILS'){const hit=!q||anNorm(el.textContent).includes(q);el.hidden=!hit;if(hit)n++}else el.hidden=!!q});
+ [...$('moves').children].forEach(el=>{if(el.tagName==='DETAILS'||el.classList.contains('mvw')){const hit=!q||anNorm(el.textContent).includes(q);el.hidden=!hit;if(hit)n++}else el.hidden=!!q});
  $('mvNone').hidden=!(q&&!n);
 });
 function csvCell(v){const t=String(v==null?'':v);return /[";\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t}
@@ -2327,6 +2335,31 @@ $('btnExpense').onclick=busy($('btnExpense'),async()=>{
  $('eDesc').value='';$('eAmt').value='';await openGroup(gid);
  if(!wasEdit&&!rcptMsg&&newId){const nid=newId;sayAct('Gasto guardado.',[{label:'Deshacer',fn:()=>busy($('btnExpense'),async()=>{await rpc('cuentas_expense_void',{p_expense:nid,p_reason:'deshecho al instante'});await openGroup(gid);say('Gasto deshecho. Queda anulado en el historial.')})()},{label:'Cargar otro',fn:()=>$('fab').click()}]);return}
  say((wasEdit?'Gasto editado: el anterior quedó anulado.':'Gasto guardado.')+rcptMsg,!!rcptMsg);
+});
+let mvSelMode=false,mvGidSel=null;const mvPick=new Set();
+const MM_ICON={rp:'receipt',be:'edit',bv:'close',conf:'check',pcancel:'close',prev:'close',crev:'close',rv:'camera',ra:'camera'};
+function mvMenu(id){
+ const w=document.querySelector('#moves [data-mid="'+id+'"]');if(!w)return;
+ const d=w.querySelector('details'),title=((w.querySelector('.mb b')||{}).textContent||'Movimiento').trim();
+ const it=[{name:'Ver detalle',icon:'right',f:()=>{d.open=true;w.scrollIntoView({behavior:'smooth',block:'center'})}}];
+ w.querySelectorAll('.mvbody button').forEach(b=>{if(b.closest('.mvhid')||b.hidden)return;const k=Object.keys(b.dataset).find(x=>MM_ICON[x]);const n=(b.textContent||'').replace(/\s+/g,' ').trim();if(!k||!n)return;it.push({name:n,icon:MM_ICON[k],f:()=>b.click()})});
+ pickGroup(title,it,o=>o.f(),true);
+}
+$('moves').addEventListener('click',e=>{
+ const mm=e.target.closest('[data-mm]');if(mm){mvMenu(mm.dataset.mm);return}
+ if(!mvSelMode)return;const w=e.target.closest('.mvw');if(!w)return;
+ e.preventDefault();e.stopPropagation();
+ if(w.dataset.ms!=='1'){say('Solo se pueden elegir gastos que cargaste vos (o cualquiera si administrás el grupo).',true);return}
+ const id=w.dataset.mid;mvPick.has(id)?mvPick.delete(id):mvPick.add(id);openGroup(gid).catch(er=>say(er.message,true));
+},true);
+$('btnMvSel').onclick=()=>{mvSelMode=!mvSelMode;mvPick.clear();openGroup(gid).catch(e=>say(e.message,true))};
+$('mbVoid').onclick=()=>gConfirm('¿Anular '+mvPick.size+(mvPick.size===1?' gasto?':' gastos?'),'Si alguno ya tiene pagos confirmados, se crea una propuesta de anulación en lugar de anularlo directo','Sí, anular',async()=>{
+ const ids=[...mvPick];let ok=0,prop=0;const no=[];
+ for(const id of ids){const m=mv.find(x=>x.id===id);try{
+  try{await rpc('cuentas_expense_void',{p_expense:id,p_reason:null});ok++}catch(e){if(!/propuesta/i.test(e.message))throw e;await rpc('cuentas_proposal_create',{p_kind:'void_expense',p_target:id,p_reason:null});prop++}
+ }catch(e){no.push(((m&&m.description)||'Gasto')+' ('+(e.message||'error')+')')}}
+ mvSelMode=false;mvPick.clear();await openGroup(gid);
+ say((ok?'Se anularon '+ok+(ok===1?' gasto. ':' gastos. '):'')+(prop?'Se crearon '+prop+(prop===1?' propuesta de anulación (el gasto ya tenía pagos confirmados). ':' propuestas de anulación (ya tenían pagos confirmados). '):'')+(no.length?'Omitidos: '+no.join('; ')+'.':''),!ok&&!prop);
 });
 let mvQBusy=false,sug=[],payBy={},guestIds=new Set(),mvAll=[],showVoided=false;
 const nm=u=>{const m=group.members.find(x=>x.user_id===u);return (m&&m.display_name)||'Miembro '+String(u).slice(0,4)};
