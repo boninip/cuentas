@@ -1293,6 +1293,10 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   await P.click('#hdrBack');await P.waitForTimeout(500);
   ok(await P.isVisible('[data-hp=grupos] [data-g]')&&/^[+−]/.test((await P.textContent('[data-g] .mr b')).trim()),'CUE-QA-TAB-05 volver a Grupos; el saldo lleva signo (+/−)');}
  {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:392,height:820});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(800);
+  ok(await P.evaluate(()=>{const e=document.getElementById('dInstall');return !e.hidden&&/Instalar la app/.test(e.textContent)&&document.getElementById('dInstallHint').hidden}),'CUE-QA-INS-01 en el navegador, «Instalar la app» se ve siempre (aunque Chrome no ofrezca el botón)');
+  await P.evaluate(()=>document.getElementById('dInstall').click());
+  ok(await P.evaluate(()=>!document.getElementById('dInstallHint').hidden&&/Instalar app/.test(document.getElementById('dInstallHint').textContent)),'CUE-QA-INS-02 sin oferta de Chrome, el toque explica cómo instalarla');}
+ {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:392,height:820});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(800);
   const pos=()=>P.evaluate(()=>{const r=e=>{const x=document.querySelector(e).getBoundingClientRect();return {l:Math.round(x.left),r:Math.round(x.right),vis:!document.querySelector(e).hidden}};return {logo:r('#logo'),back:r('#hdrBack'),av:r('#avatar')}});
   const p0=await pos();await P.click('[data-g]');await P.waitForTimeout(900);const p1=await pos();
   ok(p1.back.vis&&!p0.back.vis&&p0.logo.l===p1.logo.l,'CUE-QA-NAV-02 la flecha de volver no mueve el logo (inicio '+p0.logo.l+' · grupo '+p1.logo.l+')');
