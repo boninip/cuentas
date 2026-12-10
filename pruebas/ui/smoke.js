@@ -1292,8 +1292,13 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(await P.isVisible('[data-hp=anaglobal]'),'CUE-QA-TAB-04 Análisis se abre desde la fila');
   await P.click('#hdrBack');await P.waitForTimeout(500);
   ok(await P.isVisible('[data-hp=grupos] [data-g]')&&/^[+−]/.test((await P.textContent('[data-g] .mr b')).trim()),'CUE-QA-TAB-05 volver a Grupos; el saldo lleva signo (+/−)');}
+ {t=await mk(b,{lk:{many:true}});const P=t.page;await P.addInitScript(()=>{const o=window.matchMedia.bind(window);window.matchMedia=q=>/display-mode:\s*standalone/.test(q)?{matches:true,media:q,addEventListener(){},removeEventListener(){},addListener(){},removeListener(){}}:o(q)});await P.setViewportSize({width:392,height:820});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(800);
+  ok(await P.evaluate(()=>{const u=document.getElementById('dUpdate'),i=document.getElementById('dInstall');return !u.hidden&&/Buscar actualización/.test(u.textContent)&&i.hidden}),'CUE-QA-INS-04 con la app instalada se ve «Buscar actualización» y no «Instalar la app»');
+  const nav=P.waitForEvent('framenavigated',{timeout:6000}).then(()=>true).catch(()=>false);await P.evaluate(()=>document.getElementById('dUpdate').click());
+  ok(await nav,'CUE-QA-INS-05 «Buscar actualización» recarga la app para traer la versión nueva');}
  {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:392,height:820});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(800);
   ok(await P.evaluate(()=>{const e=document.getElementById('dInstall');return !e.hidden&&/Instalar la app/.test(e.textContent)&&document.getElementById('dInstallHint').hidden}),'CUE-QA-INS-01 en el navegador, «Instalar la app» se ve siempre (aunque Chrome no ofrezca el botón)');
+  ok(await P.evaluate(()=>document.getElementById('dUpdate').hidden),'CUE-QA-INS-03 en el navegador no se muestra «Buscar actualización» (solo con la app instalada)');
   await P.evaluate(()=>document.getElementById('dInstall').click());
   ok(await P.evaluate(()=>!document.getElementById('dInstallHint').hidden&&/Instalar app/.test(document.getElementById('dInstallHint').textContent)),'CUE-QA-INS-02 sin oferta de Chrome, el toque explica cómo instalarla');}
  {t=await mk(b,{lk:{many:true}});const P=t.page;await P.setViewportSize({width:392,height:820});await P.goto(URL);await P.waitForSelector('[data-g]');await P.waitForTimeout(800);
