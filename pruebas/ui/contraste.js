@@ -62,7 +62,6 @@ console.log('Variables usadas sin definir y sin respaldo:',undef.length?undef.jo
 const old=['#637B55','#F7F5EA','#D7B96A','#2F4230','#EDF0DD','#1B241A','#16241A'].filter(c=>src.toUpperCase().includes(c));
 console.log('Restos de la paleta vieja:',old.length?old.join(', '):'ninguno');if(old.length)fails++;
 // sin degradados decorativos: el único permitido es el velo de legibilidad sobre la foto
-const grads=src.split('\n').filter(l=>!/AV_COL/.test(l)).join('\n').match(/linear-gradient\([^)]*\)/g)||[]; // los colores de avatar de perfil (AV_COL) son elegibles por la persona y se aceptan aparte
-const nAv=(src.split('\n').find(l=>/AV_COL=/.test(l))||'').match(/linear-gradient/g)?.length||0;
-const okG=grads.length>0&&grads.every(g=>/#12201F/.test(g));console.log('Degradados:',grads.length,okG?'(solo velos de legibilidad sobre la foto; más '+nAv+' de avatar de perfil)':'FALLA');if(!okG)fails++;
+const grads=src.match(/linear-gradient\([^)]*\)/g)||[];
+const okG=grads.length>0&&grads.every(g=>/#12201F/.test(g));console.log('Degradados:',grads.length,okG?'(solo velos de legibilidad sobre la foto; avatares en colores sólidos de la paleta)':'FALLA');if(!okG)fails++;
 console.log(fails?`\n${fails} FALLAS`:'\ncontraste ok');process.exit(fails?1:0);
