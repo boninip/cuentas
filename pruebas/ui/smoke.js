@@ -284,7 +284,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(await t.page.evaluate(()=>{const g=document.getElementById('vGroup');const ib=[...g.querySelectorAll('.gtop .ib'),document.getElementById('hdrBack')];return ib.length===2&&ib.every(x=>{const r=x.getBoundingClientRect();return r.width>=44&&r.height>=44})&&!!document.getElementById('btnInvite')&&/persona/.test(document.getElementById('gPeople').textContent)&&document.getElementById('gMeta').hidden}),'grupo simple: volver y ajustes miden 44 px, el chip dice cuántas personas y no se repite «abierto»');
  ok(await t.page.evaluate(()=>/Bruno/.test(document.getElementById('gWho').textContent)),'grupo simple: el saldo dice con quién (nombre y monto)');
  ok(await t.page.evaluate(()=>/[−+]\$/.test(document.getElementById('gWho').textContent)),'CUE-QA-SGN-06 el resumen del grupo muestra el monto con signo');
- ok(await t.page.evaluate(()=>[...document.querySelectorAll('#vGroup .qa .qb')].map(x=>x.textContent.trim()).join('|')==='Saldar deuda|Saldos|Análisis'&&!document.querySelector('#vGroup .cta2')),'grupo simple: una sola fila de 3 accesos');
+ ok(await t.page.evaluate(()=>[...document.querySelectorAll('#vGroup .tbar .tp')].map(x=>x.textContent.trim()).join('|')==='Saldar|Saldos|Análisis'&&!document.querySelector('#vGroup .cta2')),'grupo simple: una sola fila de 3 accesos');
  ok(await t.page.evaluate(()=>!!document.querySelector('#moves .cat-av svg')),'lista: ícono de categoría');
  await t.page.click('#btnAna');await t.page.waitForTimeout(200);
  ok(/convertidos/.test(await t.page.textContent('#anBody')),'análisis: incluye gastos en otra moneda convertidos');
@@ -789,6 +789,18 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
    await t.page.click('#moves .mvmore >> nth=0');await t.page.waitForTimeout(200);
    ok(/Ver detalle/.test(await t.page.textContent('#pkL')),'gastos: el ⋮ abre un menú con «Ver detalle»');
    await t.page.keyboard.press('Escape');await t.page.evaluate(()=>{const p=document.getElementById('pick');if(p&&p.close)try{p.close()}catch(_){}});await t.page.waitForTimeout(150);
+   {const hasF=await t.page.isVisible('#btnMvF');
+    ok(!hasF||await t.page.isVisible('#btnMvS')&&await t.page.evaluate(()=>['btnMvS','btnMvF'].every(i=>{const r=document.getElementById(i).getBoundingClientRect();return r.width>=44&&r.height>=44})),'grupo: la barra es la de Inicio; buscar y filtrar (44 px) aparecen cuando hay varios gastos');
+    if(hasF){const n0=await t.page.locator('#moves .mvw').count();
+     await t.page.click('#btnMvF');await t.page.waitForTimeout(200);
+     ok(/Los que pagué yo/.test(await t.page.textContent('#pkL'))&&/Con anulados/.test(await t.page.textContent('#pkL')),'grupo: el filtro ofrece Todos, Los que pagué yo, Donde participo, Con comprobante y Con anulados');
+     await t.page.click('#pkL [data-k="2"]');await t.page.waitForTimeout(500);
+     ok(await t.page.isVisible('#mvFNote')&&/Donde participo/.test(await t.page.textContent('#mvFNote'))&&await t.page.evaluate(()=>document.getElementById('btnMvF').classList.contains('on')),'grupo: con filtro aparece «Filtro: … · Quitar» y el botón queda marcado');
+     await t.page.click('#btnMvFClear');await t.page.waitForTimeout(500);
+     ok((await t.page.locator('#moves .mvw').count())===n0&&!(await t.page.isVisible('#mvFNote')),'grupo: «Quitar» vuelve a la lista completa');
+     await t.page.click('#btnMvS');await t.page.waitForTimeout(150);
+     ok(await t.page.isVisible('#mvQ')&&(await t.page.getAttribute('#btnMvS','aria-expanded'))==='true','grupo: la lupa abre el buscador');
+     await t.page.click('#btnMvS');await t.page.waitForTimeout(150)}}
    await t.page.click('#btnMvSel');await t.page.waitForTimeout(250);
    ok(await t.page.evaluate(()=>document.querySelectorAll('#moves .mvmore').length===0&&!document.getElementById('mvBulk').hidden&&document.getElementById('mbVoid').disabled),'gastos: «Seleccionar» oculta los ⋮ y muestra la barra con Anular desactivado');
    const nOk=await t.page.locator('#moves .mvw[data-ms="1"]').count();
@@ -918,17 +930,25 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  await t.page.click('#btnMore');await t.page.waitForFunction(()=>document.querySelectorAll('#moves details.mv').length===250);
  ok(await nRows()===250&&!(await t.page.isVisible('#btnMore')),'paginado: al llegar al final desaparece «Ver más» (250)');
  t=await mk(b,{lk:{many:true}});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#moves details.mv');
- await t.page.fill('#mvQ','Gasto 7');await t.page.waitForFunction(()=>document.querySelectorAll('#moves details.mv').length===250,null,{timeout:4000}).catch(()=>{});
+ await t.page.click('#btnMvS');await t.page.fill('#mvQ','Gasto 7');await t.page.waitForFunction(()=>document.querySelectorAll('#moves details.mv').length===250,null,{timeout:4000}).catch(()=>{});
  ok(await t.page.evaluate(()=>[...document.querySelectorAll('#moves .mvw')].filter(e=>!e.hidden).length)===11,'paginado: buscar trae todo y filtra también lo viejo (Gasto 7, 70–79, 7 → 11)');
 
  // gobierno visible: cada movimiento muestra quién lo cargó, anuló, editó o confirmó
  t=await mk(b,{lk:{gov:true}});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#moves details.mv');
- await t.page.evaluate(()=>{const bt=document.getElementById('btnVoided');if(bt&&!bt.hidden)bt.click()});await t.page.waitForTimeout(600);
+ await t.page.click('#btnMvF');await t.page.click('#pkL [data-k="4"]');await t.page.waitForTimeout(600);
  await t.page.evaluate(()=>document.querySelectorAll('#moves details.mv').forEach(d=>d.open=true));
  const gv=await t.page.evaluate(()=>[...document.querySelectorAll('#moves .gov')].map(e=>e.textContent));
  ok(gv.some(x=>/Cargado por Bruno/.test(x)&&/Editado por Vos/.test(x)&&/lo reemplaza/.test(x)),'gobierno: «Cargado por Bruno» y «Editado por Vos» con el aviso de reemplazo ('+gv.length+' bloques)');
  ok(gv.some(x=>/Anulado por Bruno/.test(x)&&/«Duplicado»/.test(x)),'gobierno: «Anulado por Bruno» con el motivo');
  ok(gv.some(x=>/Registrado por Bruno/.test(x)&&/Confirmado por Vos/.test(x)),'gobierno: el pago muestra quién lo registró y quién lo confirmó');
+
+ {ok(await t.page.evaluate(()=>/Con anulados/.test(document.getElementById('mvFNote').textContent)&&document.getElementById('btnMvF').classList.contains('on')),'grupo: el filtro «Con anulados» deja la nota con Quitar y marca el botón');
+  const nAll=await t.page.locator('#moves .mvw').count();
+  await t.page.click('#btnMvFClear');await t.page.waitForTimeout(500);
+  ok((await t.page.locator('#moves .mvw').count())<nAll&&!(await t.page.isVisible('#mvFNote')),'grupo: «Quitar» oculta de nuevo los anulados');
+  await t.page.click('#btnMvF');await t.page.click('#pkL [data-k="1"]');await t.page.waitForTimeout(500);
+  ok(await t.page.evaluate(()=>[...document.querySelectorAll('#moves details.mv')].every(d=>!/pagó a/.test(d.textContent))),'grupo: «Los que pagué yo» deja solo gastos propios');
+  await t.page.click('#btnMvFClear');await t.page.waitForTimeout(300)}
 
  // cobro: «Recordar» arma el mensaje de WhatsApp con el monto y el alias de quien cobra
  t=await mk(b,{lk:{cred:true}});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});
