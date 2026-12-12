@@ -749,7 +749,7 @@ async function loadFriends(){
    if(x.from!==myId&&x.to!==myId)return;
    const o=x.from===myId?x.to:x.from,sg=x.from===myId?-1:1,nm=names[o]||('Miembro '+String(o).slice(0,4)),key=names[o]?nk(nm):String(o);
    const P=per[key]=per[key]||{name:nm,ids:new Set(),cur:{},rows:[]};
-   P.ids.add(o);P.cur[x.currency]=(P.cur[x.currency]||0)+sg*x.amount;P.rows.push({g:g.name,cur:x.currency,v:sg*x.amount});
+   P.ids.add(o);P.cur[x.currency]=(P.cur[x.currency]||0)+sg*x.amount;P.rows.push({g:g.name,gid:g.id,o,cur:x.currency,v:sg*x.amount});
   });
  }));
  const hasS=P=>Object.values(P.cur).some(v=>v!==0);
@@ -783,7 +783,7 @@ function frRender(){
   if(!r.saldo)return `<div class="grow"><div class="opt" style="cursor:default"><span class="tile ${hue(r.k)}">${esc(String(r.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(r.name)}</b>${sub}</span><span class="mr"><small>Sin saldos</small></span></div>${r.fid?`<button class="gmore" data-fm="${r.fid}" aria-label="Opciones de ${esc(r.name)}">${ic('dotsv',20)}</button>`:''}</div>`;
   const cs=Object.keys(r.cur).filter(c=>r.cur[c]!==0);
   const mr=cs.map(c=>r.cur[c]>0?`<b class="good">${esc(moneySg(r.cur[c],c))}</b><small>te debe</small>`:`<b class="bad">${esc(moneySg(r.cur[c],c))}</b><small>le debés</small>`).join('');
-  return `<details class="frp"><summary><span class="tile ${hue(r.k)}">${esc(String(r.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(r.name)}</b>${sub}</span><span class="mr">${mr}</span><span class="chev">›</span></summary>${r.rows.map(x=>`<div class="fgl"><span>${esc(x.g)}</span><span class="${x.v>0?'good':'bad'}">${x.v>0?'te debe':'le debés'} ${esc(moneyS(Math.abs(x.v),x.cur))}</span></div>`).join('')}${r.fid?`<div class="fgl"><button type="button" class="sec" style="width:auto;margin:0" data-fm="${r.fid}">Opciones de ${esc(r.name)}</button></div>`:''}</details>`}).join('');
+  return `<details class="frp"><summary><span class="tile ${hue(r.k)}">${esc(String(r.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(r.name)}</b>${sub}</span><span class="mr">${mr}</span><span class="chev">›</span></summary>${r.rows.map((x,i)=>`<div class="fgl"><span>${esc(x.g)}</span><span class="${x.v>0?'good':'bad'}">${x.v>0?'te debe':'le debés'} ${esc(moneyS(Math.abs(x.v),x.cur))}</span></div>${x.v<0?`<div class="fgl" style="padding-top:0"><button type="button" style="width:auto;margin:0" data-fsal="${esc(r.k)}|${i}">Saldar ${esc(moneyS(-x.v,x.cur))} con ${esc(String(r.name).split(' ')[0])}</button></div>`:''}`).join('')}${r.fid?`<div class="fgl"><button type="button" class="sec" style="width:auto;margin:0" data-fm="${r.fid}">Opciones de ${esc(r.name)}</button></div>`:''}</details>`}).join('');
  frBind(frGs);
 }
 $('frQ').oninput=()=>{frQ=$('frQ').value;frRender()};
@@ -797,6 +797,12 @@ async function frInvite(f){
  const tel=c.replace(/[^\d]/g,'');window.open('https://wa.me/'+(tel.length>=8?tel:'')+'?text='+encodeURIComponent(txt),'_blank','noopener');
 }
 function frBind(gs){
+ $('frBody').querySelectorAll('[data-fsal]').forEach(b=>b.onclick=busy(b,async()=>{
+  const [k,i]=b.dataset.fsal.split('|');const r=frRows.find(x=>x.k===k),x=r&&r.rows[Number(i)];if(!x)return;
+  try{await openGroup(x.gid)}catch(e){say(e.net?NETERR:e.message,true);return}
+  const sg=sug.find(y=>y.from===myId&&y.to===x.o&&y.currency===x.cur&&Number(y.amount)>0&&!guestIds.has(y.to));
+  openSettle();if(sg)startPay(sg);
+ }));
  $('frBody').querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{const f=frList.find(x=>x.id===b.dataset.fm);if(!f)return;
   pickGroup(f.name,[{name:'Sumar a un grupo',icon:'plus',k:'add'},{name:'Invitar a Cuentas',sub:f.contact?'Revisás el mensaje antes de mandarlo':'',icon:'chat',k:'inv'},{name:'Quitar de mi lista',icon:'close',k:'del'}],o=>{
    if(o.k==='inv')return frInvite(f);
