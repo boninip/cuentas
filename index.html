@@ -327,7 +327,8 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
  <div class="card" id="cRecent" hidden><h2>Movimientos recientes</h2><div id="recentAct"></div></div>
 </div>
 <div data-hp="amigos" hidden>
- <h2 class="pg">Amigos</h2><p class="muted pgsub">Tu saldo con cada persona, sumando todos los grupos.</p>
+ <div class="sech"><h2 class="pg" style="margin:0">Amigos</h2><button type="button" class="ib pri" id="btnFrAdd" aria-label="Sumar amigo" aria-expanded="false" title="Sumar amigo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/></svg></button></div><p class="muted pgsub">Tu saldo con cada persona, sumando todos los grupos.</p>
+ <div class="card" id="frAddBox" hidden><label for="frName">Nombre de tu amigo</label><div class="irow"><input id="frName" maxlength="40" placeholder="Ej. Lu" autocomplete="off" enterkeyhint="done"><button type="button" id="btnFrSave">Sumar</button></div><p class="muted fine" style="margin:6px 0 0">Queda en tu lista. Después lo sumás a los grupos que quieras.</p></div>
  <div id="frTot" class="frtot"></div>
  <div id="frBody"></div>
  <p id="frNote" class="muted" hidden style="font-size:.85rem;margin-top:10px">Unimos a las personas con el mismo nombre. Sale de los pagos sugeridos de cada grupo.</p>
@@ -728,6 +729,7 @@ $('avDel').onclick=async()=>{$('avDel').disabled=true;try{await avDropPhoto();ap
 async function loadFriends(){
  const B=$('frBody');B.innerHTML='<p class="muted">Cargando…</p>';$('frTot').innerHTML='';$('frNote').hidden=true;
  const gs=(await rpcC('cuentas_my_groups_all')).filter(g=>g.status!=='archived'&&g.member_status!=='former');
+ try{frList=(await rpc('cuentas_friend_list'))||[]}catch(e){frList=[]}
  const per={};
  const nk=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
  await Promise.all(gs.map(async g=>{
@@ -741,7 +743,7 @@ async function loadFriends(){
   });
  }));
  const ks=Object.keys(per).filter(k=>Object.values(per[k].cur).some(v=>v!==0));
- if(!ks.length){B.innerHTML='<div class="card"><h2>Estás al día</h2><p class="muted">No le debés a nadie ni te deben. Cuando haya gastos compartidos, acá ves el saldo con cada persona.</p></div>';return}
+ if(!ks.length){B.innerHTML='<div class="card"><h2>Estás al día</h2><p class="muted">No le debés a nadie ni te deben. Cuando haya gastos compartidos, acá ves el saldo con cada persona.</p></div>'+frMine(per,gs,nk);frBind(gs);return}
  const big=k=>Math.max(...Object.values(per[k].cur).map(Math.abs));
  ks.sort((a,b)=>big(b)-big(a)||String(per[a].name).localeCompare(String(per[b].name),'es'));
  const tot={};ks.forEach(k=>Object.keys(per[k].cur).forEach(c=>{const v=per[k].cur[c];const t=tot[c]=tot[c]||{pos:0,neg:0};if(v>0)t.pos+=v;else t.neg+=-v}));
@@ -749,8 +751,25 @@ async function loadFriends(){
  $('frNote').hidden=!ks.some(k=>per[k].ids.size>1);
  B.innerHTML=ks.map(k=>{const P=per[k],cs=Object.keys(P.cur).filter(c=>P.cur[c]!==0);
   const mr=cs.map(c=>P.cur[c]>0?`<b class="good">${esc(moneySg(P.cur[c],c))}</b><small>te debe</small>`:`<b class="bad">${esc(moneySg(P.cur[c],c))}</b><small>le debés</small>`).join('');
-  return `<details class="frp"><summary><span class="tile ${hue(k)}">${esc(String(P.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(P.name)}</b></span><span class="mr">${mr}</span><span class="chev">›</span></summary>${P.rows.map(r=>`<div class="fgl"><span>${esc(r.g)}</span><span class="${r.v>0?'good':'bad'}">${r.v>0?'te debe':'le debés'} ${esc(moneyS(Math.abs(r.v),r.cur))}</span></div>`).join('')}</details>`}).join('');
+  return `<details class="frp"><summary><span class="tile ${hue(k)}">${esc(String(P.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(P.name)}</b></span><span class="mr">${mr}</span><span class="chev">›</span></summary>${P.rows.map(r=>`<div class="fgl"><span>${esc(r.g)}</span><span class="${r.v>0?'good':'bad'}">${r.v>0?'te debe':'le debés'} ${esc(moneyS(Math.abs(r.v),r.cur))}</span></div>`).join('')}</details>`}).join('')+frMine(per,gs,nk);frBind(gs);
 }
+let frList=[];
+function frMine(per,gs,nk){
+ const seen=new Set(Object.keys(per));const mine=frList.filter(f=>!seen.has(nk(f.name)));
+ if(!mine.length)return '';
+ return '<h3 class="seth">Mi lista</h3>'+mine.map(f=>`<div class="grow"><div class="opt" style="cursor:default"><span class="tile ${hue(f.id)}">${esc(String(f.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(f.name)}</b></span><span class="mr"><small>Sin saldos</small></span></div><button class="gmore" data-fm="${f.id}" aria-label="Opciones de ${esc(f.name)}">${ic('dotsv',20)}</button></div>`).join('');
+}
+function frBind(gs){
+ $('frBody').querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{const f=frList.find(x=>x.id===b.dataset.fm);if(!f)return;
+  pickGroup(f.name,[{name:'Sumar a un grupo',icon:'plus',k:'add'},{name:'Quitar de mi lista',icon:'close',k:'del'}],o=>{
+   if(o.k==='del')return gConfirm('¿Quitar a '+f.name+' de tu lista?','Sigue en los grupos donde ya está; no se borra nada de esos grupos.','Sí, quitar',async()=>{try{await rpc('cuentas_friend_remove',{p_id:f.id});await loadFriends();say('Quitado de tu lista.')}catch(e){say(e.net?NETERR:e.message,true)}});
+   const op=gs.filter(g=>g.status==='open'&&g.kind!=='personal');
+   if(!op.length){say('Todavía no tenés grupos abiertos donde sumarlo.',true);return}
+   pickGroup('Sumar a '+f.name+' en…',op.map(g=>({name:g.name,icon:'family',g})),async x=>{try{await rpc('cuentas_guest_add',{p_group:x.g.id,p_name:f.name});say(f.name+' quedó en «'+x.g.name+'».')}catch(e){say(e.net?NETERR:e.message,true)}},true)},true)});
+}
+$('btnFrAdd').onclick=()=>{const b=$('frAddBox');b.hidden=!b.hidden;$('btnFrAdd').setAttribute('aria-expanded',String(!b.hidden));if(!b.hidden)$('frName').focus()};
+$('btnFrSave').onclick=busy($('btnFrSave'),async()=>{const n=$('frName').value.trim();if(!n){say('Escribí el nombre.',true);return}try{await rpc('cuentas_friend_add',{p_name:n})}catch(e){say(e.net?NETERR:/NOMBRE/.test(e.message)?'El nombre tiene que tener entre 1 y 40 letras.':e.message,true);return}$('frName').value='';$('frAddBox').hidden=true;$('btnFrAdd').setAttribute('aria-expanded','false');await loadFriends();say('Amigo sumado.')});
+$('frName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('btnFrSave').click()}});
 
 async function loadBalance(){
  const gs=(await rpcC('cuentas_my_groups_all')).filter(g=>g.status!=='archived'&&g.member_status!=='former');
