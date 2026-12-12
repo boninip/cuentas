@@ -147,12 +147,13 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  await t.page.evaluate(()=>localStorage.removeItem('pinto_avatar'));await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(200);
  await t.page.click('#tabbar [data-tb=amigos]');await t.page.waitForTimeout(500);ok(/Bruno/.test(await t.page.textContent('#frBody'))&&/le debés/.test(await t.page.textContent('#frBody')),'Amigos: saldo con cada persona sumando grupos (Bruno, le debés)');
  if(process.env.SHOT2)await t.page.screenshot({path:process.env.SHOT2});
- ok(/Te deben|Debés/.test(await t.page.textContent('#frTot')),'Amigos: resumen arriba con lo que te deben y lo que debés');
+ ok(/^En general,/.test((await t.page.textContent('#frTot')).trim())&&/te deben|debés/.test(await t.page.textContent('#frTot'))&&(await t.page.locator('#frTot br').count())===0,'Amigos: resumen en una sola línea («En general, …»)');
  ok(!/,00/.test(await t.page.textContent('#frBody')),'Amigos: los montos salen sin «,00» igual que en Grupos');
  ok((await t.page.getAttribute('#tabbar [data-tb=amigos]','aria-current'))==='page','barra inferior: marca la pestaña activa');
  {ok(await t.page.isVisible('#btnFrAdd')&&await t.page.evaluate(()=>{const r=document.getElementById('btnFrAdd').getBoundingClientRect();return r.width>=44&&r.height>=44}),'Amigos: hay un botón «Sumar amigo» de 44 px');
   await t.page.click('#btnFrAdd');await t.page.fill('#frName','Valen');await t.page.fill('#frContact','valen@mail.com');await t.page.click('#btnFrSave');await t.page.waitForTimeout(600);
-  ok(t.calls.some(c=>c.startsWith('cuentas_friend_add')&&c.includes('Valen'))&&/Mi lista/.test(await t.page.textContent('#frBody'))&&/Valen/.test(await t.page.textContent('#frBody'))&&/valen@mail\.com/.test(await t.page.textContent('#frBody'))&&t.calls.some(c=>c.startsWith('cuentas_friend_add')&&c.includes('valen@mail.com')),'Amigos: sumar con nombre y correo lo guarda y lo muestra en «Mi lista»');
+  ok(t.calls.some(c=>c.startsWith('cuentas_friend_add')&&c.includes('Valen'))&&/Sin saldos/.test(await t.page.textContent('#frBody'))&&/Valen/.test(await t.page.textContent('#frBody'))&&/valen@mail\.com/.test(await t.page.textContent('#frBody'))&&t.calls.some(c=>c.startsWith('cuentas_friend_add')&&c.includes('valen@mail.com')),'Amigos: sumar con nombre y correo lo guarda y lo muestra en la misma lista, sin saldos');
+  ok(!(await t.page.isVisible('#btnFrF')),'Amigos: con pocas personas no se muestran lupa ni filtro');
   await t.page.click('[data-fm]');await t.page.waitForTimeout(200);
   ok(/Sumar a un grupo/.test(await t.page.textContent('#pkL'))&&/Invitar a Cuentas/.test(await t.page.textContent('#pkL'))&&/Quitar de mi lista/.test(await t.page.textContent('#pkL')),'Amigos: el ⋮ ofrece sumar a un grupo, invitar y quitar de la lista');
   await t.page.evaluate(()=>{navigator.share=async d=>{window.__sh=d}});await t.page.click('#pkL [data-k="1"]');await t.page.waitForTimeout(300);
@@ -164,6 +165,16 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(t.calls.some(c=>c.startsWith('cuentas_guest_add')&&c.includes('Valen')),'Amigos: lo suma al grupo elegido como invitado por nombre');
   await t.page.click('[data-fm]');await t.page.click('#pkL [data-k="2"]');await t.page.waitForTimeout(200);await t.page.click('#pkL [data-k="0"]');await t.page.waitForTimeout(500);
   ok(t.calls.some(c=>c.startsWith('cuentas_friend_remove'))&&!/Valen/.test(await t.page.textContent('#frBody')),'Amigos: «Quitar de mi lista» pide confirmación y lo saca')}
+ {t=await mk(b,{fam:true,lk:{friends:['Ana','Beto','Caro','Dani','Eli'].map((n,i)=>({id:'f'+i+'000000-0000-4000-8000-000000000000',name:n,friend_user:null,contact:i===0?'ana@mail.com':null,created_at:'2026-12-11T00:00:00Z'}))}});
+  await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('#tabbar [data-tb=amigos]');await t.page.waitForTimeout(700);
+  ok(await t.page.evaluate(()=>['btnFrS','btnFrF'].every(i=>{const r=document.getElementById(i).getBoundingClientRect();return r.width>=44&&r.height>=44})),'Amigos: con 5 o más personas aparecen lupa y filtro de 44 px');
+  ok(await t.page.evaluate(()=>{const n=[...document.querySelectorAll('#frBody b')].map(x=>x.textContent);return n.indexOf('Bruno')<n.indexOf('Ana')&&n.indexOf('Ana')>=0})&&/ana@mail\.com/.test(await t.page.textContent('#frBody')),'Amigos: una sola lista, primero quienes tienen saldo; el contacto se ve bajo el nombre');
+  await t.page.click('#btnFrF');await t.page.click('#pkL [data-k="2"]');await t.page.waitForTimeout(300);
+  ok(/Bruno/.test(await t.page.textContent('#frBody'))&&!/Caro/.test(await t.page.textContent('#frBody'))&&/Debés/.test(await t.page.textContent('#frFNote')),'Amigos: el filtro «Debés» deja solo a quienes les debés y muestra la nota con Quitar');
+  await t.page.click('#btnFrFClear');await t.page.waitForTimeout(200);
+  await t.page.click('#btnFrS');await t.page.fill('#frQ','car');await t.page.waitForTimeout(200);
+  ok(/Caro/.test(await t.page.textContent('#frBody'))&&!/Beto/.test(await t.page.textContent('#frBody')),'Amigos: la lupa busca por nombre');
+  ok(t.errs.length===0,'Amigos: sin errores de JS')}
  await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(300);await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});ok(await t.page.isVisible('#tabbar'),'barra inferior: visible también dentro del grupo');
  {const n0=t.calls.filter(c=>c.startsWith('cuentas_balances')).length;await t.page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await t.page.waitForTimeout(400);ok(t.calls.filter(c=>c.startsWith('cuentas_balances')).length>n0,'refresco automático al volver a la app');}
  await t.page.click('#btnSaldos');ok(await t.page.isVisible('#balances'),'grupo: saldos');await t.page.evaluate(()=>document.querySelector('[data-pane=saldos] [data-goto]').click());

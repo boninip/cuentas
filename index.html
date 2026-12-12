@@ -49,7 +49,7 @@ button{background:var(--accent);color:var(--accent-fg);border:0;border-radius:14
 button.warm{background:var(--warm);color:var(--warm-fg)}
 button.sec{background:transparent;color:var(--primario-txt);border:1px solid var(--texto-sec);box-shadow:none}
 button:disabled{opacity:.5}
-.row{display:flex;gap:8px;flex-wrap:wrap}.gacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.gacts .sec{min-height:44px;padding:8px 6px!important;font-size:.9rem;line-height:1.15;white-space:normal;margin:0;width:100%}.gacts .sec[hidden]{display:none}.row>*{flex:1;min-width:120px}.grow{display:flex;align-items:center;border-bottom:1px solid var(--line)}.grow .opt{border-bottom:0;flex:1;min-width:0}.grow.on{background:var(--tile)}.gmore{flex:none;width:44px;height:44px;min-height:0;margin:0 -10px 0 0;padding:0;border-radius:50%;background:transparent;color:var(--muted);box-shadow:none;display:grid;place-items:center}.gck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;color:#fff}.gck.on{background:var(--accent);border-color:var(--accent)}.gbulk{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:0 6px 18px rgb(var(--sombra-rgb)/.18)}.gbulk[hidden]{display:none}.gbulk b{flex:1;font-size:.95rem}.gbulk .sec{width:auto;margin:0;min-height:44px;padding:8px 14px}body.gsel .fab{display:none}body.msel .fab{display:none}.mvw{position:relative}.mvw>details.mv>summary{padding-right:36px}.mvw .mvmore{position:absolute;right:0;top:11px;margin:0}.mvw.msel{padding-left:34px}.mvw.msel.on{background:var(--tile)}.mvck{position:absolute;left:0;top:22px}.row>*{flex:1;min-width:120px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.gacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.gacts .sec{min-height:44px;padding:8px 6px!important;font-size:.9rem;line-height:1.15;white-space:normal;margin:0;width:100%}.gacts .sec[hidden]{display:none}.row>*{flex:1;min-width:120px}.grow{display:flex;align-items:center;border-bottom:1px solid var(--line)}.grow .opt{border-bottom:0;flex:1;min-width:0}.grow.on{background:var(--tile)}.gmore{flex:none;width:44px;height:44px;min-height:0;margin:0 -10px 0 0;padding:0;border-radius:50%;background:transparent;color:var(--muted);box-shadow:none;display:grid;place-items:center}.gck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;color:#fff}.gck.on{background:var(--accent);border-color:var(--accent)}.gbulk{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:0 6px 18px rgb(var(--sombra-rgb)/.18)}.gbulk[hidden]{display:none}.gbulk b{flex:1;font-size:.95rem}.gbulk .sec{width:auto;margin:0;min-height:44px;padding:8px 14px}body.gsel .fab{display:none}body.msel .fab{display:none}#vGroup [data-pane=gastos]{padding-bottom:88px}[data-hp=amigos] .tile{border-radius:50%}.mvw{position:relative}.mvw>details.mv>summary{padding-right:36px}.mvw .mvmore{position:absolute;right:0;top:11px;margin:0}.mvw.msel{padding-left:34px}.mvw.msel.on{background:var(--tile)}.mvck{position:absolute;left:0;top:22px}.row>*{flex:1;min-width:120px}
 .muted{color:var(--muted);font-size:.9rem}.bad{color:var(--bad)}.good{color:var(--good)}
 .item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .item:first-child{border-top:0}
@@ -327,8 +327,10 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
  <div class="card" id="cRecent" hidden><h2>Movimientos recientes</h2><div id="recentAct"></div></div>
 </div>
 <div data-hp="amigos" hidden>
- <div class="sech"><h2 class="pg" style="margin:0">Amigos</h2><button type="button" class="ib pri" id="btnFrAdd" aria-label="Sumar amigo" aria-expanded="false" title="Sumar amigo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/></svg></button></div><p class="muted pgsub">Tu saldo con cada persona, sumando todos los grupos.</p>
+ <div class="sech"><h2 class="pg" style="margin:0">Amigos</h2><div class="frbar" style="display:flex;gap:6px;flex:none"><button type="button" class="ib" id="btnFrS" aria-label="Buscar amigo" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg></button><button type="button" class="ib" id="btnFrF" aria-label="Filtrar amigos" title="Filtrar" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><i class="gdot" aria-hidden="true"></i></button><button type="button" class="ib pri" id="btnFrAdd" aria-label="Sumar amigo" aria-expanded="false" title="Sumar amigo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7M19 8v6M16 11h6"/></svg></button></div></div><p class="muted pgsub">Tu saldo con cada persona, sumando todos los grupos.</p>
  <div class="card" id="frAddBox" hidden><label for="frName">Nombre</label><input id="frName" maxlength="40" placeholder="Ej. Lu" autocomplete="off" enterkeyhint="next"><label for="frContact">Teléfono o correo (opcional)</label><input id="frContact" maxlength="120" placeholder="Ej. lu@mail.com o 11 5555 5555" autocomplete="off" autocapitalize="none" enterkeyhint="done"><button type="button" class="sec" id="btnFrPick" hidden>Elegir de mis contactos</button><button type="button" id="btnFrSave">Sumar</button><p class="muted fine" style="margin:6px 0 0">No se envía nada: queda en tu lista, y solo la ves vos. Después podés invitarlo y revisar el mensaje antes de mandarlo.</p></div>
+ <div class="gtools" id="frTools" hidden><label class="gsearch"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="frQ" type="search" placeholder="Buscar amigo" aria-label="Buscar amigo" autocomplete="off" enterkeyhint="search"></label></div>
+ <p class="muted" id="frFNote" hidden></p>
  <div id="frTot" class="frtot"></div>
  <div id="frBody"></div>
  <p id="frNote" class="muted" hidden style="font-size:.85rem;margin-top:10px">Unimos a las personas con el mismo nombre. Sale de los pagos sugeridos de cada grupo.</p>
@@ -731,7 +733,7 @@ async function loadFriends(){
  const gs=(await rpcC('cuentas_my_groups_all')).filter(g=>g.status!=='archived'&&g.member_status!=='former');
  try{frList=(await rpc('cuentas_friend_list'))||[]}catch(e){frList=[]}
  const per={};
- const nk=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+ const nk=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();frNk=nk;
  await Promise.all(gs.map(async g=>{
   const [bal,gd]=await Promise.all([rpcC('cuentas_balances',{p_group:g.id}),rpcC('cuentas_group_get',{p_group:g.id})]);
   const names={};((gd&&gd.members)||[]).forEach(m=>{names[m.user_id]=m.display_name});
@@ -742,23 +744,43 @@ async function loadFriends(){
    P.ids.add(o);P.cur[x.currency]=(P.cur[x.currency]||0)+sg*x.amount;P.rows.push({g:g.name,cur:x.currency,v:sg*x.amount});
   });
  }));
- const ks=Object.keys(per).filter(k=>Object.values(per[k].cur).some(v=>v!==0));
- if(!ks.length){B.innerHTML='<div class="card"><h2>Estás al día</h2><p class="muted">No le debés a nadie ni te deben. Cuando haya gastos compartidos, acá ves el saldo con cada persona.</p></div>'+frMine(per,gs,nk);frBind(gs);return}
- const big=k=>Math.max(...Object.values(per[k].cur).map(Math.abs));
- ks.sort((a,b)=>big(b)-big(a)||String(per[a].name).localeCompare(String(per[b].name),'es'));
- const tot={};ks.forEach(k=>Object.keys(per[k].cur).forEach(c=>{const v=per[k].cur[c];const t=tot[c]=tot[c]||{pos:0,neg:0};if(v>0)t.pos+=v;else t.neg+=-v}));
- $('frTot').innerHTML=Object.keys(tot).map(c=>`<span class="good">Te deben ${esc(moneyS(tot[c].pos,c))}</span> · <span class="bad">Debés ${esc(moneyS(tot[c].neg,c))}</span>`).join('<br>');
- $('frNote').hidden=!ks.some(k=>per[k].ids.size>1);
- B.innerHTML=ks.map(k=>{const P=per[k],cs=Object.keys(P.cur).filter(c=>P.cur[c]!==0);
-  const mr=cs.map(c=>P.cur[c]>0?`<b class="good">${esc(moneySg(P.cur[c],c))}</b><small>te debe</small>`:`<b class="bad">${esc(moneySg(P.cur[c],c))}</b><small>le debés</small>`).join('');
-  return `<details class="frp"><summary><span class="tile ${hue(k)}">${esc(String(P.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(P.name)}</b></span><span class="mr">${mr}</span><span class="chev">›</span></summary>${P.rows.map(r=>`<div class="fgl"><span>${esc(r.g)}</span><span class="${r.v>0?'good':'bad'}">${r.v>0?'te debe':'le debés'} ${esc(moneyS(Math.abs(r.v),r.cur))}</span></div>`).join('')}</details>`}).join('')+frMine(per,gs,nk);frBind(gs);
+ const hasS=P=>Object.values(P.cur).some(v=>v!==0);
+ const rows=[];
+ Object.keys(per).forEach(k=>{const P=per[k];const f=frList.find(x=>nk(x.name)===k);if(!hasS(P)&&!f)return;rows.push({k,name:P.name,fid:f?f.id:null,contact:f?f.contact:null,cur:P.cur,rows:P.rows,ids:P.ids,saldo:hasS(P)})});
+ frList.forEach(f=>{const k=nk(f.name);if(!rows.some(r=>r.k===k))rows.push({k,name:f.name,fid:f.id,contact:f.contact,cur:{},rows:[],ids:new Set(),saldo:false})});
+ const big=r=>Math.max(0,...Object.values(r.cur).map(Math.abs));
+ rows.sort((a,b)=>Number(b.saldo)-Number(a.saldo)||big(b)-big(a)||String(a.name).localeCompare(String(b.name),'es'));
+ frRows=rows;frGs=gs;frShared=rows.some(r=>r.ids.size>1);
+ frRender();
 }
-let frList=[];
-function frMine(per,gs,nk){
- const seen=new Set(Object.keys(per));const mine=frList.filter(f=>!seen.has(nk(f.name)));
- if(!mine.length)return '';
- return '<h3 class="seth">Mi lista</h3>'+mine.map(f=>`<div class="grow"><div class="opt" style="cursor:default"><span class="tile ${hue(f.id)}">${esc(String(f.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(f.name)}</b>${f.contact?`<small>${esc(f.contact)}</small>`:''}</span><span class="mr"><small>Sin saldos</small></span></div><button class="gmore" data-fm="${f.id}" aria-label="Opciones de ${esc(f.name)}">${ic('dotsv',20)}</button></div>`).join('');
+const FR_F={all:'Todos',owed:'Te deben',owe:'Debés',none:'Sin saldos'};
+let frList=[],frRows=[],frGs=[],frNk=null,frShared=false,frQ='',frF='all',frSOpen=false;
+function frRender(){
+ const B=$('frBody'),nk=frNk;
+ const filtering=!!frQ.trim()||frF!=='all';
+ {const many=frRows.length>=5||filtering;if(frQ.trim())frSOpen=true;if(!many)frSOpen=false;$('btnFrS').hidden=!many;$('btnFrF').hidden=!many;$('frTools').hidden=!(many&&frSOpen);$('btnFrS').setAttribute('aria-expanded',String(many&&frSOpen));$('btnFrS').classList.toggle('on',!!frQ.trim());$('btnFrF').classList.toggle('on',frF!=='all')}
+ $('frFNote').hidden=frF==='all';if(frF!=='all')$('frFNote').innerHTML='Filtro: <b>'+esc(FR_F[frF])+'</b> · <button type="button" class="lnk" id="btnFrFClear" style="min-height:0;display:inline">Quitar</button>';
+ const fc=$('btnFrFClear');if(fc)fc.onclick=()=>{frF='all';frRender()};
+ // resumen en una línea (neto por moneda, sobre todos los amigos)
+ const tot={};frRows.forEach(r=>Object.keys(r.cur).forEach(c=>{tot[c]=(tot[c]||0)+r.cur[c]}));
+ const tl=Object.keys(tot).filter(c=>tot[c]!==0).map(c=>tot[c]>0?`<span class="good">te deben ${esc(moneyS(tot[c],c))}</span>`:`<span class="bad">debés ${esc(moneyS(-tot[c],c))}</span>`);
+ $('frTot').innerHTML=tl.length?'En general, '+tl.join(' · '):(frRows.length?'En general, estás al día.':'');
+ const q=nk(frQ.trim());
+ const list=frRows.filter(r=>(!q||nk(r.name).includes(q)||nk(r.contact||'').includes(q))&&(frF==='all'||(frF==='owed'?Object.values(r.cur).some(v=>v>0):frF==='owe'?Object.values(r.cur).some(v=>v<0):!r.saldo)));
+ $('frNote').hidden=!(frShared&&!filtering);
+ if(!frRows.length){B.innerHTML='<div class="card"><h2>Estás al día</h2><p class="muted">No le debés a nadie ni te deben. Cuando haya gastos compartidos, acá ves el saldo con cada persona. También podés sumar amigos con el botón de arriba.</p></div>';return}
+ if(!list.length){B.innerHTML='<p class="muted">No hay amigos que coincidan.</p>';return}
+ B.innerHTML=list.map(r=>{
+  const sub=r.contact?`<small>${esc(r.contact)}</small>`:'';
+  if(!r.saldo)return `<div class="grow"><div class="opt" style="cursor:default"><span class="tile ${hue(r.k)}">${esc(String(r.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(r.name)}</b>${sub}</span><span class="mr"><small>Sin saldos</small></span></div>${r.fid?`<button class="gmore" data-fm="${r.fid}" aria-label="Opciones de ${esc(r.name)}">${ic('dotsv',20)}</button>`:''}</div>`;
+  const cs=Object.keys(r.cur).filter(c=>r.cur[c]!==0);
+  const mr=cs.map(c=>r.cur[c]>0?`<b class="good">${esc(moneySg(r.cur[c],c))}</b><small>te debe</small>`:`<b class="bad">${esc(moneySg(r.cur[c],c))}</b><small>le debés</small>`).join('');
+  return `<details class="frp"><summary><span class="tile ${hue(r.k)}">${esc(String(r.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(r.name)}</b>${sub}</span><span class="mr">${mr}</span><span class="chev">›</span></summary>${r.rows.map(x=>`<div class="fgl"><span>${esc(x.g)}</span><span class="${x.v>0?'good':'bad'}">${x.v>0?'te debe':'le debés'} ${esc(moneyS(Math.abs(x.v),x.cur))}</span></div>`).join('')}${r.fid?`<div class="fgl"><button type="button" class="sec" style="width:auto;margin:0" data-fm="${r.fid}">Opciones de ${esc(r.name)}</button></div>`:''}</details>`}).join('');
+ frBind(frGs);
 }
+$('frQ').oninput=()=>{frQ=$('frQ').value;frRender()};
+$('btnFrS').onclick=()=>{frSOpen=!frSOpen;if(!frSOpen){frQ='';$('frQ').value=''}frRender();if(frSOpen)$('frQ').focus()};
+$('btnFrF').onclick=()=>pickGroup('Filtrar amigos',Object.keys(FR_F).map(k=>({name:FR_F[k],sub:k===frF?'Seleccionado':'',icon:k==='all'?'family':k==='owed'?'down':k==='owe'?'right':'check',k})),o=>{frF=o.k;frRender()},true);
 async function frInvite(f){
  const url=location.origin+location.pathname.replace(/index\.html$/,''),txt='Hola '+f.name+', te invito a Cuentas para dividir gastos juntos: '+url;
  if(navigator.share){try{await navigator.share({title:'Sumate a Cuentas',text:txt});return}catch(e){if(e&&e.name==='AbortError')return}}
