@@ -152,6 +152,11 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  await t.page.evaluate(()=>localStorage.removeItem('pinto_avatar'));await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(200);
  await t.page.click('#tabbar [data-tb=amigos]');await t.page.waitForTimeout(500);ok(/Bruno/.test(await t.page.textContent('#frBody'))&&/le debés/.test(await t.page.textContent('#frBody')),'Amigos: saldo con cada persona sumando grupos (Bruno, le debés)');
  if(process.env.SHOT2)await t.page.screenshot({path:process.env.SHOT2});
+ {const t3=await mk(b,{fam:true});await t3.page.goto(URL);await t3.page.waitForSelector('[data-g]');await t3.page.click('#tabbar [data-tb=amigos]');await t3.page.waitForTimeout(500);
+  await t3.page.click('#frBody .frp summary');await t3.page.waitForTimeout(150);
+  ok(/Saldar .* con Bruno/.test(await t3.page.textContent('#frBody')),'Amigos: la deuda con cada persona ofrece «Saldar … con X»');
+  await t3.page.click('#frBody [data-fsal]');await t3.page.waitForTimeout(800);
+  ok(await t3.page.isVisible('#vSettle')&&await t3.page.isVisible('#sPay')&&/Bruno/.test(await t3.page.textContent('#sTitle')),'Amigos: «Saldar» abre directo el pago a esa persona (sin pasos de más)')}
  ok(/^En general,/.test((await t.page.textContent('#frTot')).trim())&&/te deben|debés/.test(await t.page.textContent('#frTot'))&&(await t.page.locator('#frTot br').count())===0,'Amigos: resumen en una sola línea («En general, …»)');
  ok(!/,00/.test(await t.page.textContent('#frBody')),'Amigos: los montos salen sin «,00» igual que en Grupos');
  ok((await t.page.getAttribute('#tabbar [data-tb=amigos]','aria-current'))==='page','barra inferior: marca la pestaña activa');
