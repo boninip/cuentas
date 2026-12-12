@@ -32,6 +32,11 @@ async function mk(b,{preview,profile=true,owe=true,guest=false,eqExp=false,fam=f
    case 'cuentas_personal_group':return J(G);
    case 'cuentas_group_get':if(lk.noAccess)return r.fulfill({status:400,contentType:'application/json',body:JSON.stringify({message:'No pertenecés al grupo',details:'CUE_NO_ES_MIEMBRO'})});return J(((o)=>{if(lk.empty)o.members=o.members.filter(m=>m.user_id===ME);if(lk.fx){o.fx_rate_type=lk.fxType;o.fx_auto=true;o.fx_warn_pct=10;o.cross_pay=lk.cross!==false}if(lk.noRetire)o.can_retire=false;if(lk.canRetire)o.can_retire=true;if(lk.openBal){o.open_balance=true;o.archive_blocks_open_balance=true}return o})({id:G,name:'Viaje 1',reference_currency:'ARS',status:lk.status,members:[{user_id:ME,role:lk.member?'member':'admin',status:'active',display_name:'Pau'},{user_id:BR,role:'member',status:'active',display_name:'Bruno',weight:fam?0.5:1,guardian:fam?ME:null}].concat(guest?[{user_id:LU,role:'member',status:'active',display_name:'Lucía',guest:true}]:[])}));
    case 'cuentas_guest_add':return J(LU);
+   case 'cuentas_guest_link_create':return J('a'.repeat(64));
+   case 'cuentas_guest_view':if(lk.gvBad)return J({valid:false});return J({valid:true,group_name:'Viaje 1',guest_name:'Lucía',balances:[{currency:'ARS',balance_minor:-1250000}],pay_to:[{user_id:'22222222-2222-2222-2222-222222222222',name:'Bruno',currency:'ARS',amount_minor:1250000,payout:{alias:'bruno.mp',cbu:'0000003100012345678901',holder_name:'Bruno Test',bank:'Banco X'}}],claims:lk.gvClaims||[]});
+   case 'cuentas_guest_claim_paid':lk.gvClaims=[{id:'c1',to_user:'22222222-2222-2222-2222-222222222222',currency:'ARS',amount_minor:1250000}];lk.claims=[{id:'c1',guest_id:'99999999-9999-4999-8999-999999999999',guest_name:'Lucía',to_user:'11111111-1111-1111-1111-111111111111',currency:'ARS',amount_minor:1250000,status:'pending'}];return J('c1');
+   case 'cuentas_guest_claims_list':return J(lk.claims||[]);
+   case 'cuentas_guest_claim_resolve':lk.claims=[];return J(null);
    case 'cuentas_friend_list':return J(lk.friends=lk.friends||[]);
    case 'cuentas_friend_add':{const a=JSON.parse(body),n=a.p_name;lk.friends=lk.friends||[];if(!lk.friends.some(f=>f.name===n))lk.friends.push({id:'f'+(lk.friends.length+1)+'000000-0000-4000-8000-000000000000',name:n,friend_user:null,contact:a.p_contact||null,created_at:'2026-12-11T00:00:00Z'});return J('f1');}
    case 'cuentas_friend_remove':{const id=JSON.parse(body).p_id;lk.friends=(lk.friends||[]).filter(f=>f.id!==id);return J(null);}
@@ -165,7 +170,19 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
   ok(t.calls.some(c=>c.startsWith('cuentas_guest_add')&&c.includes('Valen')),'Amigos: lo suma al grupo elegido como invitado por nombre');
   await t.page.click('[data-fm]');await t.page.click('#pkL [data-k="2"]');await t.page.waitForTimeout(200);await t.page.click('#pkL [data-k="0"]');await t.page.waitForTimeout(500);
   ok(t.calls.some(c=>c.startsWith('cuentas_friend_remove'))&&!/Valen/.test(await t.page.textContent('#frBody')),'Amigos: «Quitar de mi lista» pide confirmación y lo saca')}
- {t=await mk(b,{fam:true,lk:{friends:['Ana','Beto','Caro','Dani','Eli'].map((n,i)=>({id:'f'+i+'000000-0000-4000-8000-000000000000',name:n,friend_user:null,contact:i===0?'ana@mail.com':null,created_at:'2026-12-11T00:00:00Z'}))}});
+ {const g=await mk(b,{lk:{}});await g.page.goto(URL+'#/v/'+'a'.repeat(64));await g.page.waitForSelector('#vGuest:not([hidden])');await g.page.waitForTimeout(500);
+  ok(/Debés/.test(await g.page.textContent('#gvBal'))&&/Pagale a Bruno/.test(await g.page.textContent('#gvPay'))&&/bruno\.mp/.test(await g.page.textContent('#gvPay')),'invitado sin cuenta: ve cuánto debe, a quién y el alias de cobro');
+  ok(await g.page.evaluate(()=>document.getElementById('tabbar').hidden||getComputedStyle(document.getElementById('tabbar')).display==='none')&&!g.calls.some(c=>c.startsWith('cuentas_my_groups_all')),'invitado sin cuenta: sin menú ni barra y sin pedir sus datos de otros grupos');
+  await g.page.click('[data-gvpaid]');await g.page.waitForTimeout(500);
+  ok(g.calls.some(c=>c.startsWith('cuentas_guest_claim_paid')&&c.includes('1250000'))&&/Falta que Bruno lo confirme/.test(await g.page.textContent('#gvPay'))&&!(await g.page.isVisible('[data-gvpaid]')),'invitado sin cuenta: «Ya pagué» deja un aviso y no crea ningún pago');
+  const bad=await mk(b,{lk:{gvBad:true}});await bad.page.goto(URL+'#/v/'+'b'.repeat(64));await bad.page.waitForTimeout(600);
+  ok(/Este link no sirve/.test(await bad.page.textContent('#gvBal')),'invitado sin cuenta: un link vencido o inválido lo dice');
+  const cb=await mk(b,{lk:{claims:[{id:'c1',guest_id:'99999999-9999-4999-8999-999999999999',guest_name:'Lucía',to_user:'11111111-1111-1111-1111-111111111111',currency:'ARS',amount_minor:1250000,status:'pending'}]}});
+  await cb.page.goto(URL);await cb.page.waitForSelector('[data-g]');await cb.page.click('[data-g]');await cb.page.waitForSelector('#vGroup',{state:'visible'});await cb.page.waitForTimeout(600);
+  ok(/Avisos de pago/.test(await cb.page.textContent('#gClaims'))&&/Lucía/.test(await cb.page.textContent('#gClaims')),'cobrador: ve el aviso de pago del invitado');
+  await cb.page.click('[data-clok]');await cb.page.waitForTimeout(600);
+  ok(cb.calls.some(c=>c.startsWith('cuentas_payment_add_guest')&&/received/.test(c))&&cb.calls.some(c=>c.startsWith('cuentas_guest_claim_resolve')&&/settled/.test(c)),'cobrador: «Registrar cobro» crea el pago con la función existente y cierra el aviso')}
+{t=await mk(b,{fam:true,lk:{friends:['Ana','Beto','Caro','Dani','Eli'].map((n,i)=>({id:'f'+i+'000000-0000-4000-8000-000000000000',name:n,friend_user:null,contact:i===0?'ana@mail.com':null,created_at:'2026-12-11T00:00:00Z'}))}});
   await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('#tabbar [data-tb=amigos]');await t.page.waitForTimeout(700);
   ok(await t.page.evaluate(()=>['btnFrS','btnFrF'].every(i=>{const r=document.getElementById(i).getBoundingClientRect();return r.width>=44&&r.height>=44})),'Amigos: con 5 o más personas aparecen lupa y filtro de 44 px');
   ok(await t.page.evaluate(()=>{const n=[...document.querySelectorAll('#frBody b')].map(x=>x.textContent);return n.indexOf('Bruno')<n.indexOf('Ana')&&n.indexOf('Ana')>=0})&&/ana@mail\.com/.test(await t.page.textContent('#frBody')),'Amigos: una sola lista, primero quienes tienen saldo; el contacto se ve bajo el nombre');
@@ -197,6 +214,10 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(/pendiente/.test(await t.page.textContent('#mList')),'invitado: aparece como pendiente');
  await t.page.click('#mList .item:has-text("Lucía") [data-more]');await t.page.waitForTimeout(150);if(await t.page.isVisible('#pick:not([hidden])'))await t.page.click('#pkL >> text=Copiar link');await t.page.waitForTimeout(300);
  ok(t.calls.some(c=>c.startsWith('cuentas_guest_invite_create')),'invitado: genera su link personal');
+ await t.page.click('#mList .item:has-text("Lucía") [data-more]');await t.page.waitForTimeout(150);
+ ok(/Link para ver su saldo/.test(await t.page.textContent('#pkL')),'invitado: el menú ofrece el link para ver su saldo sin cuenta');
+ if(await t.page.isVisible('#pick:not([hidden])'))await t.page.click('#pkL >> text=Link para ver su saldo');await t.page.waitForTimeout(300);
+ ok(t.calls.some(c=>c.startsWith('cuentas_guest_link_create')&&c.includes('720')),'invitado: genera el link de solo lectura (30 días)');
  await t.page.evaluate(()=>document.querySelector('[data-goto]').click());await t.page.waitForTimeout(150);
  await t.page.click('#btnSettle');await t.page.waitForTimeout(250);
  ok((await t.page.$$('#sList [data-pay]')).length===1&&/todavía no aceptó/.test(await t.page.textContent('#sList')),'saldar: no ofrece pagarle al invitado pendiente');

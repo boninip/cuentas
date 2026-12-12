@@ -49,7 +49,7 @@ button{background:var(--accent);color:var(--accent-fg);border:0;border-radius:14
 button.warm{background:var(--warm);color:var(--warm-fg)}
 button.sec{background:transparent;color:var(--primario-txt);border:1px solid var(--texto-sec);box-shadow:none}
 button:disabled{opacity:.5}
-.row{display:flex;gap:8px;flex-wrap:wrap}.gacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.gacts .sec{min-height:44px;padding:8px 6px!important;font-size:.9rem;line-height:1.15;white-space:normal;margin:0;width:100%}.gacts .sec[hidden]{display:none}.row>*{flex:1;min-width:120px}.grow{display:flex;align-items:center;border-bottom:1px solid var(--line)}.grow .opt{border-bottom:0;flex:1;min-width:0}.grow.on{background:var(--tile)}.gmore{flex:none;width:44px;height:44px;min-height:0;margin:0 -10px 0 0;padding:0;border-radius:50%;background:transparent;color:var(--muted);box-shadow:none;display:grid;place-items:center}.gck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;color:#fff}.gck.on{background:var(--accent);border-color:var(--accent)}.gbulk{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:0 6px 18px rgb(var(--sombra-rgb)/.18)}.gbulk[hidden]{display:none}.gbulk b{flex:1;font-size:.95rem}.gbulk .sec{width:auto;margin:0;min-height:44px;padding:8px 14px}body.gsel .fab{display:none}body.msel .fab{display:none}#vGroup [data-pane=gastos]{padding-bottom:88px}[data-hp=amigos] .tile{border-radius:50%}.mvw{position:relative}.mvw>details.mv>summary{padding-right:36px}.mvw .mvmore{position:absolute;right:0;top:11px;margin:0}.mvw.msel{padding-left:34px}.mvw.msel.on{background:var(--tile)}.mvck{position:absolute;left:0;top:22px}.row>*{flex:1;min-width:120px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.gacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.gacts .sec{min-height:44px;padding:8px 6px!important;font-size:.9rem;line-height:1.15;white-space:normal;margin:0;width:100%}.gacts .sec[hidden]{display:none}.row>*{flex:1;min-width:120px}.grow{display:flex;align-items:center;border-bottom:1px solid var(--line)}.grow .opt{border-bottom:0;flex:1;min-width:0}.grow.on{background:var(--tile)}.gmore{flex:none;width:44px;height:44px;min-height:0;margin:0 -10px 0 0;padding:0;border-radius:50%;background:transparent;color:var(--muted);box-shadow:none;display:grid;place-items:center}.gck{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--muted);display:grid;place-items:center;color:#fff}.gck.on{background:var(--accent);border-color:var(--accent)}.gbulk{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 12px;box-shadow:0 6px 18px rgb(var(--sombra-rgb)/.18)}.gbulk[hidden]{display:none}.gbulk b{flex:1;font-size:.95rem}.gbulk .sec{width:auto;margin:0;min-height:44px;padding:8px 14px}body.gsel .fab{display:none}body.msel .fab{display:none}body.gview #burger,body.gview #tabbar,body.gview #fab{display:none!important}#vGroup [data-pane=gastos]{padding-bottom:88px}[data-hp=amigos] .tile{border-radius:50%}.mvw{position:relative}.mvw>details.mv>summary{padding-right:36px}.mvw .mvmore{position:absolute;right:0;top:11px;margin:0}.mvw.msel{padding-left:34px}.mvw.msel.on{background:var(--tile)}.mvck{position:absolute;left:0;top:22px}.row>*{flex:1;min-width:120px}
 .muted{color:var(--muted);font-size:.9rem}.bad{color:var(--bad)}.good{color:var(--good)}
 .item{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .item:first-child{border-top:0}
@@ -378,6 +378,13 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
 
 
 
+<section id="vGuest" hidden>
+ <div class="hero-img"><div class="kicker">● TU SALDO</div><div class="ht" id="gvGroup"></div><div id="gvWho" style="margin-top:6px;color:#E8F0EE"></div></div>
+ <div class="card" id="gvBal" aria-live="polite"></div>
+ <div id="gvPay"></div>
+ <div class="card"><p class="muted fine" style="margin:0">Este link es solo para ver lo tuyo en este grupo. Para cargar gastos y tener todo en un solo lugar, <a href="./" style="color:var(--teal,#1F5F66);font-weight:700">entrá a Cuentas</a>.</p></div>
+</section>
+
 <section id="vInvite" hidden>
  <div class="hero-img"><div class="kicker">● INVITACIÓN</div><div class="ht" id="invGroup"></div><div id="invBy" style="margin-top:6px;color:#E8F0EE"></div></div>
  <div class="card"><h2>Te invitaron a un grupo</h2>
@@ -417,6 +424,7 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
  <div id="gBackEv" class="row" hidden></div>
  <div id="gSum" hidden></div><div id="gMembers" hidden></div>
  <div id="gTop">
+ <div class="card" id="gClaims" hidden></div>
  <div class="ghero" id="gStats"><small id="gLbl"></small><b id="gBig">–</b><span id="gSub"></span><div id="gWho" class="gwho"></div></div>
 <div class="sact tbar" role="group" aria-label="Acciones del grupo"><button type="button" class="tp" id="btnSettle" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg><span>Saldar</span></button><button type="button" class="tp" id="btnSaldos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Saldos</span></button><button type="button" class="tp" id="btnAna"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Análisis</span></button><button type="button" class="ib" id="btnMvS" aria-label="Buscar gasto" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg></button><button type="button" class="ib" id="btnMvF" aria-label="Filtrar gastos" title="Filtrar" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><i class="gdot" aria-hidden="true"></i></button></div><p class="muted" id="mvFNote" hidden></p>
  <div class="card" id="cGuest" hidden><h2>Agregar por nombre</h2><p class="muted">Queda en el grupo desde ya y podés sumarlo a los gastos. Cuando quieras, mandale su link personal para que se una con su cuenta.</p><label for="guName">Nombre</label><input id="guName" maxlength="40" placeholder="Ej. Bruno" autocomplete="off"><button id="btnGuestAdd">Agregar</button><button class="sec" id="btnGuestCancel">Cancelar</button></div>
@@ -886,10 +894,10 @@ async function openSaldar(){setHp('saldar');window.scrollTo(0,0);const L=$('salL
 $('hSal').onclick=()=>openSaldar().catch(e=>say(e.message,true));$('hAna').onclick=()=>$('btnHomeAna').click();
 $('optBal').onclick=e=>{if(e&&e.target&&e.target.closest&&e.target.closest('[data-chip=owe]')){e.stopPropagation();openSaldar().catch(e=>say(e.message,true));return}setHp('balance');window.scrollTo(0,0);loadBalance().catch(e=>say(e.message,true))};
 let hp='grupos';
-function focusTop(){const v=['vLogin','vHome','vInvite','vGroup','vSettle','vFormer'].map($).find(x=>x&&!x.hidden);if(!v)return;const h=[...v.querySelectorAll('h2')].find(x=>x.offsetParent!==null&&!x.closest('[hidden]'));if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+function focusTop(){const v=['vLogin','vHome','vInvite','vGuest','vGroup','vSettle','vFormer'].map($).find(x=>x&&!x.hidden);if(!v)return;const h=[...v.querySelectorAll('h2')].find(x=>x.offsetParent!==null&&!x.closest('[hidden]'));if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
 function setHp(t){const chg=t!==hp;if(chg)toTop();hp=t;if(chg)queueMicrotask(()=>{if($('pick').hidden)focusTop()});document.querySelectorAll('[data-hp]').forEach(p=>p.hidden=p.dataset.hp!==t);tabbarMark()}
 function fadeIn(e){if(!e)return;e.classList.remove('vin');void e.offsetWidth;e.classList.add('vin')}
-function show(v){tabbarSync(v);const ch=v!==curView;if(ch){curView=v;toTop()}if(v==='vHome')setHp(hp);$('burger').hidden=v==='vLogin'||(v==='vInvite'&&!session);['vLogin','vHome','vInvite','vGroup','vSettle','vFormer'].forEach(x=>$(x).hidden=x!==v);if(ch){fadeIn($(v));setTimeout(()=>{const a=document.activeElement;if($('pick').hidden&&(!a||a===document.body||!a.offsetParent||a.closest('[hidden]')))focusTop()},0)}}
+function show(v){tabbarSync(v);const ch=v!==curView;if(ch){curView=v;toTop()}if(v==='vHome')setHp(hp);$('burger').hidden=v==='vLogin'||(v==='vInvite'&&!session);['vLogin','vHome','vInvite','vGuest','vGroup','vSettle','vFormer'].forEach(x=>$(x).hidden=x!==v);if(ch){fadeIn($(v));setTimeout(()=>{const a=document.activeElement;if($('pick').hidden&&(!a||a===document.body||!a.offsetParent||a.closest('[hidden]')))focusTop()},0)}}
 function busy(btn,fn){return async()=>{btn.disabled=true;say('Guardando…');try{await fn()}catch(e){say(e.message,true)}finally{btn.disabled=false}}}
 
 let gsAll=[],rowsBal=null,showAll=false,lastGH='';
@@ -1348,7 +1356,7 @@ function paintGroup(id,ran,arr){
  const [g,bal,mv,pay,props,dels,links,pairs,cl,act,rl,rcl,lreq]=arr;
  recs=Array.isArray(rl)?rl:[];rcpts={};(Array.isArray(rcl)?rcl:[]).forEach(x=>{rcpts[x.movement]=x.path});
  catsAll=Array.isArray(cl)?cl:[];cats=catsAll.filter(c=>!c.archived);
- group=g;if(!(settleAt>ogStart))show('vGroup');offNote();say(ran>0?'Se cargaron '+ran+(ran===1?' gasto repetido que vencía.':' gastos repetidos que vencían.'):'');setTab(tab);
+ group=g;if(!(settleAt>ogStart))show('vGroup');offNote();loadClaims().catch(()=>{});say(ran>0?'Se cargaron '+ran+(ran===1?' gasto repetido que vencía.':' gastos repetidos que vencían.'):'');setTab(tab);
  const name=u=>{const m=g.members.find(x=>x.user_id===u);return u===myId?'Vos':(m&&m.display_name)||'Miembro '+String(u).slice(0,4)};
  mvAll=mv;try{recentUi()}catch(_){}
  const active=g.members.filter(m=>m.status==='active');guestIds=new Set(g.members.filter(m=>m.guest&&m.status==='active').map(m=>m.user_id));
@@ -1914,11 +1922,12 @@ async function includeInPast(uid){
 /* ===== Menú ⋯ de cada miembro ===== */
 function moreMenu(uid,btn,isAdmin){
  const who=nm(uid),m=group.members.find(x=>x.user_id===uid),L=[];
- if(guestIds.has(uid))L.push({name:'Copiar link de invitación',sub:'Un link personal para '+who,icon:'link',k:'gl'});
+ if(guestIds.has(uid))L.push({name:'Copiar link de invitación',sub:'Un link personal para '+who,icon:'link',k:'gl'},{name:'Link para ver su saldo',sub:'Sin cuenta: ve lo que debe y avisa «ya pagué»',icon:'receipt',k:'gv'});
  if(mvMore||pastFor(uid).length)L.push({name:'Gastos previos',sub:'Incluir a '+who+' en gastos anteriores',icon:'receipt',k:'past'});
  if(isAdmin&&uid!==myId)L.push({name:'Quitar del grupo',sub:'No borra sus deudas ni el historial',icon:'close',k:'rm'});
  pickGroup(who,L,o=>{
   if(o.k==='gl')busy(btn,()=>guestLink(uid))();
+  else if(o.k==='gv')busy(btn,()=>guestViewLink(uid))();
   else if(o.k==='past')includeInPast(uid);
   else pickGroup('¿Quitar a '+who+' del grupo?',[{name:'Sí, quitar',sub:guestIds.has(uid)?'Si todavía no tiene gastos, se quita del grupo.':'Quitar a alguien no borra sus deudas ni el historial.',icon:'close',k:'y'},{name:'No, dejarlo',icon:'back',k:'n'}],async x=>{
    if(x.k!=='y')return;
@@ -2310,6 +2319,11 @@ async function shareLinkUrl(u,title){
  if(navigator.share){try{await navigator.share({title,url:u});return}catch(e){if(e&&e.name==='AbortError')return}}
  try{await navigator.clipboard.writeText(u);say('Link copiado: pegalo en WhatsApp. Vale 7 días y sirve para una sola persona.')}catch(_){f.select();say('Copiá el link del campo.')}
 }
+async function guestViewLink(gidGuest){
+ const t=await rpc('cuentas_guest_link_create',{p_group:gid,p_guest:gidGuest,p_hours:720});
+ const u=new URL(location.pathname,location.origin).toString()+'#/v/'+t;
+ await shareLinkUrl(u,'Tu saldo en '+group.name+' (Cuentas)');
+}
 async function guestLink(gidGuest){
  const t=await rpc('cuentas_guest_invite_create',{p_group:gid,p_guest:gidGuest,p_hours:168});
  const u=new URL(location.pathname,location.origin);u.searchParams.set('invite',t);
@@ -2555,7 +2569,40 @@ async function autoRefresh(force){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoRefresh(true)});
 setInterval(()=>autoRefresh(false),30000);
 
+/* ===== Invitado sin cuenta: ve lo suyo con un link y avisa «ya pagué» (el cobro lo registra quien cobra) ===== */
+const rpcAnon=(fn,args)=>req('/rest/v1/rpc/'+fn,args||{});
+let gvTok=null;
+async function guestViewBoot(tok){
+ gvTok=tok;document.body.classList.add('gview');show('vGuest');
+ let v;try{v=await rpcAnon('cuentas_guest_view',{p_token:tok})}catch(e){v=null;say(e.net?NETERR:e.message,true)}
+ if(!v||!v.valid){$('gvGroup').textContent='Cuentas';$('gvWho').textContent='';$('gvBal').innerHTML='<h2>Este link no sirve</h2><p class="muted">Venció o fue reemplazado. Pedile uno nuevo a quien te lo mandó.</p>';$('gvPay').innerHTML='';return}
+ $('gvGroup').textContent=v.group_name;$('gvWho').textContent='Hola '+v.guest_name+', esto es lo tuyo en este grupo';
+ const B=(v.balances||[]).filter(b=>Number(b.balance_minor)!==0);
+ $('gvBal').innerHTML=B.length?B.map(b=>Number(b.balance_minor)<0?`<p style="margin:4px 0">Debés <b class="bad">${esc(moneyS(-Number(b.balance_minor),b.currency))}</b></p>`:`<p style="margin:4px 0">Te deben <b class="good">${esc(moneyS(Number(b.balance_minor),b.currency))}</b></p>`).join(''):'<h2>Estás al día</h2><p class="muted">No debés nada en este grupo.</p>';
+ const claims=v.claims||[];
+ $('gvPay').innerHTML=(v.pay_to||[]).map((x,i)=>{
+  const pend=claims.some(c=>c.to_user===x.user_id&&c.currency===x.currency);
+  const po=x.payout||{};
+  const rows=[['Alias',po.alias],['CBU',po.cbu],['Titular',po.holder_name],['Banco',po.bank]].filter(r=>r[1]);
+  return `<div class="card"><h2>Pagale a ${esc(x.name)}</h2><p style="margin:4px 0"><b>${esc(moneyS(Number(x.amount_minor),x.currency))}</b></p>${rows.length?rows.map(r=>`<div class="fgl" style="display:flex;justify-content:space-between;gap:12px;align-items:baseline;padding:4px 0"><span class="muted">${r[0]}</span><span style="text-align:right;overflow-wrap:anywhere"><b>${esc(r[1])}</b>${r[0]==='Alias'||r[0]==='CBU'?` <button type="button" class="lnk" data-gvcopy="${esc(r[1])}" style="min-height:0;display:inline">Copiar</button>`:''}</span></div>`).join(''):'<p class="muted fine">Todavía no cargó sus datos de cobro: coordinalo con esa persona.</p>'}${pend?`<p class="muted" style="margin:8px 0 0">Ya avisaste que pagaste. Falta que ${esc(x.name)} lo confirme.</p>`:`<button type="button" data-gvpaid="${i}" style="margin-top:8px">Ya pagué</button>`}</div>`}).join('');
+ $('gvPay').querySelectorAll('[data-gvcopy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.gvcopy);say('Copiado.')}catch(_){say('No pude copiar: seleccionalo y copialo.',true)}});
+ $('gvPay').querySelectorAll('[data-gvpaid]').forEach(b=>b.onclick=busy(b,async()=>{const x=v.pay_to[Number(b.dataset.gvpaid)];
+  try{await rpcAnon('cuentas_guest_claim_paid',{p_token:gvTok,p_to:x.user_id,p_currency:x.currency,p_amount_minor:Number(x.amount_minor)})}catch(e){say(e.net?NETERR:e.message,true);return}
+  say('Listo, le avisamos a '+x.name+'.');await guestViewBoot(gvTok)}));
+}
+async function loadClaims(){
+ const box=$('gClaims');if(!box)return;box.hidden=true;box.innerHTML='';
+ let L=[];try{L=(await rpc('cuentas_guest_claims_list',{p_group:gid}))||[]}catch(_){L=[]}
+ L=L.filter(c=>c.to_user===myId&&c.status==='pending');if(!L.length)return;
+ box.innerHTML='<h2>Avisos de pago</h2>'+L.map(c=>`<div class="fgl" style="align-items:center"><span><b>${esc(c.guest_name)}</b> avisó que te pagó <b>${esc(moneyS(Number(c.amount_minor),c.currency))}</b></span><span style="display:flex;gap:6px"><button type="button" class="sec" style="width:auto;margin:0" data-clx="${c.id}">No es</button><button type="button" style="width:auto;margin:0" data-clok="${c.id}">Registrar cobro</button></span></div>`).join('');
+ box.hidden=false;
+ box.querySelectorAll('[data-clok]').forEach(b=>b.onclick=busy(b,async()=>{const c=L.find(x=>x.id===b.dataset.clok);
+  try{await rpc('cuentas_payment_add_guest',{p_group:gid,p_guest:c.guest_id,p_direction:'received',p_currency:c.currency,p_amount_minor:Number(c.amount_minor),p_description:null,p_occurred_on:null,p_key:uuid4()});await rpc('cuentas_guest_claim_resolve',{p_claim:c.id,p_status:'settled'})}catch(e){say(e.net?NETERR:e.message,true);return}
+  await openGroup(gid);say('Cobro registrado.')}));
+ box.querySelectorAll('[data-clx]').forEach(b=>b.onclick=busy(b,async()=>{try{await rpc('cuentas_guest_claim_resolve',{p_claim:b.dataset.clx,p_status:'dismissed'})}catch(e){say(e.net?NETERR:e.message,true);return}await loadClaims()}));
+}
 async function start(){
+ {const mv=/^#\/v\/([a-f0-9]{64})$/.exec(location.hash);if(mv){await guestViewBoot(mv[1]);return}}
  const h=new URLSearchParams(location.hash.replace(/^#/,''));
  if(h.has('access_token')&&h.has('refresh_token')){
   try{
