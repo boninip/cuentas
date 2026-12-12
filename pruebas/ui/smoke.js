@@ -32,6 +32,9 @@ async function mk(b,{preview,profile=true,owe=true,guest=false,eqExp=false,fam=f
    case 'cuentas_personal_group':return J(G);
    case 'cuentas_group_get':if(lk.noAccess)return r.fulfill({status:400,contentType:'application/json',body:JSON.stringify({message:'No pertenecés al grupo',details:'CUE_NO_ES_MIEMBRO'})});return J(((o)=>{if(lk.empty)o.members=o.members.filter(m=>m.user_id===ME);if(lk.fx){o.fx_rate_type=lk.fxType;o.fx_auto=true;o.fx_warn_pct=10;o.cross_pay=lk.cross!==false}if(lk.noRetire)o.can_retire=false;if(lk.canRetire)o.can_retire=true;if(lk.openBal){o.open_balance=true;o.archive_blocks_open_balance=true}return o})({id:G,name:'Viaje 1',reference_currency:'ARS',status:lk.status,members:[{user_id:ME,role:lk.member?'member':'admin',status:'active',display_name:'Pau'},{user_id:BR,role:'member',status:'active',display_name:'Bruno',weight:fam?0.5:1,guardian:fam?ME:null}].concat(guest?[{user_id:LU,role:'member',status:'active',display_name:'Lucía',guest:true}]:[])}));
    case 'cuentas_guest_add':return J(LU);
+   case 'cuentas_friend_list':return J(lk.friends=lk.friends||[]);
+   case 'cuentas_friend_add':{const n=JSON.parse(body).p_name;lk.friends=lk.friends||[];if(!lk.friends.some(f=>f.name===n))lk.friends.push({id:'f'+(lk.friends.length+1)+'000000-0000-4000-8000-000000000000',name:n,friend_user:null,created_at:'2026-12-11T00:00:00Z'});return J('f1');}
+   case 'cuentas_friend_remove':{const id=JSON.parse(body).p_id;lk.friends=(lk.friends||[]).filter(f=>f.id!==id);return J(null);}
    case 'cuentas_guest_invite_create':return J('c'.repeat(64));
    case 'cuentas_balances':if(lk.guestOwes)return J([{user_id:ME,balance_minor:'150000',currency:'ARS'},{user_id:BR,balance_minor:'0',currency:'ARS'},{user_id:LU,balance_minor:'-150000',currency:'ARS'}]);if(lk.settled)return J([{user_id:ME,balance_minor:'0',currency:'ARS'},{user_id:BR,balance_minor:'0',currency:'ARS'}]);if(lk.cred)return J([{user_id:ME,balance_minor:'250000',currency:'ARS'},{user_id:BR,balance_minor:'-250000',currency:'ARS'}]);return J(guest?[{user_id:ME,balance_minor:'-250000',currency:'ARS'},{user_id:BR,balance_minor:'100000',currency:'ARS'},{user_id:LU,balance_minor:'150000',currency:'ARS'}]:[{user_id:ME,balance_minor:debt?'-250000':'0',currency:'ARS'},{user_id:BR,balance_minor:debt?'250000':'0',currency:'ARS'}]);
    case 'cuentas_group_payouts':return J([{user_id:BR,alias:'bruno.cuentas',cbu:null,holder_name:'Bruno',bank:'MP'}].concat(lk.cred&&!lk.nopay?[{user_id:ME,alias:'pau.cuentas',cbu:null,holder_name:'Pau',bank:'MP'}]:[]));
@@ -147,6 +150,17 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(/Te deben|Debés/.test(await t.page.textContent('#frTot')),'Amigos: resumen arriba con lo que te deben y lo que debés');
  ok(!/,00/.test(await t.page.textContent('#frBody')),'Amigos: los montos salen sin «,00» igual que en Grupos');
  ok((await t.page.getAttribute('#tabbar [data-tb=amigos]','aria-current'))==='page','barra inferior: marca la pestaña activa');
+ {ok(await t.page.isVisible('#btnFrAdd')&&await t.page.evaluate(()=>{const r=document.getElementById('btnFrAdd').getBoundingClientRect();return r.width>=44&&r.height>=44}),'Amigos: hay un botón «Sumar amigo» de 44 px');
+  await t.page.click('#btnFrAdd');await t.page.fill('#frName','Valen');await t.page.click('#btnFrSave');await t.page.waitForTimeout(600);
+  ok(t.calls.some(c=>c.startsWith('cuentas_friend_add')&&c.includes('Valen'))&&/Mi lista/.test(await t.page.textContent('#frBody'))&&/Valen/.test(await t.page.textContent('#frBody')),'Amigos: sumar por nombre lo guarda y aparece en «Mi lista»');
+  await t.page.click('[data-fm]');await t.page.waitForTimeout(200);
+  ok(/Sumar a un grupo/.test(await t.page.textContent('#pkL'))&&/Quitar de mi lista/.test(await t.page.textContent('#pkL')),'Amigos: el ⋮ ofrece sumar a un grupo y quitar de la lista');
+  await t.page.click('#pkL [data-k="0"]');await t.page.waitForTimeout(250);
+  ok(/Viaje 1/.test(await t.page.textContent('#pkL')),'Amigos: «Sumar a un grupo» lista tus grupos abiertos');
+  await t.page.click('#pkL [data-k="0"]');await t.page.waitForTimeout(400);
+  ok(t.calls.some(c=>c.startsWith('cuentas_guest_add')&&c.includes('Valen')),'Amigos: lo suma al grupo elegido como invitado por nombre');
+  await t.page.click('[data-fm]');await t.page.click('#pkL [data-k="1"]');await t.page.waitForTimeout(200);await t.page.click('#pkL [data-k="0"]');await t.page.waitForTimeout(500);
+  ok(t.calls.some(c=>c.startsWith('cuentas_friend_remove'))&&!/Valen/.test(await t.page.textContent('#frBody')),'Amigos: «Quitar de mi lista» pide confirmación y lo saca')}
  await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(300);await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});ok(await t.page.isVisible('#tabbar'),'barra inferior: visible también dentro del grupo');
  {const n0=t.calls.filter(c=>c.startsWith('cuentas_balances')).length;await t.page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await t.page.waitForTimeout(400);ok(t.calls.filter(c=>c.startsWith('cuentas_balances')).length>n0,'refresco automático al volver a la app');}
  await t.page.click('#btnSaldos');ok(await t.page.isVisible('#balances'),'grupo: saldos');await t.page.evaluate(()=>document.querySelector('[data-pane=saldos] [data-goto]').click());
