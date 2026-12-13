@@ -404,6 +404,15 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(await t.page.isVisible('#rcptView')&&t.calls.some(c=>c.startsWith('STORAGE GET')),'comprobante: se abre la foto');
  await t.page.keyboard.press('Escape');ok(!(await t.page.isVisible('#rcptView')),'comprobante: Escape la cierra');
  ok(t.errs.length===0,'comprobante: sin errores de JS');
+ // recuerdo compartible
+ {const m=await mk(b,{fam:true});await m.page.goto(URL);await m.page.waitForSelector('[data-g]');await m.page.click('[data-g]');await m.page.waitForSelector('#btnSettle',{state:'visible'});await m.page.click('#btnGear');await m.page.click('#btnMem');await m.page.waitForSelector('#memBox',{timeout:8000});
+  const info=await m.page.evaluate(async()=>{const im=document.querySelector('#memBox img');await new Promise(r=>{if(im.complete)r();else im.onload=r});return {w:im.naturalWidth,h:im.naturalHeight,share:!!document.getElementById('memShare')}});
+  ok(info.w===1080&&info.h===1350&&info.share,'recuerdo: arma una tarjeta PNG de 1080×1350 con botón Compartir');
+  ok(!m.calls.some(c=>/payment_add|expense_add|expense_void|proposal_create/.test(c)),'recuerdo: no escribe nada (solo lee)');
+  if(process.env.SHOT3)await m.page.screenshot({path:process.env.SHOT3});
+  await m.page.click('#memClose');await m.page.waitForTimeout(100);
+  ok(!(await m.page.$('#memBox')),'recuerdo: se cierra con «Cerrar»');
+  ok(m.errs.length===0,'recuerdo: sin errores de JS')}
  // plata argentina: referencia en dólares, apagada por defecto
  {const d=await mk(b,{fam:true});await d.page.goto(URL);await d.page.waitForSelector('[data-g]');await d.page.click('[data-g]');await d.page.waitForSelector('#btnSettle',{state:'visible'});await d.page.waitForTimeout(500);
   ok((await d.page.textContent('#gUsd')).trim()===''&&!(d.state.fxCalls||[]).some(u=>u.includes('dolarapi')),'dólares: apagado por defecto (no muestra nada ni consulta la cotización)');

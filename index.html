@@ -480,6 +480,7 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
   <h2 style="margin:6px 0">Ajustes del grupo</h2>
   <div class="card"><h2>Miembros</h2><div id="mList"></div>
    <div class="gacts"><button class="sec" id="btnStatus"></button><button class="sec" id="btnLeave">Salir del grupo</button><button class="sec" id="btnArchive" hidden>Archivar grupo</button><button class="sec" id="btnDelGroup" hidden>Eliminar grupo vacío</button><button class="sec" id="btnCopyGroup">Copiar este grupo</button></div><p class="muted" id="delNote" hidden>Un grupo sin gastos ni pagos se puede eliminar: va a la papelera 30 días y lo restaurás desde Inicio. Uno con historial solo se archiva.</p></div>
+  <div class="card" id="cMem"><h2>Recuerdo del grupo</h2><p class="muted fine" style="margin-top:0">Una tarjeta para compartir con el total, quién puso más y el gasto más grande. No muestra deudas ni saldos de nadie.</p><button class="sec" id="btnMem" type="button">Armar recuerdo</button></div>
   <div class="card" id="cUsd"><h2>Ver también en dólares</h2><label for="usdMode">Mostrar una referencia en dólares</label><select id="usdMode"><option value="off">No mostrar (recomendado)</option><option value="oficial">Dólar oficial</option><option value="mep">Dólar MEP</option><option value="blue">Dólar blue</option></select><p class="muted fine">Se guarda en este dispositivo. Es solo una referencia al dólar de hoy para saldos en pesos: lo que se debe sigue siendo en pesos y no cambia.</p></div>
   <div class="card" id="cQx"><h2>Gasto rápido</h2><label for="qxMode">Al tocar «Agregar gasto»</label><select id="qxMode"><option value="default">Pagué yo, entre todos</option><option value="ask">Preguntarme quién pagó</option><option value="repeat">Repetir el último gasto</option></select><p class="muted fine">Se guarda en este dispositivo, para este grupo. En cualquier caso, quién pagó y el reparto se cambian con un toque.</p></div>
   <details class="card" id="cCats"><summary class="srow"><span class="tile" data-ic="fork"></span><span class="ot"><b>Categorías</b><small>Para ver en qué se va la plata</small></span><span class="chev">›</span></summary><div id="catList"></div>
@@ -2542,6 +2543,61 @@ async function shareSummary(){
  say('Se abrió WhatsApp con el resumen. También lo copié.');
 }
 $('btnSum').onclick=busy($('btnSum'),shareSummary);
+/* ===== Recuerdo compartible (idea 7): tarjeta PNG generada en el dispositivo; sin deudas ni saldos, sin cambios en la base ===== */
+function memWrap(ctx,text,x,y,maxW,lh,maxLines){
+ const words=String(text).split(/\s+/);let line='',n=0;
+ for(let i=0;i<words.length;i++){const t=line?line+' '+words[i]:words[i];
+  if(ctx.measureText(t).width>maxW&&line){ctx.fillText(line,x,y);y+=lh;n++;line=words[i];if(n>=maxLines-1){const rest=words.slice(i).join(' ');let r=rest;while(ctx.measureText(r+'…').width>maxW&&r.length>1)r=r.slice(0,-1);ctx.fillText(r+(r===rest?'':'…'),x,y);return y+lh}}
+  else line=t}
+ ctx.fillText(line,x,y);return y+lh;
+}
+async function memCard(){
+ await loadAllMovs();
+ const E=mvAll.filter(m=>m.kind==='expense'&&!m.voided);
+ if(!E.length){say('Todavía no hay gastos para armar el recuerdo.',true);return}
+ const by={};E.forEach(m=>{by[m.currency]=(by[m.currency]||0)+Number(m.amount_minor)});
+ const cur=by[group.reference_currency]?group.reference_currency:Object.keys(by).sort((a,b)=>by[b]-by[a])[0];
+ const Ec=E.filter(m=>m.currency===cur),total=by[cur];
+ const paid={};Ec.forEach(m=>{paid[m.from_user]=(paid[m.from_user]||0)+Number(m.amount_minor)});
+ const top=Object.keys(paid).sort((a,b)=>paid[b]-paid[a])[0],big=Ec.reduce((a,m)=>Number(m.amount_minor)>Number(a.amount_minor)?m:a,Ec[0]);
+ const days=Ec.map(m=>m.occurred_on).filter(Boolean).sort();
+ const fd=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString('es-AR',{day:'numeric',month:'short',year:'numeric'})}catch(_){return d}};
+ const people=group.members.filter(m=>m.status==='active').length;
+ const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const css=getComputedStyle(document.documentElement),acc=(css.getPropertyValue('--accent')||'#1F5F6B').trim()||'#1F5F6B',F='Inter, system-ui, -apple-system, Segoe UI, sans-serif';
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,acc);g.addColorStop(1,'#0F3A42');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(255,255,255,.07)';x.beginPath();x.arc(W-120,170,300,0,7);x.fill();x.beginPath();x.arc(120,H-110,220,0,7);x.fill();
+ x.textBaseline='alphabetic';x.fillStyle='#fff';x.font='800 64px '+F;x.fillText('Cuentas',90,150);const wd=x.measureText('Cuentas').width;x.fillStyle='#F4C542';x.fillText('.',90+wd,150);
+ x.fillStyle='rgba(255,255,255,.8)';x.font='600 34px '+F;x.fillText('RECUERDO DEL GRUPO',90,260);
+ x.fillStyle='#fff';x.font='800 96px '+F;let y=memWrap(x,group.name,90,370,W-180,108,2);
+ x.fillStyle='rgba(255,255,255,.85)';x.font='500 36px '+F;x.fillText(days.length?(days[0]===days[days.length-1]?fd(days[0]):fd(days[0])+' – '+fd(days[days.length-1])):'',90,y+10);
+ x.fillStyle='#fff';x.font='800 150px '+F;x.fillText(moneyS(total,cur),90,y+210);
+ x.fillStyle='rgba(255,255,255,.85)';x.font='500 40px '+F;x.fillText('en '+Ec.length+(Ec.length===1?' gasto':' gastos')+' · entre '+people+(people===1?' persona':' personas'),90,y+275);
+ const row=(lbl,val,sub,yy)=>{x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.roundRect?x.roundRect(90,yy,W-180,190,32):x.rect(90,yy,W-180,190);x.fill();
+  x.fillStyle='rgba(255,255,255,.75)';x.font='600 30px '+F;x.fillText(lbl,130,yy+58);x.fillStyle='#fff';x.font='800 50px '+F;memWrap(x,val,130,yy+118,W-260,56,1);x.fillStyle='rgba(255,255,255,.85)';x.font='500 32px '+F;x.fillText(sub,130,yy+164)};
+ const base=Math.max(y+360,830);
+ row('QUIÉN PUSO MÁS',nm(top),moneyS(paid[top],cur)+' pagados',base);
+ row('EL GASTO MÁS GRANDE',big.description||'Gasto',moneyS(Number(big.amount_minor),cur)+(big.occurred_on?' · '+fd(big.occurred_on):''),base+210);
+ x.fillStyle='rgba(255,255,255,.7)';x.font='600 30px '+F;x.fillText('Cuentas claras con Cuentas',90,H-48);
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));if(!blob){say('No pude armar la imagen en este dispositivo.',true);return}
+ memShow(blob,group.name);
+}
+function memShow(blob,title){
+ const old=document.getElementById('memBox');if(old)old.remove();
+ const url=URL.createObjectURL(blob),file=new File([blob],'recuerdo-cuentas.png',{type:'image/png'});
+ const o=document.createElement('div');o.id='memBox';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Recuerdo del grupo');
+ o.style.cssText='position:fixed;inset:0;z-index:10050;background:rgba(10,20,24,.72);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto';
+ o.innerHTML='<div style="background:var(--card,#fff);border-radius:20px;padding:14px;max-width:420px;width:100%"><img alt="Tarjeta de recuerdo de '+esc(title)+'" style="width:100%;border-radius:14px;display:block"><div style="display:flex;gap:8px;margin-top:12px"><button type="button" id="memShare" style="flex:1;margin:0">Compartir</button><button type="button" class="sec" id="memClose" style="flex:none;width:auto;margin:0">Cerrar</button></div></div>';
+ o.querySelector('img').src=url;document.body.appendChild(o);
+ const close=()=>{o.remove();URL.revokeObjectURL(url);document.removeEventListener('keydown',esc2)};const esc2=e=>{if(e.key==='Escape')close()};document.addEventListener('keydown',esc2);
+ o.querySelector('#memClose').onclick=close;o.addEventListener('click',e=>{if(e.target===o)close()});
+ o.querySelector('#memShare').onclick=async()=>{
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Recuerdo de '+title});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=url;a.download='recuerdo-cuentas.png';document.body.appendChild(a);a.click();a.remove();say('Se descargó la imagen.');
+ };
+ o.querySelector('#memShare').focus();
+}
+$('btnMem').onclick=busy($('btnMem'),memCard);
 async function remindDebt(x){
  let r;
  try{r=await rpc('cuentas_payment_nudge_register',{p_group:gid,p_to:x.from})}
