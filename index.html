@@ -259,7 +259,7 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
 .avi{width:48px;height:48px;min-height:0;padding:0;border-radius:14px;background:var(--tile);color:var(--accent-text);box-shadow:none;border:2px solid transparent;display:grid;place-items:center;font-size:.9rem}.avi[aria-checked=true]{border-color:var(--accent-text)}.avatar svg.avart,.avprev svg.avart{width:100%;height:100%;display:block}.avatar,.avprev{overflow:hidden}.avi.avpat{padding:0;overflow:hidden;border-radius:50%;color:#fff}.avi.avpat svg{width:100%;height:100%}.avh{margin:14px 0 2px;font-size:.95rem;color:var(--accent-text)}.avh.sm{margin:10px 0 0;font-size:.8rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.avphoto{display:flex;gap:8px;margin:6px 0 0}.avphoto .sec{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}.avnote{margin:6px 0 0;font-size:.85rem}.avrand{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0 0}.avs i,.avf b{pointer-events:none}.avatar svg{width:22px;height:22px}
 .gtop{justify-content:space-between}.ib{width:44px;height:44px;min-height:0;margin:0;padding:0;border-radius:50%;background:var(--tile);color:var(--accent-text);box-shadow:none;display:grid;place-items:center}.ib svg{width:22px;height:22px}
 .qf{display:flex}.qf .qb{flex:1;min-width:0}.qf .qb[hidden]{display:none}
-.gwho{margin-top:6px;font-size:.95rem;line-height:1.45}.ghero .gwho b{font-size:1em;line-height:inherit;letter-spacing:0;font-weight:800;color:inherit;display:inline}#btnInvite.pillnew svg{width:18px;height:18px}#btnInvite.pillnew{display:inline-flex;white-space:nowrap;width:auto;margin:6px 0 4px}#btnInvite.pillnew span{white-space:nowrap}.mvact{display:flex;gap:8px;flex-basis:100%}.mvact .sec{width:auto;margin:0}
+.gusd{display:block;font-size:.85rem;margin-top:2px;opacity:.9}.gusd:empty{display:none}.gwho{margin-top:6px;font-size:.95rem;line-height:1.45}.ghero .gwho b{font-size:1em;line-height:inherit;letter-spacing:0;font-weight:800;color:inherit;display:inline}#btnInvite.pillnew svg{width:18px;height:18px}#btnInvite.pillnew{display:inline-flex;white-space:nowrap;width:auto;margin:6px 0 4px}#btnInvite.pillnew span{white-space:nowrap}.mvact{display:flex;gap:8px;flex-basis:100%}.mvact .sec{width:auto;margin:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" as="image" href="assets/hero-bg.jpg">
@@ -425,7 +425,7 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
  <div id="gSum" hidden></div><div id="gMembers" hidden></div>
  <div id="gTop">
  <div class="card" id="gClaims" hidden></div>
- <div class="ghero" id="gStats"><small id="gLbl"></small><b id="gBig">–</b><span id="gSub"></span><div id="gWho" class="gwho"></div></div>
+ <div class="ghero" id="gStats"><small id="gLbl"></small><b id="gBig">–</b><span id="gSub"></span><span id="gUsd" class="gusd"></span><div id="gWho" class="gwho"></div></div>
 <div class="sact tbar" role="group" aria-label="Acciones del grupo"><button type="button" class="tp" id="btnSettle" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg><span>Saldar</span></button><button type="button" class="tp" id="btnSaldos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Saldos</span></button><button type="button" class="tp" id="btnAna"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Análisis</span></button><button type="button" class="ib" id="btnMvS" aria-label="Buscar gasto" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg></button><button type="button" class="ib" id="btnMvF" aria-label="Filtrar gastos" title="Filtrar" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><i class="gdot" aria-hidden="true"></i></button></div><p class="muted" id="mvFNote" hidden></p>
  <div class="card" id="cGuest" hidden><h2>Agregar por nombre</h2><p class="muted">Queda en el grupo desde ya y podés sumarlo a los gastos. Cuando quieras, mandale su link personal para que se una con su cuenta.</p><label for="guName">Nombre</label><input id="guName" maxlength="40" placeholder="Ej. Bruno" autocomplete="off"><button id="btnGuestAdd">Agregar</button><button class="sec" id="btnGuestCancel">Cancelar</button></div>
  <input id="inviteLink" readonly hidden aria-label="Link de invitación">
@@ -480,6 +480,7 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
   <h2 style="margin:6px 0">Ajustes del grupo</h2>
   <div class="card"><h2>Miembros</h2><div id="mList"></div>
    <div class="gacts"><button class="sec" id="btnStatus"></button><button class="sec" id="btnLeave">Salir del grupo</button><button class="sec" id="btnArchive" hidden>Archivar grupo</button><button class="sec" id="btnDelGroup" hidden>Eliminar grupo vacío</button><button class="sec" id="btnCopyGroup">Copiar este grupo</button></div><p class="muted" id="delNote" hidden>Un grupo sin gastos ni pagos se puede eliminar: va a la papelera 30 días y lo restaurás desde Inicio. Uno con historial solo se archiva.</p></div>
+  <div class="card" id="cUsd"><h2>Ver también en dólares</h2><label for="usdMode">Mostrar una referencia en dólares</label><select id="usdMode"><option value="off">No mostrar (recomendado)</option><option value="oficial">Dólar oficial</option><option value="mep">Dólar MEP</option><option value="blue">Dólar blue</option></select><p class="muted fine">Se guarda en este dispositivo. Es solo una referencia al dólar de hoy para saldos en pesos: lo que se debe sigue siendo en pesos y no cambia.</p></div>
   <div class="card" id="cQx"><h2>Gasto rápido</h2><label for="qxMode">Al tocar «Agregar gasto»</label><select id="qxMode"><option value="default">Pagué yo, entre todos</option><option value="ask">Preguntarme quién pagó</option><option value="repeat">Repetir el último gasto</option></select><p class="muted fine">Se guarda en este dispositivo, para este grupo. En cualquier caso, quién pagó y el reparto se cambian con un toque.</p></div>
   <details class="card" id="cCats"><summary class="srow"><span class="tile" data-ic="fork"></span><span class="ot"><b>Categorías</b><small>Para ver en qué se va la plata</small></span><span class="chev">›</span></summary><div id="catList"></div>
    <div id="catForm" hidden><label for="catName">Nombre</label><input id="catName" maxlength="30" placeholder="Ej. Mascotas">
@@ -773,6 +774,7 @@ function frRender(){
  const tot={};frRows.forEach(r=>Object.keys(r.cur).forEach(c=>{tot[c]=(tot[c]||0)+r.cur[c]}));
  const tl=Object.keys(tot).filter(c=>tot[c]!==0).map(c=>tot[c]>0?`<span class="good">te deben ${esc(moneyS(tot[c],c))}</span>`:`<span class="bad">debés ${esc(moneyS(-tot[c],c))}</span>`);
  $('frTot').innerHTML=tl.length?'En general, '+tl.join(' · '):(frRows.length?'En general, estás al día.':'');
+ if(tot.ARS)usdText(Math.abs(tot.ARS),'ARS').then(t=>{if(t&&tot.ARS!==0)$('frTot').insertAdjacentHTML('beforeend','<div class="muted fine">En pesos: '+esc(t)+'</div>')});
  const q=nk(frQ.trim());
  const list=frRows.filter(r=>(!q||nk(r.name).includes(q)||nk(r.contact||'').includes(q))&&(frF==='all'||(frF==='owed'?Object.values(r.cur).some(v=>v>0):frF==='owe'?Object.values(r.cur).some(v=>v<0):!r.saldo)));
  $('frNote').hidden=!(frShared&&!filtering);
@@ -1163,6 +1165,14 @@ async function fxAuto(cur,ref,type){
  try{localStorage.setItem(key,JSON.stringify({t:Date.now(),v}))}catch(_){}
  return v;
 }
+/* Plata argentina (opcional, apagada por defecto): referencia «≈ US$» al dólar de hoy, solo en pantalla; no toca los montos */
+const USD_KEY='cuentas_usd_view';
+const usdMode=()=>{try{const v=localStorage.getItem(USD_KEY);return FX_ES[v]?v:'off'}catch(_){return 'off'}};
+async function usdText(minor,cur){
+ const m=usdMode();if(m==='off'||cur!=='ARS'||!(minor>0))return '';
+ try{const v=await fxAuto('USD','ARS',m);if(!v||!(v.rate>0))return '';
+  const u=minor/100/v.rate;return '≈ US$ '+u.toLocaleString('es-AR',{maximumFractionDigits:u<100?2:0})+' al dólar '+FX_ES[m]+' de hoy'}catch(_){return ''}
+}
 const fxHora=iso=>{try{const d=new Date(iso);return d.toLocaleDateString('es-AR',{day:'numeric',month:'short'})+', '+d.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}catch(_){return ''}};
 async function fxPrefill(c,ref){
  fxSug=null;if(!group||!group.fx_auto)return;
@@ -1441,6 +1451,7 @@ function paintGroup(id,ran,arr){
  {const cur=group.reference_currency;let pos=0,neg=0;mine.forEach(b=>{const v=Number(b.balance_minor);if(v>0)pos+=v;else neg+=-v});const net=pos-neg;
   const bigEl=$('gBig');bigEl.textContent=moneyS(Math.abs(net),cur);
   $('gLbl').textContent=net>0?'Te deben':net<0?'Debés':'Estás al día';
+  $('gUsd').textContent='';usdText(Math.abs(net),cur).then(t=>{if(t&&group&&group.reference_currency===cur)$('gUsd').textContent=t});
   $('gStats').classList.toggle('minus',net<0);$('gStats').classList.toggle('zero',net===0);
   $('gSub').textContent=(pos>0&&neg>0)?'A favor '+moneyS(pos,cur)+' · Debés '+moneyS(neg,cur):(net===0?(()=>{const ne=mvAll.filter(m=>m.kind==='expense'&&!m.voided).length;return 'No tenés saldos pendientes'+(ne&&!mvMore?' · '+ne+(ne===1?' gasto cargado':' gastos cargados'):'')})():'')}
  {const L=settleSuggestions(bal).filter(x=>x.from===myId||x.to===myId).sort((a,b)=>b.amount-a.amount);
@@ -1455,7 +1466,7 @@ function paintGroup(id,ran,arr){
  $('btnSettle').hidden=g.status!=='open'||active.length<2;$('btnSaldos').hidden=active.length<2;
 
  const opts=active.map(m=>`<option value="${m.user_id}">${esc(name(m.user_id))}</option>`).join('');
- $('ePayer').innerHTML=opts;$('ePayer').value=myId;try{$('qxMode').value=getQx()}catch(_){}
+ $('ePayer').innerHTML=opts;$('ePayer').value=myId;try{$('qxMode').value=getQx()}catch(_){}$('usdMode').value=usdMode();
  $('eParts').innerHTML=active.map(m=>`<label class="chk"><span class="pa" aria-hidden="true">${esc(name(m.user_id).charAt(0).toUpperCase())}</span><input type="checkbox" value="${m.user_id}" checked><span class="nm">${esc(name(m.user_id))}</span><input class="amt" inputmode="decimal" placeholder="0,00" data-u="${m.user_id}"></label>`).join('');
  $('eMode').value='eq';fillCur();$('eFx').value='';renderCats();syncFx();syncMode();resetEdit();renderCatsAdmin();renderActivity(act);renderRecs();obxNote();loadTpls();$('mvSearch').querySelector('.si').innerHTML=ic('search',18);
  const govBy={};mv.forEach(x=>{if(x.ref_id&&['void','payment_confirmation','payment_reversal','compensation_reversal'].includes(x.kind))(govBy[x.ref_id]=govBy[x.ref_id]||[]).push(x)});
@@ -2383,6 +2394,7 @@ function applyQuick(){
 }
 $('eDesc').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('eAmt').focus()}});
 $('fab').onclick=()=>{if(!$('vHome').hidden){$('btnHomeAdd').onclick();return}$('fab').hidden=true;resetEdit();$('cExpense').open=true;$('eAdv').open=false;$('cExpense').scrollIntoView({behavior:'smooth',block:'start'});applyQuick()};
+$('usdMode').onchange=()=>{try{localStorage.setItem(USD_KEY,$('usdMode').value)}catch(_){}say($('usdMode').value==='off'?'Listo: ya no se muestra la referencia en dólares.':'Listo: vas a ver una referencia al dólar '+FX_ES[$('usdMode').value]+' en los saldos en pesos.');if(group)openGroup(gid).catch(()=>{})};
 $('qxMode').onchange=()=>{try{localStorage.setItem(qxKey(),$('qxMode').value)}catch(_){}say('Listo: se aplica en el próximo gasto.')};
 $('eDesc').addEventListener('input',()=>{autoCat();recentUi()});$('eCur').addEventListener('change',()=>{$('eFx').value='';$('eFx').dataset.auto='';fxSug=null;syncFx()});$('eFx').addEventListener('input',()=>{$('eFx').dataset.auto='';fxNote()});$('eAmt').addEventListener('input',fxNote);$('ePayer').addEventListener('change',updAdv);$('eParts').addEventListener('change',updAdv);
 $('cExpense').addEventListener('toggle',()=>{const o=$('cExpense').open;$('vGroup').classList.toggle('ex-open',o);if(o){$('eGrp').textContent=group?group.name:'';window.scrollTo(0,0)}});
