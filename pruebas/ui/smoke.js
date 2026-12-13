@@ -404,6 +404,15 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(await t.page.isVisible('#rcptView')&&t.calls.some(c=>c.startsWith('STORAGE GET')),'comprobante: se abre la foto');
  await t.page.keyboard.press('Escape');ok(!(await t.page.isVisible('#rcptView')),'comprobante: Escape la cierra');
  ok(t.errs.length===0,'comprobante: sin errores de JS');
+ // plata argentina: referencia en dólares, apagada por defecto
+ {const d=await mk(b,{fam:true});await d.page.goto(URL);await d.page.waitForSelector('[data-g]');await d.page.click('[data-g]');await d.page.waitForSelector('#btnSettle',{state:'visible'});await d.page.waitForTimeout(500);
+  ok((await d.page.textContent('#gUsd')).trim()===''&&!(d.state.fxCalls||[]).some(u=>u.includes('dolarapi')),'dólares: apagado por defecto (no muestra nada ni consulta la cotización)');
+  await d.page.click('#btnGear');await d.page.selectOption('#usdMode','oficial');await d.page.waitForTimeout(900);
+  ok(/≈ US\$/.test(await d.page.textContent('#gUsd'))&&/oficial/.test(await d.page.textContent('#gUsd')),'dólares: al activarlo muestra «≈ US$ … al dólar oficial de hoy»');
+  ok(await d.page.evaluate(()=>localStorage.getItem('cuentas_usd_view'))==='oficial','dólares: se guarda en este dispositivo');
+  await d.page.selectOption('#usdMode','off');await d.page.waitForTimeout(700);
+  ok((await d.page.textContent('#gUsd')).trim()==='','dólares: al apagarlo desaparece');
+  ok(d.errs.length===0,'dólares: sin errores de JS')}
  // gastos repetidos
  t=await mk(b,{fam:true});await t.page.goto(URL);await t.page.waitForSelector('[data-g]');await t.page.click('[data-g]');await t.page.waitForSelector('#btnSettle',{state:'visible'});
  await t.page.click('#fab');await t.page.evaluate(()=>{document.getElementById('eRepBox').hidden=false;document.getElementById('eAdv').open=true});
