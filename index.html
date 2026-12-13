@@ -1523,7 +1523,8 @@ function paintGroup(id,ran,arr){
    if(isC&&!m.reversed&&(m.from_user===myId||m.to_user===myId))act=`<button class="sec" style="width:auto;margin:0" data-crev="${m.id}">Proponer revertir</button>`;
    if(!isE&&!isC&&!m.confirmed&&m.from_user===myId)act=`<button class="sec" style="width:auto;margin:0" data-pcancel="${m.id}">Cancelar pago</button>`;
    if(!isE&&!isC&&m.confirmed&&!m.reversed&&(m.from_user===myId||m.to_user===myId))act=`<button class="sec" style="width:auto;margin:0" data-prev="${m.id}">Proponer anular</button>`;
-   if(!isE&&!isC&&!m.confirmed&&m.to_user===myId)act=`<button style="width:auto;margin:0" data-conf="${m.id}">Confirmar</button>`+(canVoid?'':` <button class="sec" style="width:auto;margin:0" data-pcancel="${m.id}" data-rej="1">Rechazar</button>`);
+   if(!isE&&!isC&&!m.confirmed&&m.to_user===myId&&m.cross_mirror)act=`<small class="muted">Se confirma desde el otro grupo</small>`;
+   else if(!isE&&!isC&&!m.confirmed&&m.to_user===myId)act=`<button style="width:auto;margin:0" data-conf="${m.id}">Confirmar</button>`+(canVoid?'':` <button class="sec" style="width:auto;margin:0" data-pcancel="${m.id}" data-rej="1">Rechazar</button>`);
    if(!isE&&!isC&&!m.reversed&&canVoid&&!(m.from_user===myId&&!m.confirmed))act+=` <button class="sec" style="width:auto;margin:0" data-pcancel="${m.id}" data-adm="1">Anular pago</button>`;
   }
   const dt=m.occurred_on?esc(String(m.occurred_on).slice(5).split('-').reverse().join('/')):'';
