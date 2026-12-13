@@ -426,6 +426,7 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
  <div id="gTop">
  <div class="card" id="gClaims" hidden></div>
  <div class="card" id="gVoy" hidden></div>
+ <div class="card" id="gBud" hidden></div>
  <div class="ghero" id="gStats"><small id="gLbl"></small><b id="gBig">–</b><span id="gSub"></span><span id="gUsd" class="gusd"></span><div id="gWho" class="gwho"></div></div>
 <div class="sact tbar" role="group" aria-label="Acciones del grupo"><button type="button" class="tp" id="btnSettle" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg><span>Saldar</span></button><button type="button" class="tp" id="btnSaldos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Saldos</span></button><button type="button" class="tp" id="btnAna"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Análisis</span></button><button type="button" class="ib" id="btnMvS" aria-label="Buscar gasto" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg></button><button type="button" class="ib" id="btnMvF" aria-label="Filtrar gastos" title="Filtrar" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><i class="gdot" aria-hidden="true"></i></button></div><p class="muted" id="mvFNote" hidden></p>
  <div class="card" id="cGuest" hidden><h2>Agregar por nombre</h2><p class="muted">Queda en el grupo desde ya y podés sumarlo a los gastos. Cuando quieras, mandale su link personal para que se una con su cuenta.</p><label for="guName">Nombre</label><input id="guName" maxlength="40" placeholder="Ej. Bruno" autocomplete="off"><button id="btnGuestAdd">Agregar</button><button class="sec" id="btnGuestCancel">Cancelar</button></div>
@@ -1387,7 +1388,7 @@ function paintGroup(id,ran,arr){
  const [g,bal,mv,pay,props,dels,links,pairs,cl,act,rl,rcl,lreq]=arr;
  recs=Array.isArray(rl)?rl:[];rcpts={};(Array.isArray(rcl)?rcl:[]).forEach(x=>{rcpts[x.movement]=x.path});
  catsAll=Array.isArray(cl)?cl:[];cats=catsAll.filter(c=>!c.archived);
- group=g;if(!(settleAt>ogStart))show('vGroup');offNote();loadClaims().catch(()=>{});loadVoy(links).catch(()=>{});say(ran>0?'Se cargaron '+ran+(ran===1?' gasto repetido que vencía.':' gastos repetidos que vencían.'):'');setTab(tab);
+ group=g;if(!(settleAt>ogStart))show('vGroup');offNote();loadClaims().catch(()=>{});loadVoy(links).catch(()=>{});loadBudget(links).catch(()=>{});say(ran>0?'Se cargaron '+ran+(ran===1?' gasto repetido que vencía.':' gastos repetidos que vencían.'):'');setTab(tab);
  const name=u=>{const m=g.members.find(x=>x.user_id===u);return u===myId?'Vos':(m&&m.display_name)||'Miembro '+String(u).slice(0,4)};
  mvAll=mv;try{recentUi()}catch(_){}
  const active=g.members.filter(m=>m.status==='active');guestIds=new Set(g.members.filter(m=>m.guest&&m.status==='active').map(m=>m.user_id));
@@ -2705,6 +2706,23 @@ async function loadVoy(links){
  box.querySelectorAll('[data-voyok]').forEach(b=>b.onclick=busy(b,async()=>{const n=L[Number(b.dataset.voyok)];try{await add(n)}catch(e){say(e.net?NETERR:e.message,true);return}await openGroup(gid);say(n+' quedó en el grupo. Pasale su link desde Integrantes.')}));
  box.querySelectorAll('[data-voyno]').forEach(b=>b.onclick=()=>{const n=L[Number(b.dataset.voyno)];off.push(n);try{localStorage.setItem(voyOffKey(),JSON.stringify(off))}catch(_){}loadVoy(links).catch(()=>{})});
  const all=$('btnVoyAll');if(all)all.onclick=busy(all,async()=>{let ok=0;for(const n of L){try{await add(n);ok++}catch(e){if(e.net){say(NETERR,true);break}}}await openGroup(gid);say(ok+(ok===1?' persona sumada':' personas sumadas')+'. Pasales su link desde Integrantes.')});
+}
+/* Presupuesto del viaje (definido en Escapada por los organizadores): lo gastado frente al total. Informa, nunca bloquea. */
+async function loadBudget(links){
+ const box=$('gBud');if(!box)return;box.hidden=true;box.innerHTML='';
+ if(!group||group.status==='archived'||!(links||[]).some(l=>l.ref_type==='escapada_trip'&&l.status==='active'&&!l.in_trash))return;
+ let r;try{r=await rpc('core_link_trip_budget',{p_group:gid})}catch(_){return}
+ if(!r||!r.has_budget)return;
+ const B=Number(r.budget_minor),S=Number(r.spent_minor),cur=r.currency,pct=B>0?Math.floor(S/B*100):0;
+ const lvl=pct>=100?'over':pct>=80?'warn':'ok';
+ const msg=lvl==='over'?'Superaron el presupuesto por '+moneyS(S-B,cur)+'.':lvl==='warn'?'Van por el '+pct+'% del presupuesto.':'Dentro del presupuesto: quedan '+moneyS(B-S,cur)+'.';
+ const col=lvl==='over'?'var(--error-txt)':lvl==='warn'?'var(--aviso-txt)':'var(--primario)';
+ box.innerHTML='<h2>Presupuesto del viaje</h2><p class="muted fine" style="margin-top:0">«'+esc(r.trip_name||'Viaje')+'»: '+esc(moneyS(S,cur))+' gastado de '+esc(moneyS(B,cur))+' ('+pct+'%)</p>'
+  +'<div role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,pct)+'" aria-label="Gastado del presupuesto" style="height:10px;border-radius:6px;background:var(--neutro-bg);overflow:hidden"><div style="height:100%;width:'+Math.min(100,pct)+'%;background:'+col+'"></div></div>'
+  +'<p style="margin:8px 0 0"><b>'+esc(msg)+'</b></p>'
+  +(Number(r.other_currency_expenses)>0?'<p class="muted fine" style="margin:4px 0 0">Hay '+Number(r.other_currency_expenses)+(Number(r.other_currency_expenses)===1?' gasto':' gastos')+' en otra moneda que no se suman acá.</p>':'')
+  +'<p class="muted fine" style="margin:4px 0 0">El presupuesto lo define quien organiza el viaje en Escapada. Es una referencia: no bloquea gastos.</p>';
+ box.hidden=false;
 }
 async function loadClaims(){
  const box=$('gClaims');if(!box)return;box.hidden=true;box.innerHTML='';
