@@ -425,6 +425,7 @@ body:has(#cExpense[open]) #tabbar{display:none!important}body:has(#cExpense[open
  <div id="gSum" hidden></div><div id="gMembers" hidden></div>
  <div id="gTop">
  <div class="card" id="gClaims" hidden></div>
+ <div class="card" id="gVoy" hidden></div>
  <div class="ghero" id="gStats"><small id="gLbl"></small><b id="gBig">–</b><span id="gSub"></span><span id="gUsd" class="gusd"></span><div id="gWho" class="gwho"></div></div>
 <div class="sact tbar" role="group" aria-label="Acciones del grupo"><button type="button" class="tp" id="btnSettle" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg><span>Saldar</span></button><button type="button" class="tp" id="btnSaldos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Saldos</span></button><button type="button" class="tp" id="btnAna"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span>Análisis</span></button><button type="button" class="ib" id="btnMvS" aria-label="Buscar gasto" aria-expanded="false" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg></button><button type="button" class="ib" id="btnMvF" aria-label="Filtrar gastos" title="Filtrar" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><i class="gdot" aria-hidden="true"></i></button></div><p class="muted" id="mvFNote" hidden></p>
  <div class="card" id="cGuest" hidden><h2>Agregar por nombre</h2><p class="muted">Queda en el grupo desde ya y podés sumarlo a los gastos. Cuando quieras, mandale su link personal para que se una con su cuenta.</p><label for="guName">Nombre</label><input id="guName" maxlength="40" placeholder="Ej. Bruno" autocomplete="off"><button id="btnGuestAdd">Agregar</button><button class="sec" id="btnGuestCancel">Cancelar</button></div>
@@ -1373,7 +1374,7 @@ function paintGroup(id,ran,arr){
  const [g,bal,mv,pay,props,dels,links,pairs,cl,act,rl,rcl,lreq]=arr;
  recs=Array.isArray(rl)?rl:[];rcpts={};(Array.isArray(rcl)?rcl:[]).forEach(x=>{rcpts[x.movement]=x.path});
  catsAll=Array.isArray(cl)?cl:[];cats=catsAll.filter(c=>!c.archived);
- group=g;if(!(settleAt>ogStart))show('vGroup');offNote();loadClaims().catch(()=>{});say(ran>0?'Se cargaron '+ran+(ran===1?' gasto repetido que vencía.':' gastos repetidos que vencían.'):'');setTab(tab);
+ group=g;if(!(settleAt>ogStart))show('vGroup');offNote();loadClaims().catch(()=>{});loadVoy(links).catch(()=>{});say(ran>0?'Se cargaron '+ran+(ran===1?' gasto repetido que vencía.':' gastos repetidos que vencían.'):'');setTab(tab);
  const name=u=>{const m=g.members.find(x=>x.user_id===u);return u===myId?'Vos':(m&&m.display_name)||'Miembro '+String(u).slice(0,4)};
  mvAll=mv;try{recentUi()}catch(_){}
  const active=g.members.filter(m=>m.status==='active');guestIds=new Set(g.members.filter(m=>m.guest&&m.status==='active').map(m=>m.user_id));
@@ -2674,6 +2675,22 @@ async function guestViewBoot(tok){
  $('gvPay').querySelectorAll('[data-gvpaid]').forEach(b=>b.onclick=busy(b,async()=>{const x=v.pay_to[Number(b.dataset.gvpaid)];
   try{await rpcAnon('cuentas_guest_claim_paid',{p_token:gvTok,p_to:x.user_id,p_currency:x.currency,p_amount_minor:Number(x.amount_minor)})}catch(e){say(e.net?NETERR:e.message,true);return}
   say('Listo, le avisamos a '+x.name+'.');await guestViewBoot(gvTok)}));
+}
+/* «Voy» sugeridos (idea 3): quienes respondieron «Voy» en la Juntada vinculada y todavía no están en el grupo. Solo admins; respeta «ocultar asistentes». Se suman como invitados por nombre. */
+const voyOffKey=()=>'cuentas_voy_off_'+gid;
+async function loadVoy(links){
+ const box=$('gVoy');if(!box)return;box.hidden=true;box.innerHTML='';
+ if(!group||group.status!=='open'||!(links||[]).some(l=>l.ref_type==='juntada'&&l.status==='active'&&!l.in_trash))return;
+ let r;try{r=await rpc('core_link_voy_suggestions',{p_group:gid})}catch(_){return}
+ if(!r||r.hidden)return;
+ let off=[];try{off=JSON.parse(localStorage.getItem(voyOffKey())||'[]')}catch(_){}
+ const L=(r.suggestions||[]).map(x=>x.name).filter(n=>!off.includes(n));if(!L.length)return;
+ box.innerHTML='<h2>Dijeron que van</h2><p class="muted fine" style="margin-top:0">En «'+esc(r.event_name||'el evento')+'» respondieron «Voy» y todavía no están en este grupo. Sumalos para repartir gastos con ellos.</p>'+L.map((n,i)=>`<div class="fgl" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0"><b>${esc(n)}</b><span style="display:flex;gap:6px"><button type="button" class="sec" style="width:auto;margin:0" data-voyno="${i}">Ahora no</button><button type="button" style="width:auto;margin:0" data-voyok="${i}">Sumar</button></span></div>`).join('')+(L.length>1?'<button type="button" class="sec" id="btnVoyAll" style="margin-top:8px">Sumar a todos</button>':'');
+ box.hidden=false;
+ const add=async n=>{await rpc('cuentas_guest_add',{p_group:gid,p_name:n})};
+ box.querySelectorAll('[data-voyok]').forEach(b=>b.onclick=busy(b,async()=>{const n=L[Number(b.dataset.voyok)];try{await add(n)}catch(e){say(e.net?NETERR:e.message,true);return}await openGroup(gid);say(n+' quedó en el grupo. Pasale su link desde Integrantes.')}));
+ box.querySelectorAll('[data-voyno]').forEach(b=>b.onclick=()=>{const n=L[Number(b.dataset.voyno)];off.push(n);try{localStorage.setItem(voyOffKey(),JSON.stringify(off))}catch(_){}loadVoy(links).catch(()=>{})});
+ const all=$('btnVoyAll');if(all)all.onclick=busy(all,async()=>{let ok=0;for(const n of L){try{await add(n);ok++}catch(e){if(e.net){say(NETERR,true);break}}}await openGroup(gid);say(ok+(ok===1?' persona sumada':' personas sumadas')+'. Pasales su link desde Integrantes.')});
 }
 async function loadClaims(){
  const box=$('gClaims');if(!box)return;box.hidden=true;box.innerHTML='';
