@@ -49,7 +49,8 @@ async function mk(b,{preview,profile=true,owe=true,guest=false,eqExp=false,fam=f
    case 'cuentas_notif_prefs_get':return J([['payment_to_confirm',true],['payment_confirmed',false],['payment_cancelled',false],['expense_new',false],['recurring_added',false],['expense_voided',false],['expense_edited',false],['group_status',false]].map(([kind,essential])=>({kind,enabled:true,essential})));
    case 'cuentas_notif_pref_set':return J(null);
    case 'cuentas_categories_list':return J(fam?[{key:'comida',name:'Comida y bebida',icon:'fork',color:0,archived:false},{key:'ocio',name:'Salidas y ocio',icon:'ticket',color:4,archived:false}]:[]);
-   case 'cuentas_recurring_list':return J(fam?[{id:'r1',description:'Alquiler',amount_minor:5000000,currency:'ARS',frequency:'monthly',status:'active',next_on:'2026-12-01',created_by:ME}]:[]);
+   case 'cuentas_recurring_list':return J(fam?[{id:'r1',description:'Alquiler',amount_minor:5000000,currency:'ARS',frequency:'monthly',status:'active',next_on:'2026-12-01',created_by:ME,shares:{[ME]:2500000,[BR]:2500000},rotation:lk.rot||null,next_payer:lk.rot?lk.rot[0]:null}]:[]);
+   case 'cuentas_recurring_set_rotation':lk.rot=JSON.parse(body).p_rotation;return J(null);
    case 'cuentas_receipts_list':return J(fam?[{movement:'e1',path:G+'/e1.jpg'}]:[]);
    case 'cuentas_receipt_register':case 'cuentas_receipt_copy':return J(null);
    case 'cuentas_recurring_run':return J(0);
@@ -412,6 +413,13 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(/repetido guardado/i.test(await t.page.textContent('#msg')),'repetidos: avisa que se carga solo');
  await t.page.click('#btnGear');await t.page.evaluate(()=>{document.getElementById('cRec').open=true});
  ok(/Alquiler/.test(await t.page.textContent('#recList'))&&/cada mes/.test(await t.page.textContent('#recList')),'repetidos: lista en Ajustes');
+ await t.page.click('[data-rot$="|on"]');await t.page.waitForTimeout(500);
+ ok(t.calls.some(c=>c.startsWith('cuentas_recurring_set_rotation')&&c.includes(ME)&&c.includes(BR)),'repetidos: «Que rote quién paga» manda a las personas del reparto');
+ await t.page.evaluate(()=>{document.getElementById('cRec').open=true});
+ ok(/Rota:/.test(await t.page.textContent('#recList'))&&/le toca a/.test(await t.page.textContent('#recList'))&&/Pagador fijo/.test(await t.page.textContent('#recList')),'repetidos: muestra quién rota y a quién le toca');
+ await t.page.click('[data-rot$="|off"]');await t.page.waitForTimeout(500);
+ ok(t.calls.filter(c=>c.startsWith('cuentas_recurring_set_rotation')).some(c=>c.includes('"p_rotation":null')),'repetidos: «Pagador fijo» quita la rotación');
+ await t.page.evaluate(()=>{document.getElementById('cRec').open=true});
  await t.page.click('[data-rs$="|paused"]');await t.page.waitForTimeout(250);
  ok(t.calls.some(c=>c.startsWith('cuentas_recurring_set_status')&&c.includes('paused')),'repetidos: se puede pausar');
  ok(t.errs.length===0,'repetidos: sin errores de JS');
