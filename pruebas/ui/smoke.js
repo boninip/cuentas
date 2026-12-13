@@ -151,6 +151,7 @@ const views=p=>p.evaluate(()=>[...document.querySelectorAll('section')].filter(s
  ok(await t.page.evaluate(()=>[...document.querySelectorAll('.avc,.avi')].every(b=>{const r=b.getBoundingClientRect();return r.width>=44&&r.height>=44})),'avatar: todas las opciones miden 44 px o más');
  await t.page.evaluate(()=>localStorage.removeItem('pinto_avatar'));await t.page.click('#tabbar [data-tb=grupos]');await t.page.waitForTimeout(200);
  await t.page.click('#tabbar [data-tb=amigos]');await t.page.waitForTimeout(500);ok(/Bruno/.test(await t.page.textContent('#frBody'))&&/le debés/.test(await t.page.textContent('#frBody')),'Amigos: saldo con cada persona sumando grupos (Bruno, le debés)');
+ ok(await t.page.evaluate(()=>getComputedStyle(document.getElementById('btnFrAdd')).backgroundColor===getComputedStyle(document.getElementById('optNew')).backgroundColor),'Amigos: «Sumar amigo» tiene el mismo color que «Nuevo grupo»');
  if(process.env.SHOT2)await t.page.screenshot({path:process.env.SHOT2});
  {const t3=await mk(b,{fam:true});await t3.page.goto(URL);await t3.page.waitForSelector('[data-g]');await t3.page.click('#tabbar [data-tb=amigos]');await t3.page.waitForTimeout(500);
   await t3.page.click('#frBody .frp summary');await t3.page.waitForTimeout(150);
