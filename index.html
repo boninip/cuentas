@@ -766,6 +766,12 @@ async function loadFriends(){
 }
 const FR_F={all:'Todos',owed:'Te deben',owe:'Debés',none:'Sin saldos'};
 let frList=[],frRows=[],frGs=[],frNk=null,frShared=false,frQ='',frF='all',frSOpen=false;
+/* Cruce: si a esta persona le debo en un grupo y ella me debe en otro (misma moneda), se pueden cruzar. */
+function frCross(r){
+ const out=[];const seen=new Set();
+ r.rows.forEach((a,i)=>{if(a.v>=0)return;const j=r.rows.findIndex((b,jj)=>b.v>0&&b.o===a.o&&b.cur===a.cur&&b.gid!==a.gid&&!seen.has(jj));if(j<0)return;seen.add(j);const b=r.rows[j];out.push({a,b,m:Math.min(-a.v,b.v)})});
+ return out;
+}
 function frRender(){
  const B=$('frBody'),nk=frNk;
  const filtering=!!frQ.trim()||frF!=='all';
@@ -787,7 +793,7 @@ function frRender(){
   if(!r.saldo)return `<div class="grow"><div class="opt" style="cursor:default"><span class="tile ${hue(r.k)}">${esc(String(r.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(r.name)}</b>${sub}</span><span class="mr"><small>Sin saldos</small></span></div>${r.fid?`<button class="gmore" data-fm="${r.fid}" aria-label="Opciones de ${esc(r.name)}">${ic('dotsv',20)}</button>`:''}</div>`;
   const cs=Object.keys(r.cur).filter(c=>r.cur[c]!==0);
   const mr=cs.map(c=>r.cur[c]>0?`<b class="good">${esc(moneySg(r.cur[c],c))}</b><small>te debe</small>`:`<b class="bad">${esc(moneySg(r.cur[c],c))}</b><small>le debés</small>`).join('');
-  return `<details class="frp"><summary><span class="tile ${hue(r.k)}">${esc(String(r.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(r.name)}</b>${sub}</span><span class="mr">${mr}</span><span class="chev">›</span></summary>${r.rows.map((x,i)=>`<div class="fgl"><span>${esc(x.g)}</span><span class="${x.v>0?'good':'bad'}">${x.v>0?'te debe':'le debés'} ${esc(moneyS(Math.abs(x.v),x.cur))}</span></div>${x.v<0?`<div class="fgl" style="padding-top:0"><button type="button" style="width:auto;margin:0" data-fsal="${esc(r.k)}|${i}">Saldar ${esc(moneyS(-x.v,x.cur))} con ${esc(String(r.name).split(' ')[0])}</button></div>`:''}`).join('')}${r.fid?`<div class="fgl"><button type="button" class="sec" style="width:auto;margin:0" data-fm="${r.fid}">Opciones de ${esc(r.name)}</button></div>`:''}</details>`}).join('');
+  return `<details class="frp"><summary><span class="tile ${hue(r.k)}">${esc(String(r.name).charAt(0).toUpperCase())}</span><span class="ot"><b>${esc(r.name)}</b>${sub}</span><span class="mr">${mr}</span><span class="chev">›</span></summary>${r.rows.map((x,i)=>`<div class="fgl"><span>${esc(x.g)}</span><span class="${x.v>0?'good':'bad'}">${x.v>0?'te debe':'le debés'} ${esc(moneyS(Math.abs(x.v),x.cur))}</span></div>${x.v<0?`<div class="fgl" style="padding-top:0"><button type="button" style="width:auto;margin:0" data-fsal="${esc(r.k)}|${i}">Saldar ${esc(moneyS(-x.v,x.cur))} con ${esc(String(r.name).split(' ')[0])}</button></div>`:''}`).join('')}${frCross(r).map((c,n)=>`<div class="fgl" style="flex-direction:column;align-items:stretch;gap:4px"><small class="muted">Le debés en «${esc(c.a.g)}» y te debe en «${esc(c.b.g)}».</small><button type="button" class="sec" style="margin:0" data-fcx="${esc(r.k)}|${n}">Cruzar ${esc(moneyS(c.m,c.a.cur))} entre los dos grupos</button></div>`).join('')}${r.fid?`<div class="fgl"><button type="button" class="sec" style="width:auto;margin:0" data-fm="${r.fid}">Opciones de ${esc(r.name)}</button></div>`:''}</details>`}).join('');
  frBind(frGs);
 }
 $('frQ').oninput=()=>{frQ=$('frQ').value;frRender()};
@@ -801,6 +807,13 @@ async function frInvite(f){
  const tel=c.replace(/[^\d]/g,'');window.open('https://wa.me/'+(tel.length>=8?tel:'')+'?text='+encodeURIComponent(txt),'_blank','noopener');
 }
 function frBind(gs){
+ $('frBody').querySelectorAll('[data-fcx]').forEach(b=>b.onclick=()=>{
+  const [k,n]=b.dataset.fcx.split('|');const r=frRows.find(x=>x.k===k),c=r&&frCross(r)[Number(n)];if(!c)return;
+  const nm=String(r.name).split(' ')[0],mm=moneyS(c.m,c.a.cur);
+  gConfirm('Cruzar '+mm+' con '+nm,'Queda un pago de «'+c.a.g+'» y otro de «'+c.b.g+'» por '+mm+'. '+nm+' lo confirma una sola vez y se confirman los dos. No se mueve plata.','Sí, cruzar',async()=>{
+   try{await rpc('cuentas_cross_settle',{p_group_a:c.a.gid,p_group_b:c.b.gid,p_other:c.a.o,p_currency:c.a.cur,p_amount_minor:c.m,p_key:'cx-'+newKey()});await loadFriends();say('Cruce enviado. Falta que '+nm+' lo confirme en «'+c.a.g+'».')}
+   catch(e){say(e.net?NETERR:/CRUCE_SUPERA|SUPERA/.test(e.message+(e.detail||''))?'El cruce supera lo que se debe o lo que te deben. Actualizá y probá de nuevo.':/sin aceptar|todavía no aceptó/i.test(e.message)?nm+' todavía no aceptó la invitación.':e.message,true)}});
+ });
  $('frBody').querySelectorAll('[data-fsal]').forEach(b=>b.onclick=busy(b,async()=>{
   const [k,i]=b.dataset.fsal.split('|');const r=frRows.find(x=>x.k===k),x=r&&r.rows[Number(i)];if(!x)return;
   try{await openGroup(x.gid)}catch(e){say(e.net?NETERR:e.message,true);return}
