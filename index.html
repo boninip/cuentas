@@ -2053,7 +2053,18 @@ function renderRecs(){
  const fq={weekly:'cada semana',monthly:'cada mes'};
  $('recList').innerHTML=recs.length?recs.map(r=>{
   const mine=r.created_by===myId||adm,paused=r.status==='paused';
-  return `<div class="item" style="align-items:center;flex-wrap:wrap"><span class="who"><span class="tile">${ic('swap',20)}</span><span style="min-width:0"><b>${esc(r.description)}</b><div class="muted">${money(r.amount_minor,r.currency)} · ${fq[r.frequency]}${paused?' · en pausa':r.next_on?' · próximo '+fmtD(r.next_on):''}</div>${r.blocked_reason?`<div class="tags"><span class="tag" style="color:var(--bad)">Frenado: ${esc(r.blocked_reason)}</span></div>`:''}</span></span>${mine?`<span style="display:flex;gap:6px"><button class="sec" style="width:auto;margin:0" data-rs="${r.id}|${paused?'active':'paused'}">${paused?'Reanudar':'Pausar'}</button><button class="sec" style="width:auto;margin:0" data-rs="${r.id}|ended">Terminar</button></span>`:''}</div>`}).join(''):'<p class="muted">No hay gastos repetidos.</p>';
+  return `<div class="item" style="align-items:center;flex-wrap:wrap"><span class="who"><span class="tile">${ic('swap',20)}</span><span style="min-width:0"><b>${esc(r.description)}</b><div class="muted">${money(r.amount_minor,r.currency)} · ${fq[r.frequency]}${paused?' · en pausa':r.next_on?' · próximo '+fmtD(r.next_on):''}</div>${r.rotation&&r.rotation.length?`<div class="muted">Rota: ${esc(r.rotation.map(u=>nm(u)).join(' → '))} · le toca a <b>${esc(nm(r.next_payer))}</b></div>`:''}${r.blocked_reason?`<div class="tags"><span class="tag" style="color:var(--bad)">Frenado: ${esc(r.blocked_reason)}</span></div>`:''}</span></span>${mine?`<span style="display:flex;gap:6px;flex-wrap:wrap"><button class="sec" style="width:auto;margin:0" data-rot="${r.id}|${r.rotation&&r.rotation.length?'off':'on'}">${r.rotation&&r.rotation.length?'Pagador fijo':'Que rote quién paga'}</button><button class="sec" style="width:auto;margin:0" data-rs="${r.id}|${paused?'active':'paused'}">${paused?'Reanudar':'Pausar'}</button><button class="sec" style="width:auto;margin:0" data-rs="${r.id}|ended">Terminar</button></span>`:''}</div>`}).join(''):'<p class="muted">No hay gastos repetidos.</p>';
+ $('recList').querySelectorAll('[data-rot]').forEach(b=>b.onclick=busy(b,async()=>{
+  const [id,mode]=b.dataset.rot.split('|'),r=recs.find(x=>x.id===id);if(!r)return;
+  let rot=null;
+  if(mode==='on'){
+   const act=new Set(group.members.filter(m=>m.status==='active').map(m=>m.user_id));
+   rot=group.members.map(m=>m.user_id).filter(u=>act.has(u)&&Object.prototype.hasOwnProperty.call(r.shares||{},u)&&Number(r.shares[u])>0);
+   if(rot.length<2){say('Para rotar tiene que haber al menos 2 personas en el reparto.',true);return}
+  }
+  try{await rpc('cuentas_recurring_set_rotation',{p_rule:id,p_rotation:rot});await openGroup(gid);say(rot?'Listo: ahora rota quién paga, empezando por '+nm(rot[0])+'.':'Vuelve a pagar siempre la misma persona.')}
+  catch(e){say(e.net?NETERR:e.code==='CUE_ROTACION_INVALIDA'?'Para rotar tiene que haber entre 2 y 20 personas.':e.message,true)}
+ }));
  $('recList').querySelectorAll('[data-rs]').forEach(b=>b.onclick=async()=>{
   const [id,st]=b.dataset.rs.split('|');
   if(st==='ended'&&b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='¿Seguro? Tocá de nuevo';return}
